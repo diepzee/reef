@@ -9,6 +9,21 @@ from reef.identity import bind_subject, person_by_email, person_by_subject
 from reef.spaces import ensure_personal_space
 
 
+def verified_email(claims: dict) -> str | None:
+    """Return a usable verified email, refusing missing or mistyped claims."""
+    if not isinstance(claims, dict) or claims.get("email_verified") is not True:
+        return None
+    email = claims.get("email")
+    if not isinstance(email, str) or not 3 <= len(email) <= 255:
+        return None
+    if email != email.strip() or email.count("@") != 1:
+        return None
+    local, domain = email.split("@")
+    if not local or not domain or any(c.isspace() or ord(c) < 32 for c in email):
+        return None
+    return email.lower()
+
+
 async def principal_from_claims(
     claims: dict, *, signup_attempt: str | None = None
 ) -> Principal:
@@ -37,8 +52,8 @@ async def principal_from_claims(
     :raises AccessDenied: for missing/unknown subject with no bindable email
     :returns: the authenticated principal
     """
-    subject = claims.get("sub")
-    if not subject:
+    subject = claims.get("sub") if isinstance(claims, dict) else None
+    if not isinstance(subject, str) or not subject.strip() or len(subject) > 255:
         raise AccessDenied("token carries no subject")
     identity = await person_by_subject(subject)
     if identity is not None:
@@ -47,10 +62,10 @@ async def principal_from_claims(
         await onboarding.identify(principal, signup_attempt, new=False)
         return principal
 
-    email = claims.get("email")
+    email = verified_email(claims)
     # Exactly True, not merely truthy: a provider that renders the claim
     # as the string "false" would otherwise bind an unverified address.
-    if not email or claims.get("email_verified") is not True:
+    if email is None:
         raise AccessDenied("unknown subject and no verified email to bind")
     # Lookup and write in one statement: two first sign-ins racing on the same
     # invitation cannot both bind, because the loser matches no unbound row.

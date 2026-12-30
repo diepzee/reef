@@ -153,15 +153,23 @@ class WebSettings(BaseSettings):
 class DoorSettings(BaseSettings):
     """The launch exception: sign-up without an invitation, for a while.
 
-    Both default to closed, and both must be set for the door to admit
-    anybody. See :mod:`reef.opendoor` for why it fails closed on either one
-    alone.
+    An explicit cohort, seat ceiling, hourly ceiling and closing date are
+    required. Every default keeps the door closed.
     """
 
     model_config = _group(f"{PREFIX}OPEN_")
 
     seats: int = Field(0, ge=0, description="How many people may still come in.")
     until: str = Field("", description="When the door closes, as an ISO date.")
+    cohort: str = Field(
+        "",
+        description="Exact verified emails, comma-separated; * explicitly allows all.",
+    )
+    per_hour: int = Field(
+        0,
+        ge=0,
+        description="Maximum new personal accounts in a rolling hour; 0 closes.",
+    )
 
 
 class AuthSettings(BaseSettings):
