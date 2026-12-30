@@ -88,11 +88,11 @@ WHERE by_entry OR e.entry = 'all'
 GROUP BY w.week, e.entry, clock.stamp, m.stage, m.evidence, m.availability
 ORDER BY w.week DESC, e.entry, m.stage
 $reef$""",
-    """DO $authz$ DECLARE authz text := COALESCE((SELECT rolname FROM pg_roles WHERE rolname = 'reef_authz'), (SELECT rolname FROM pg_roles WHERE rolname = 'rif_authz'), 'reef_authz'); BEGIN EXECUTE format('ALTER FUNCTION public.reef_onboarding_weeks(boolean) OWNER TO %I', authz); END $authz$""",
+    "ALTER FUNCTION public.reef_onboarding_weeks(boolean) OWNER TO reef_authz",
     "REVOKE ALL ON FUNCTION public.reef_onboarding_weeks(boolean) FROM PUBLIC",
     *[
         f"DO $grant$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{role}') THEN GRANT EXECUTE ON FUNCTION public.reef_onboarding_weeks(boolean) TO {role}; END IF; END $grant$"
-        for role in ("reef_app", "reef", "reef_probe", "rif_app", "rif", "rif_probe")
+        for role in ("reef_app", "reef", "reef_probe")
     ],
 ]
 
