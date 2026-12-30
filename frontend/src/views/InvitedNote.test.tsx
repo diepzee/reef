@@ -11,7 +11,7 @@ const get = mock(async (path: string) => {
   const { body, ...metadata } = source;
   return path.endsWith("/source") ? source : metadata;
 });
-const send = mock(async () => { if (revoked) throw new FakeApiError(404); return source; });
+const send = mock(async (_method: string, _path: string, _body: unknown) => { if (revoked) throw new FakeApiError(404); return source; });
 mock.module("../api", () => ({ ...wholeApi, ApiError: FakeApiError, apiGet: get, apiSend: send }));
 mock.module("../useMe", () => ({ useMe: () => ({ me: { email: "bob@example.test" } }) }));
 const { default: InvitedNote } = await import("./InvitedNote");
@@ -29,7 +29,8 @@ test("viewing is not acceptance, and the source comes before assistant setup", a
   expect(screen.queryByText("Did the answer match your source and help you?")).toBeNull();
   fireEvent.click(screen.getByText("I have an answer to compare")); fireEvent.click(screen.getByText("Yes"));
   await screen.findByText(/Thanks for checking the source/);
-  expect(send).toHaveBeenCalledTimes(1); // No personal onboarding feedback writes.
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(send.mock.calls[1]).toEqual(["POST", "/api/invited/team/note/launch/feedback", { useful: true, version: 1 }]);
 });
 test("a new connector can be set up after inspecting the same source", async () => {
   show(); fireEvent.click(await screen.findByText("Open shared note")); await screen.findByText(source.body);
@@ -59,4 +60,22 @@ test("returning to a revoked source clears displayed content", async () => {
   source.version = 2; fireEvent.focus(window);
   await screen.findByText("I have an answer to compare");
   expect(screen.queryByText(/Thanks for checking the source/)).toBeNull();
+});
+
+test("refreshes and copying do not accept or reopen, source navigation does", async () => {
+  show(); fireEvent.click(await screen.findByText("Open shared note")); await screen.findByText(source.body);
+  expect(send.mock.calls[0]).toEqual(["POST", "/api/invited/team/note/launch", {}]);
+  fireEvent.focus(window);
+  expect(send).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByText(/Open original/));
+  expect(send.mock.calls[1]).toEqual(["POST", "/api/invited/team/note/launch/open", {}]);
+});
+
+test("optional helpfulness measurement failure does not block the flow", async () => {
+  show(); fireEvent.click(await screen.findByText("Open shared note")); await screen.findByText(source.body);
+  fireEvent.click(screen.getByText("Use my connected assistant"));
+  fireEvent.click(screen.getByText("I have an answer to compare"));
+  send.mockRejectedValueOnce(new Error("analytics unavailable"));
+  fireEvent.click(screen.getByText("Yes"));
+  await screen.findByText(/Thanks for checking the source/);
 });

@@ -46,5 +46,15 @@ async def report(*, by_entry: bool = True) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--all-only", action="store_true", help="Omit entry breakdown")
+    parser.add_argument(
+        "--shared",
+        action="store_true",
+        help="Report the separate shared-space pilot units and 28-day recipient windows",
+    )
     args = parser.parse_args()
-    asyncio.run(report(by_entry=not args.all_only))
+    if args.shared:
+        from shared_reuse_report import report as shared_report
+
+        asyncio.run(shared_report())
+    else:
+        asyncio.run(report(by_entry=not args.all_only))

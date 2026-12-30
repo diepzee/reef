@@ -8,6 +8,7 @@ import json
 from hashlib import sha256
 from uuid import UUID
 
+from reef import shared_reuse
 from reef.access import AccessDenied, Principal, resolve_space
 from reef.engrams import get_engram, normalize_path
 from reef.invitations import invite_link, invite_message
@@ -57,7 +58,13 @@ async def roster_stamp(space_id: UUID) -> tuple[list[dict], str]:
 
 
 async def _receipt(
-    principal: Principal, dest: Space, path: str, email: str, alias: str
+    principal: Principal,
+    dest: Space,
+    path: str,
+    email: str,
+    alias: str,
+    *,
+    measure: bool = False,
 ) -> dict:
     # A retry returns a link only while the intended recipient still has access.
     # It must never resurrect membership withdrawn after the first confirmation.
@@ -67,6 +74,9 @@ async def _receipt(
     note = await get_engram(principal, alias, path)
     if note is None:
         raise MethodError("not_found")
+    if measure:
+        recipient = next(row["person_id"] for row in members if row["email"] == email)
+        await shared_reuse.offered(principal, note.id, recipient)
     base = invite_link(dest.id)
     link = f"{base}/note/{note.id}?entry=invitation" if base else ""
     return {
@@ -182,7 +192,7 @@ async def prepare_or_confirm(
             confirm=consent["promotion"],
         )
     await invite(principal, destination, email)
-    return await _receipt(principal, dest, dest_path, email, destination)
+    return await _receipt(principal, dest, dest_path, email, destination, measure=True)
 
 
 async def source(

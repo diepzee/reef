@@ -100,7 +100,7 @@ function Invitation({ spaceId, noteId }: { spaceId: string; noteId: string }) {
     </> : <>
       <h2>The shared source</h2>
       <pre className="note-invite-text">{source.body}</pre>
-      <Link to={engramUrl(source.space, source.path)}>Open original · {source.title || source.path}</Link>
+      <Link to={engramUrl(source.space, source.path)} onClick={() => { void apiSend("POST", endpoint + "/open", {}).catch(() => {}); }}>Open original · {source.title || source.path}</Link>
       <h2>Get a first answer from this note</h2>
       <p>No import or payment is needed. Choose the assistant you want to use.</p>
       <label>Choose your assistant{" "}<select value={assistant} onChange={event => { setAssistant(event.target.value as Assistant); setAsked(false); setHelped(undefined); }}>
@@ -119,7 +119,10 @@ function Invitation({ spaceId, noteId }: { spaceId: string; noteId: string }) {
         <div className="jumpstart-message"><p>{question}</p><button onClick={() => void copy()}>{copied ? "Copied" : "Copy question"}</button></div>
         <p>Check that the citation names {source.space}/{source.path}, the quoted passage is present, and no unrelated private information appears.</p>
         {!asked && <button onClick={() => setAsked(true)}>I have an answer to compare</button>}
-        {asked && helped === undefined && <RecallFeedback record={false} onAnswer={setHelped} />}
+        {asked && helped === undefined && <RecallFeedback record={false} onAnswer={yes => {
+          setHelped(yes);
+          void apiSend("POST", endpoint + "/feedback", { useful: yes, version: source.version }).catch(() => {});
+        }} />}
         {helped === false && <p role="status">Try a new chat with Reef enabled and ask for a direct quote. <button onClick={() => { setHelped(undefined); setAsked(false); }}>Try again</button></p>}
         {helped === true && <p role="status">Thanks for checking the source. You can keep using this shared note in your assistant.</p>}
         <p className="muted">Feedback is optional.</p>

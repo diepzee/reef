@@ -25,6 +25,7 @@ from reef import (
     filetext,
     onboarding,
     searchlog,
+    shared_reuse,
     telemetry,
     thumbnails,
     write_tokens,
@@ -471,6 +472,7 @@ async def purge_old_logs() -> int:
     calls = await _purge("call log", calllog.purge)
     await _purge("used write tokens", write_tokens.purge)
     await _purge("onboarding", onboarding.purge)
+    await _purge("shared reuse", shared_reuse.purge)
     from reef.storage import expire_reservations
 
     await _purge("unfinished uploads", expire_reservations)
