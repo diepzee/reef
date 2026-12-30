@@ -1,0 +1,20 @@
+{
+  "base": "2c662160afceace15689e48b357a6620578fbae3",
+  "captured_on": "2026-12-30",
+  "environment": "Loopback real Reef/API/PostgreSQL, seeded synthetic session, Chromium 1280/390px; no live provider or physical device",
+  "public_assets": false,
+  "assets": [
+    {
+      "file": "trip-1280-public.png",
+      "sha256": "4736813059e3967002cd61f894c4a23f91ded231a1d98d3f9487b4f91ac62513",
+      "bytes": 202660,
+      "caption": "Actual local desktop view of fixed synthetic public content; no assistant or provider connection."
+    },
+    {
+      "file": "trip-390-preview.png",
+      "sha256": "d282b80fa1d9046afa6eb407f3977347592f678b22a1074a518708cbf51d2861",
+      "bytes": 110578,
+      "caption": "Actual local 390px preview using a seeded synthetic account before explicit copy; not a physical phone."
+    }
+  ]
+}

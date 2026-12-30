@@ -14,6 +14,7 @@ test("only one fixed token is an entry; missing is direct and malformed is unkno
 test("workflow URLs contain only the fixed hint", () => {
   expect(entryPath("guide-pdf")).toBe("/add?entry=guide-pdf");
   expect(entryPath("guide-chatgpt")).toBe("/connect?entry=guide-chatgpt");
+  expect(entryPath("example-trip")).toBe("/example-trip?entry=example-trip");
   expect(entryAssistant("directory-chatgpt")).toBe("ChatGPT");
   expect(entryAssistant("directory-claude")).toBe("Claude");
   expect(entryAssistant("directory-mcp")).toBe("Other MCP client");
@@ -21,7 +22,7 @@ test("workflow URLs contain only the fixed hint", () => {
 });
 
 test("activation login and ended-session returns drop arbitrary metadata", () => {
-  for (const pathname of ["/app", "/app/", "/app/connect", "/app/add"]) {
+  for (const pathname of ["/app", "/app/", "/app/connect", "/app/add", "/app/example-trip"]) {
     const location = { pathname, search: "?entry=guide-pdf&filename=private.pdf&token=secret", hash: "#text=secret" };
     expect(activationReturnPath(location)).toBe(`${pathname}?entry=guide-pdf`);
     const login = new URL(loginUrl(location), "https://reef.test");

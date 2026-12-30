@@ -23,6 +23,7 @@ import DreamJournal from "./views/DreamJournal";
 import SharedArtifactView from "./views/SharedArtifactView";
 import SignedOut from "./views/SignedOut";
 import SpaceView from "./views/SpaceView";
+import TripExample from "./views/TripExample";
 
 /** Everything that requires a session: shell chrome plus the inner routes. */
 function EntryHome() {
@@ -49,6 +50,7 @@ function AuthedApp() {
           <Route path="/invited/:spaceId" element={<Invited />} />
           <Route path="/connect" element={<Connect />} />
           <Route path="/add" element={<AddFile />} />
+          <Route path="/example-trip" element={<TripExample />} />
           <Route path="/new" element={<NewEngram />} />
           <Route path="/s/:space" element={<SpaceView />} />
           <Route path="/s/:space/new" element={<NewEngram />} />

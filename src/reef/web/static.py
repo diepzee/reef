@@ -233,6 +233,7 @@ _CANONICAL_PAGES = {
     "terms.html": "/terms",
     "changelog.html": "/changelog",
     "docs.html": "/docs",
+    "example-trip.html": "/examples/trip",
 }
 
 
