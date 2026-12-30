@@ -55,7 +55,9 @@ async function serve(page: Page): Promise<void> {
   await page.route("**/api/items?*", (route) => {
     const asked = new URL(route.request().url()).searchParams;
     const at = asked.get("folder");
-    const inside = (folder: string | null) => !at || (at === "unsorted" ? folder === null : folder !== null && PATHS[folder]!.startsWith(PATHS[at]!));
+    const inside = (folder: string | null) => asked.get("scope") === "direct"
+      ? folder === (at === "unsorted" ? null : at)
+      : !at || (at === "unsorted" ? folder === null : folder !== null && PATHS[folder]!.startsWith(PATHS[at]!));
     const artifacts = Object.entries(place).filter(([, folder]) => inside(folder)).map(([id, folder_id]) => ({
       kind: "artifact", match: null, page: null,
       artifact: {
@@ -112,6 +114,9 @@ for (const width of [1280, 390]) {
     await serve(page);
     await page.goto(`${harness.appOrigin}/app/s/personal`);
     await expect(page.getByRole("link", { name: /What to see in Rome/ })).toBeVisible();
+    // A flat search can select across folders; browsing selects within a branch.
+    await page.getByRole("searchbox").fill("Rome");
+    await page.getByLabel("Select tickets.pdf").waitFor();
     await page.getByLabel("Select Route through Rome").check();
     await page.getByLabel("Select Travel budget").check();
     await page.getByLabel("Select What to see in Rome").check();
@@ -124,16 +129,17 @@ for (const width of [1280, 390]) {
     await menusFit(page);
     await page.screenshot({ path: info.outputPath("space.png") });
 
-    const folders = page.getByRole("navigation", { name: "Folders" });
-    await expect(folders.getByRole("link", { name: "Not in a folder 0" })).toBeVisible();
-    await folders.getByRole("link", { name: "Trips 4" }).click();
+    await page.getByRole("searchbox").fill("");
+    await expect(page.getByRole("link", { name: "Not in a folder", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "Open Trips", exact: true }).click();
     await expect(page).toHaveURL(/folder=trips/);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: "Trips" })).toBeVisible();
+    await page.getByRole("button", { name: /^Rome with/ }).click();
     await expect(page.getByRole("link", { name: /Travel budget/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /tickets.pdf/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /What to see in Rome/ })).toHaveAttribute("href", "/app/s/personal/engram/travel/rome.md");
-    await folders.getByRole("link").click();
+    await page.getByRole("link", { name: /^Open Rome with/ }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Rome with the whole family");
     await noOverflow(page);
     await menusFit(page);
@@ -148,9 +154,11 @@ for (const width of [1280, 390]) {
 test("an artifact and a file are dragged to a folder", async ({ page }) => {
   await serve(page);
   await page.goto(`${harness.appOrigin}/app/s/personal`);
-  const folder = page.getByRole("link", { name: /^Trips/ });
+  const folder = page.getByRole("link", { name: "Open Trips", exact: true });
+  await page.getByRole("button", { name: /^Trips,/ }).click();
+  await page.getByRole("button", { name: /^Rome with/ }).click();
   await page.getByRole("link", { name: /Travel budget/ }).dragTo(folder);
-  await expect(page.locator(".item", { hasText: "Travel budget" }).locator(".item-meta")).toContainText("Trips");
+  await expect(page.getByRole("region", { name: "Items in Trips", exact: true }).getByRole("link", { name: /Travel budget/ })).toBeVisible();
   // A file's name is a button, which some browsers do not drag by themselves.
   const moved = page.waitForRequest("**/api/items/move");
   await page.getByRole("button", { name: /tickets.pdf/ }).dragTo(page.getByRole("link", { name: /^Not in a folder/ }));
@@ -166,8 +174,8 @@ test("a tick box waits for the pointer, the keyboard, or another tick", async ({
   await expect(first).toHaveCSS("opacity", "1");
   await page.mouse.move(0, 0);
   await expect(first).toHaveCSS("opacity", "0");
-  // The order of the list is the last control before the box.
-  await page.getByRole("button", { name: /^Newest first/ }).focus();
+  // The unfiled heading is the last control before the box.
+  await page.getByRole("link", { name: "Not in a folder", exact: true }).focus();
   // Safari only stops at tick boxes with Option held, unless its settings say otherwise.
   await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
   await expect(first).toBeFocused();

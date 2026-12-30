@@ -69,6 +69,7 @@ export function folderSeenFrom(
 export type StorageUsage = { used_bytes: number; limit_bytes: number; remaining_bytes: number; owned_spaces: string[] };
 
 interface Loaded {
+  pending: boolean;
   storage: StorageUsage | null;
   spaces: FolderSpace[];
   /** The most bytes one file may have; null until it is known. */
@@ -79,7 +80,7 @@ interface Loaded {
 /** An answer this young is used again, so opening one page asks once. */
 const FRESH_MS = 5000;
 
-const NOTHING: Loaded = { storage: null, spaces: [], maxFileBytes: null, failed: false };
+const NOTHING: Loaded = { pending: true, storage: null, spaces: [], maxFileBytes: null, failed: false };
 let loaded = NOTHING;
 let askedAt = -Infinity;
 let latest = 0;
@@ -95,9 +96,9 @@ function load(): void {
     for (const listener of listeners) listener(loaded);
   };
   apiGet<{ spaces: FolderSpace[]; max_file_bytes?: number; storage?: StorageUsage }>("/api/folders")
-    .then((found) => settle({ storage: found.storage ?? null, spaces: found.spaces, maxFileBytes: found.max_file_bytes ?? null, failed: false }))
+    .then((found) => settle({ pending: false, storage: found.storage ?? null, spaces: found.spaces, maxFileBytes: found.max_file_bytes ?? null, failed: false }))
     .catch(() => {
-      settle({ ...loaded, failed: true });
+      settle({ ...loaded, pending: false, failed: true });
       if (mine === latest) askedAt = -Infinity;
     });
 }

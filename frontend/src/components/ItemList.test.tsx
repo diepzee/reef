@@ -471,3 +471,97 @@ test("another search starts clean: no old problem, no preview, and no word of an
   release(holding([file("one.txt")]));
   expect(await screen.findByTitle("one.txt")).toBeTruthy();
 });
+
+const { FolderExpansion } = await import("./FolderState");
+const { MeContext } = await import("../useMe");
+
+function Browser({ account = "alice", space = "personal" }: { account?: string; space?: string }) {
+  return <MeContext.Provider value={{ me: { person_id: account } as import("../types").Me, setAvatar() {} }}>
+    <FolderExpansion space={space}><ItemList space={space} tree={spaces[0]} what="personal" empty={<p>Nothing here.</p>} /></FolderExpansion>
+  </MeContext.Provider>;
+}
+function showBrowser() {
+  localStorage.clear();
+  answer = (params) => holding(params.get("folder") === "contracts" ? [file("lease.txt", { folder: CONTRACTS })]
+    : params.get("folder") === "house" ? [file("house.txt", { folder: HOUSE })] : [file("loose.txt")]);
+  return render(<MemoryRouter><Browser /></MemoryRouter>);
+}
+
+test("folders lazily load direct members; closing clears hidden selections and reopening restores subfolders", async () => {
+  showBrowser();
+  await screen.findByTitle("loose.txt");
+  expect(asked.map((p) => p.get("folder"))).toEqual([null]);
+  expect(last().scope).toBe("direct");
+  const house = screen.getByRole("button", { name: /^House, 0/ });
+  fireEvent.click(house);
+  await screen.findByTitle("house.txt");
+  expect(screen.queryByTitle("lease.txt")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /^Contracts, 0/ }));
+  await screen.findByTitle("lease.txt");
+  fireEvent.click(within(row("lease.txt")).getByRole("checkbox"));
+  expect(screen.getByText("1 selected")).toBeTruthy();
+  fireEvent.click(house);
+  expect(screen.queryByText("1 selected")).toBeNull();
+  expect(screen.queryByTitle("house.txt")).toBeNull();
+  fireEvent.click(house);
+  await screen.findByTitle("lease.txt");
+  expect(screen.queryByText("1 selected")).toBeNull();
+  expect(asked.every((p) => p.get("scope") === "direct")).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+  expect(house.getAttribute("aria-expanded")).toBe("false");
+  expect(localStorage.getItem("reef:folder-expansion:alice:personal")).toBe("[]");
+});
+
+test("expansion belongs to one account and space, survives remount, and tolerates corrupt storage", async () => {
+  const view = showBrowser();
+  fireEvent.click(await screen.findByRole("button", { name: /^House, 0/ }));
+  await screen.findByTitle("house.txt");
+  const rerender = (account: string, space = "personal") => view.rerender(<MemoryRouter><Browser account={account} space={space} /></MemoryRouter>);
+  rerender("bob");
+  expect(screen.getByRole("button", { name: /^House, 0/ }).getAttribute("aria-expanded")).toBe("false");
+  rerender("alice");
+  await screen.findByTitle("house.txt");
+  rerender("alice", "shared");
+  expect(screen.getByRole("button", { name: /^House, 0/ }).getAttribute("aria-expanded")).toBe("false");
+  localStorage.setItem("reef:folder-expansion:broken:personal", "not json");
+  rerender("broken");
+  expect(screen.getByRole("button", { name: /^House, 0/ }).getAttribute("aria-expanded")).toBe("false");
+});
+
+test("only one file preview owns the keyboard across expanded branches", async () => {
+  showBrowser();
+  fireEvent.click(await screen.findByRole("button", { name: /^House, 0/ }));
+  fireEvent.click(await screen.findByTitle("house.txt"));
+  await screen.findByText("Text of page 1");
+  fireEvent.click(screen.getByTitle("loose.txt"));
+  await waitFor(() => expect(document.querySelectorAll("#file-preview")).toHaveLength(1));
+  expect(document.querySelector("#file-preview")!.textContent).toContain("loose.txt");
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(document.querySelector("#file-preview")).toBeNull();
+});
+
+test("a failed branch retries in place without closing neighbouring folders", async () => {
+  showBrowser();
+  const normal = answer;
+  answer = (params) => params.get("folder") === "contracts" ? Promise.reject(new FakeApiError("Temporarily offline")) : normal(params);
+  fireEvent.click(await screen.findByRole("button", { name: /^House, 0/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /^Contracts, 0/ }));
+  expect((await screen.findByRole("alert")).textContent).toContain("Temporarily offline");
+  answer = normal;
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await screen.findByTitle("lease.txt");
+  expect(screen.getByTitle("house.txt")).toBeTruthy();
+});
+
+test("search is flat and restores open branches when cleared", async () => {
+  showBrowser();
+  fireEvent.click(await screen.findByRole("button", { name: /^House, 0/ }));
+  await screen.findByTitle("house.txt");
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "lease" } });
+  await waitFor(() => expect(last().q).toBe("lease"));
+  expect(last().scope).toBeUndefined();
+  expect(screen.queryByRole("button", { name: /^House, 0/ })).toBeNull();
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+  await screen.findByTitle("house.txt");
+  expect(screen.getByRole("button", { name: /^House, 0/ }).getAttribute("aria-expanded")).toBe("true");
+});

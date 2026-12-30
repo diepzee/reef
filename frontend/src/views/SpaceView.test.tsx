@@ -124,9 +124,9 @@ function offers(menu: string) {
   return items;
 }
 
-/** The folder chips, as their text and where they lead. */
-const chips = () =>
-  [...document.querySelectorAll(".folder-chip")].map((chip) => [chip.textContent, chip.getAttribute("href")]);
+/** The visible folder links, separate from their disclosure controls. */
+const folderLinks = () =>
+  [...document.querySelectorAll(".folder-open")].map((chip) => [chip.getAttribute("aria-label"), chip.getAttribute("href")]);
 
 beforeEach(() => {
   sent = [];
@@ -171,11 +171,11 @@ test("it says who sees the space, and opens the members of a shared one", () => 
 test("the list is of this space, with its folders above it until one searches", async () => {
   renderSpace("trip");
   await waitFor(() =>
-    expect(chips()).toEqual([["House 3", "/s/trip?folder=house"], ["Not in a folder 4", "/s/trip?folder=unsorted"]]),
+    expect(folderLinks()).toEqual([["Open House", "/s/trip?folder=house"]]),
   );
-  expect(asked[0]).toContain("space=trip");
+  expect(asked.find((path) => path.startsWith("/api/items?"))).toContain("space=trip");
   fireEvent.change(screen.getByRole("searchbox", { name: "Search trip" }), { target: { value: "tent" } });
-  await waitFor(() => expect(chips()).toEqual([]));
+  await waitFor(() => expect(folderLinks()).toEqual([]));
 });
 
 test("a folder opens in the same page, with the way back above it", async () => {
@@ -187,10 +187,10 @@ test("a folder opens in the same page, with the way back above it", async () => 
     ["House", "/s/trip?folder=house"],
   ]);
   expect(asked[0]).toContain("folder=contracts");
-  expect(chips()).toEqual([]);
+  expect(folderLinks()).toEqual([]);
   cleanup();
   renderSpace("trip", "?folder=house");
-  await waitFor(() => expect(chips()).toEqual([["Contracts 3", "/s/trip?folder=contracts"]]));
+  await waitFor(() => expect(folderLinks()).toEqual([["Open Contracts", "/s/trip?folder=contracts"]]));
   cleanup();
   renderSpace("trip", "?folder=gone");
   expect(await screen.findByRole("heading", { name: "This folder is gone" })).toBeTruthy();
@@ -287,7 +287,7 @@ test("a drop that is refused says why", async () => {
 
 test("beside what is in no folder stand the folders to drop it on", async () => {
   renderSpace("trip", "?folder=unsorted");
-  await waitFor(() => expect(chips()).toEqual([["House 3", "/s/trip?folder=house"]]));
+  await waitFor(() => expect(folderLinks()).toEqual([["Open House", "/s/trip?folder=house"]]));
 });
 
 test("who may only read sees the folders and can change nothing", async () => {

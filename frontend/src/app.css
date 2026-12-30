@@ -5310,38 +5310,6 @@ button.jumpstart-remove:hover:not(:disabled) {
   white-space: nowrap;
 }
 
-.folder-chip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 260px;
-  padding: 5px 9px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-sm);
-  background: var(--panel);
-  color: var(--ink-secondary);
-  font-size: var(--text-sm);
-  text-decoration: none;
-}
-
-.folder-chip:hover,
-.folder-chip[aria-current] {
-  border-color: var(--hairline-strong);
-  color: var(--ink);
-}
-
-.folder-chip.folder-chip-over {
-  border-color: var(--accent);
-  background: var(--accent-ring);
-}
-
-.folder-chip-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* A tick box waits until the person points at its row, tabs to it, or has
    ticked another one. A touch screen cannot point, so there it always shows. */
 .files-pick {
@@ -5664,8 +5632,7 @@ button.space-people:hover:not(:disabled) {
   padding: 8px 10px 8px 33px;
 }
 
-.items-kinds,
-.folder-chips {
+.items-kinds {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -6337,3 +6304,33 @@ button.add-files-drop {
 .storage-meter::-webkit-meter-optimum-value { background: var(--accent); }
 .storage-meter::-moz-meter-bar { background: var(--accent); }
 .device-settings .storage-settings > .muted { margin-bottom: 10px; }
+
+/* Folders contain rows; tags remain secondary topic links. */
+.folder-rows { list-style: none; padding: 0; margin: 0; }
+.folder-browser-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 12px 0 4px; }
+.folder-browser-heading h2, .loose-items-heading { font-size: var(--text-sm); font-weight: 500; color: var(--ink-secondary); margin: 0; }
+.folder-collapse { border: 0; background: transparent; padding: 8px; min-height: 44px; font-size: var(--text-sm); color: var(--ink-secondary); }
+.folder-collapse:disabled { opacity: .45; cursor: default; }
+.folder-disclosure, .folder-collapse { box-shadow: none; }
+.folder-row { display: flex; align-items: stretch; min-width: 0; border-bottom: 1px solid var(--hairline); }
+.folder-disclosure { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 8px 4px; border: 0; border-radius: 0; background: transparent; color: var(--ink); text-align: left; }
+.folder-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.folder-count { color: var(--ink-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.folder-row svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.folder-chevron { color: var(--ink-secondary); transition: transform 150ms ease-out; }
+.folder-disclosure[aria-expanded="true"] .folder-chevron { transform: rotate(90deg); }
+.folder-mark { color: var(--ink-secondary); }
+.folder-open { width: 44px; min-height: 44px; display: grid; place-items: center; flex: none; color: var(--ink-secondary); }
+.folder-row:hover { background: var(--panel); }
+.folder-row-over { background: var(--accent-ring); outline: 1px solid var(--accent); }
+.folder-contents { padding-left: 24px; }
+.folder-contents .items { margin: 0; }
+.folder-contents .items-empty { padding: 16px 0; }
+.loose-items-heading { margin: 24px 0 8px; }
+.folder-disclosure:focus-visible, .folder-open:focus-visible, .folder-collapse:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (max-width: 700px) {
+  .folder-contents { padding-left: 12px; }
+  .folder-contents .folder-contents .folder-contents { padding-left: 0; }
+  .folder-disclosure { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .folder-chevron { transition: none; } }
