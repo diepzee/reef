@@ -39,8 +39,37 @@ concurrency:
   # added this file. Merges land in bursts; the runs have to keep up.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+
 jobs:
+  changes:
+    name: Select affected checks
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.select.outputs.backend }}
+      frontend: ${{ steps.select.outputs.frontend }}
+      viewer: ${{ steps.select.outputs.viewer }}
+      image: ${{ steps.select.outputs.image }}
+      ios: ${{ steps.select.outputs.ios }}
+      expected: ${{ steps.select.outputs.expected }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Test routing and failure gates
+        run: python3 -m unittest discover -s scripts/ci -v
+      - name: Select checks from the complete diff
+        id: select
+        env:
+          CI_EVENT: ${{ github.event_name }}
+          CI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CI_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/ci/policy.py select
+
   backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     name: Backend (pytest + ruff)
     runs-on: ubuntu-latest
     steps:
@@ -99,6 +128,8 @@ jobs:
         run: uv run pytest -q
 
   frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     name: Frontend (bun test + tsc + build)
     runs-on: ubuntu-latest
     defaults:
@@ -131,6 +162,8 @@ jobs:
         run: bun run build
 
   viewer:
+    needs: changes
+    if: needs.changes.outputs.viewer == 'true'
     name: Viewer and sharing (Playwright in Chromium, Firefox, WebKit)
     runs-on: ubuntu-latest
     defaults:
@@ -185,6 +218,8 @@ jobs:
   # are individually green can still combine into an image that does not
   # build, and main is one push away from production.
   image:
+    needs: changes
+    if: needs.changes.outputs.image == 'true'
     name: Image (docker build)
     runs-on: ubuntu-latest
     steps:
@@ -243,6 +278,7 @@ jobs:
   # deepening the clone on every push to main as well, for a step that only
   # ever runs on pull requests.
   release-dry-run:
+    needs: changes
     name: Release dry run
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -300,6 +336,49 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  ios:
+    name: iOS (package, app and extension)
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    # The arm64 pool failed to allocate a runner on the initial foundation run.
+    # This supported Intel image carries Xcode 26.3 and the iOS 26.2 runtime.
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm selected toolchain
+        run: xcodebuild -version
+      - name: Test shared Swift package
+        run: swift test --package-path apps/ios/Packages/ReefCore
+      - name: Test app and embedded extension
+        run: >-
+          xcodebuild -project apps/ios/Reef.xcodeproj -scheme Reef
+          -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2'
+          -derivedDataPath apps/ios/build -resultBundlePath apps/ios/TestResults.xcresult
+          CODE_SIGNING_ALLOWED=NO test
+      - name: Keep native test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: apps/ios/TestResults.xcresult
+          if-no-files-found: ignore
+
+  required:
+    name: Required checks
+    needs: [changes, backend, frontend, viewer, image, ios, release-dry-run]
+    # Without always(), a failed/cancelled dependency would skip this gate.
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require every selected check to succeed
+        env:
+          CI_NEEDS: ${{ toJSON(needs) }}
+        run: python3 scripts/ci/policy.py gate
+
   # Tag the release the moment its PR merges. release-pr.yml prepares
   # every release as a squash-merged "chore(release): X.Y.Z" commit; this
   # job recognises that commit on main, pushes the vX.Y.Z tag, and turns
@@ -314,7 +393,7 @@ jobs:
   # rulesets on main govern refs/heads/main, and this pushes only a tag.
   tag:
     name: 🔖 Release
-    needs: [backend, frontend, image]
+    needs: required
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       startsWith(github.event.head_commit.message, 'chore(release): ')

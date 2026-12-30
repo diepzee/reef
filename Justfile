@@ -262,3 +262,7 @@ ios-core-test:
 # Native package, app, embedded extension and launch checks on a simulator.
 ios-test destination="platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5": ios-core-test
     xcodebuild -project apps/ios/Reef.xcodeproj -scheme Reef -destination '{{destination}}' -derivedDataPath apps/ios/build CODE_SIGNING_ALLOWED=NO test
+
+# CI dependency selection and required-gate failure tests; no database or Xcode.
+ci-test:
+    python3 -m unittest discover -s scripts/ci -v

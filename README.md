@@ -291,3 +291,6 @@ The rule, if you are adding something: it is `reef`.
 The SwiftUI app and Share extension are being built in this repository under
 [`apps/ios`](apps/ios/README.md). That guide covers simulator builds, tests and
 current limitations. The existing Python, web and CLI setup needs no Xcode.
+
+See the [monorepo guide](docs/monorepo.md) for module ownership, cross-client
+contracts, CI selection and deployment boundaries.

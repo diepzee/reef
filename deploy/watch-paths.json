@@ -1,0 +1,9 @@
+{
+  "services": ["reef-app", "reef-worker", "reef-backup"],
+  "paths": [
+    "/Dockerfile", "/.dockerignore", "/pyproject.toml", "/uv.lock",
+    "/README.md", "/LICENSE", "/piccolo_conf.py", "/src/**",
+    "/frontend/**", "/clients/python/**", "/scripts/**", "/site/**", "/spike/**",
+    "/deploy/watch-paths.json"
+  ]
+}
