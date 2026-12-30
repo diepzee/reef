@@ -77,3 +77,5 @@ this Claude bundle does not install or validate those clients.
 - [Support: wouter@rugvin.be](mailto:wouter@rugvin.be)
 - Plugin: [MIT license](LICENSE). The separately hosted
   [Reef server](https://github.com/diepzee/reef) is AGPL-3.0-or-later.
+- Bundled icon: the existing Reef mark, copied unchanged. Its
+  [provenance and separate AGPL-3.0-or-later license](ICON-NOTICE.md) are included.

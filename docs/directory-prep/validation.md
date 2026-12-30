@@ -20,15 +20,15 @@ claude plugin validate .claude-plugin/marketplace.json --strict --json
 | Check | Observed result |
 | --- | --- |
 | Plugin strict manifest | Pass; no manifest errors or warnings |
-| Plugin directory profile | Pass with `ICON_MISSING` nonblocking warning; `PRIVACY_URL_MISSING` is informational because the README supplies the URL |
-| Plugin strict + directory profile | **Fails** because strict profile treats the missing-icon warning as an error; no README finding remains |
+| Plugin directory profile | Pass; `PRIVACY_URL_MISSING` remains informational because the README supplies the URL |
+| Plugin strict + directory profile | **Pass** after the authorized icon follow-up; no errors, warnings, holds or incomplete checks |
 | Marketplace strict manifest | Pass |
 
 No portal validation, installation, live MCP call or provider trial occurred.
 The newer CLI can check some directory conditions locally; it does not replace
-the portal's additional checks. Icon/manifest edits are outside this task's
-README ownership. The existing remote configuration, commands and manifests
-are byte-for-byte unchanged. No absence of security issues is inferred from a
+the portal's additional checks. The authorized follow-up adds only the local presentation `icon` field to
+the plugin manifest. Remote configuration, commands, capabilities and all other
+manifest fields are unchanged. No absence of security issues is inferred from a
 successful syntax check.
 
 Additional completed checks:
@@ -48,11 +48,12 @@ Additional completed checks:
 - The 20-tool source inventory matches the current tool-surface read-only and
   destructive sets. Locked installed SDK versions and annotation serialization
   were inspected locally after `uv sync --frozen --offline`; no database opened.
-- Historical notices leave the older document bodies unchanged. The only
-  package addition is `plugins/reef/README.md`. The narrow changelog fragment
-  covers that visible documentation; research is not presented as a release.
+- Historical notices leave the older document bodies unchanged. The package additions are the README, existing icon and its provenance/license
+  records. The narrow changelog fragment covers the visible documentation and icon;
+  research is not presented as a release.
 - `git diff --check` passes. No runtime source, protocol, schema, lockfile,
-  manifest, command, application route or generated site file changed.
+  command, application route or generated site file changed; the manifest change
+  is limited to the icon field.
 
 No unrelated backend or browser suite was rerun for these documentation changes.
 Current reviewer limitations and the behavior decision are recorded in
@@ -71,3 +72,20 @@ field defaults with `ToolAnnotations.model_fields`. Compare the inventory with
 `READ_ONLY`/`DESTRUCTIVE` literals in `tests/test_tool_surface.py`. This avoids
 starting Reef or invoking tools while preserving the explicit-versus-omitted
 distinction; a later runtime patch still needs real local tool-list tests.
+
+## Authorized icon follow-up
+
+At original PR head `00cfc4af`, strict directory profile failed on `ICON_MISSING`.
+The follow-up copies the existing 1024×1024 primary Reef mark without editing,
+adds `icon: ./.claude-plugin/icon.png` to the plugin manifest,
+and retains its source license and provenance in the package. The current CLI
+accepts this supported presentation field; no capability or account change is
+required. [ICON-NOTICE.md](../../plugins/reef/ICON-NOTICE.md) records the source
+commit, byte count and hash; source and copy are identical. The full source
+license is preserved separately from the plugin's MIT license.
+
+All three requested checks now pass: strict plugin, strict marketplace and strict
+directory profile. Privacy URL inference remains an informational note only.
+This resolves the concrete local packaging failure; it is not portal validation,
+publication authorization or a provider outcome. Runtime proposal and account/
+provider evidence gaps remain unchanged.

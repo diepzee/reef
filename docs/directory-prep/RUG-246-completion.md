@@ -36,9 +36,8 @@ compatibility impacts and required tests. No protocol/persona, annotation, tool,
 auth, sharing or measurement behavior changed. No provider rejection is inferred.
 
 Validation: Claude Code 2.1.357 accepts the plugin and marketplace strict manifest
-checks and the non-strict directory profile. Strict directory profile fails on the
-existing missing-icon warning; README privacy URL inference is informational.
-This remaining packaging warning is explicit, not disguised as portal approval.
+checks and the strict directory profile after the authorized icon fix. README
+privacy URL inference is informational; local checks are not portal validation.
 Link, word-count, immutable reference and all 14 asset-hash checks are recorded in
 [validation.md](validation.md). No live MCP calls, provider sessions or databases
 were used for the follow-up.
@@ -46,8 +45,8 @@ were used for the follow-up.
 **Deviations and reasons:** the PR is independently based on verified main
 `80bd62bc`, carrying only the named docs commits plus packaging/docs changes; it
 does not replay runtime prerequisites. The README omission is fixed within the
-authorized scope, while icon/manifest changes and runtime behavior need their
-owners' decisions. No installation/connection/first-answer provider trial was
+authorized scope, and the separate icon follow-up is now complete; runtime behavior still needs
+its owner's decision. No installation/connection/first-answer provider trial was
 possible from the supplied authorized account evidence. Local validation is not
 external review, and no directory-ready upload package or provider demo is claimed.
 
@@ -55,7 +54,20 @@ Root still needs current publisher/organization/project identity, dated portal
 records, namespace control, approved synthetic reviewer access/endpoint, actual
 supported-client tests and the unresolved runtime decision. RUG-240's gates remain
 in force. Submission, registry publication, account/DNS changes, outreach, production
-changes and merge are not authorized by this preparation; none occurred. Only the
-separate review PR is being prepared for push/open. Directory conversion and return
+changes and merge are not authorized by this preparation; none occurred. The separate review PR is open; this follow-up updates only its packaging and
+review evidence. Directory conversion and return
 remain unavailable, not zero; a listing is not growth validation. Root handles
 Linear and later publication.
+
+## Icon packaging follow-up
+
+Resolved the reproduced `ICON_MISSING` finding using the existing primary Reef
+mark introduced in commit `920118bc`, copied byte-for-byte (1024×1024 PNG, 37,203
+bytes) and declared through the supported local `icon` field. No redesign or new
+image generation occurred. The package includes provenance, SHA-256 and the
+original source license separately from the plugin's MIT code/documentation
+license. All other manifest fields, commands, MCP configuration, protocol/persona
+and runtime behavior are unchanged. Strict plugin, marketplace and directory
+profile validation pass with no warnings. No account change, portal submission
+or external publication was needed or performed. Runtime, ownership and real
+provider-evidence gaps remain; this is a local packaging result only.
