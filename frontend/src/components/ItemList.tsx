@@ -6,15 +6,17 @@
  * back button and a shared link lead to the same list.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import type { LibraryFile } from "../libraryFile";
 import { fileRef } from "../libraryFile";
 import { moveTo, startDrag, type Moving } from "../moves";
-import { announceFoldersChanged, folderSeenFrom, useFolders } from "../useFolders";
+import { announceFoldersChanged, folderSeenFrom, useFolders, type FolderSpace } from "../useFolders";
 import { refOf, thingOf, useItems, type Item, type ItemKind, type ItemOnly, type ItemSort } from "../useItems";
 import { FilePreview } from "./FilePreview";
+import { FolderPreview } from "./FolderState";
+import { FolderRows, UnfiledHeading } from "./FolderRows";
 import { ItemRow } from "./ItemRow";
 import { Menu, MenuCaret, MenuItem } from "./Menu";
 import { MoveTo } from "./MoveTo";
@@ -77,7 +79,7 @@ function useTyped(starts: boolean): [typed: string, type: (words: string) => voi
   return [typed, setTyped, asked.trim()];
 }
 
-export function ItemList({ space = "", folder = "", openedPath = "", what, actions, start, above, empty }: {
+export function ItemList({ space = "", folder = "", openedPath = "", what, actions, start, above, empty, tree, embedded = false, order }: {
   /** Empty for every space. */
   space?: string;
   /** A folder's id, `unsorted`, or empty. */
@@ -94,16 +96,22 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, actio
   above?: (shown: { query: string; kind: ItemKind | ""; list: ListName | "" }) => ReactNode;
   /** What to say where there is nothing at all. */
   empty: ReactNode;
+  tree?: FolderSpace;
+  embedded?: boolean;
+  order?: ItemSort;
 }) {
   const [params, setParams] = useSearchParams();
   const kind = KINDS.find((each) => each.value === params.get("kind"))?.value ?? "";
   const [typed, type, query] = useTyped(start !== undefined);
-  const [sort, setSort] = useState<ItemSort>("newest");
+  const [ownSort, setSort] = useState<ItemSort>("newest");
+  const sort = order ?? ownSort;
+  const browsing = Boolean(tree) && !query && !kind;
+  const children = browsing && tree!.folders.some((entry) => entry.parent_id === (folder === "unsorted" ? null : folder || null));
   const list = (start !== undefined && LISTS.find((each) => each === params.get("list"))) || "";
   const only = list === "all" ? "" : list;
   const starting = start !== undefined && !query && !kind && !list;
-  const { listing, error, loading, showMore, showTags } = useItems({
-    space, folder, kind, only, query, sort, wanted: !starting,
+  const { listing, error, loading, showMore, showTags, reload } = useItems({
+    space, folder, kind, only, query, sort, wanted: !starting, direct: browsing,
   });
   const { spaces: folderSpaces } = useFolders();
 
@@ -111,7 +119,8 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, actio
   const [doing, setDoing] = useState<"move" | "tag" | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [previewRef, setPreviewRef] = useState<string | null>(null);
+  const localPreview = useState<string | null>(null);
+  const [previewRef, setPreviewRef] = useContext(FolderPreview) ?? localPreview;
 
   const items = listing?.items ?? [];
   const writable = new Set(folderSpaces.filter((each) => each.writable).map((each) => each.space));
@@ -126,7 +135,7 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, actio
     clearSelection();
     setProblem(null);
     setPreviewRef(null);
-  }, [space, folder, kind, only, query]);
+  }, [space, folder, kind, only, query, browsing]);
 
   const nothingChosen = chosen.length === 0;
   useEffect(() => {
@@ -196,7 +205,12 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, actio
     return () => window.removeEventListener("keydown", onKey);
   }, [previewing]);
 
-  const counts = listing?.kind_counts;
+  const place = folder ? tree?.folders.find((entry) => entry.id === folder) : null;
+  const counts = browsing && tree && folder !== "unsorted" ? {
+    file: place ? place.total_file_count : tree.total_files,
+    artifact: place ? place.total_artifact_count : tree.total_artifacts,
+    engram: place ? (place.total_engram_count ?? 0) : (tree.total_engrams ?? 0),
+  } : listing?.kind_counts;
   const everything = counts && counts.engram + counts.artifact + counts.file;
   // Home shows what others shared apart from this list, so a miss is about one's own spaces.
   const here = space ? "here" : "in your spaces";
@@ -221,9 +235,9 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, actio
 
   return (
     <div className={`items ${previewing ? "files-previewing" : ""} ${chosen.length > 0 ? "files-picking" : ""}`}>
-      {search}
+      {!embedded && search}
       {actions}
-      <div className="items-kinds" role="group" aria-label="Kind">
+      {!embedded && <div className="items-kinds" role="group" aria-label="Kind">
         {[{ value: "" as const, label: "All" }, ...KINDS].map((each) => (
           <button
             key={each.value}
@@ -236,13 +250,36 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, actio
             {counts && <span className="items-count">{each.value ? counts[each.value] : everything}</span>}
           </button>
         ))}
-      </div>
+      </div>}
 
       {above?.({ query, kind, list })}
+      {!embedded && (browsing || items.length > 0) && <>
+          <div className="items-order">
+            {query ? (
+              <span>Best match first</span>
+            ) : (
+              <Menu
+                name={`${SORTS.find((each) => each.value === sort)!.label}, choose order`}
+                label={<>{SORTS.find((each) => each.value === sort)!.label}<MenuCaret /></>}
+              >
+                {SORTS.map((each) => (
+                  <MenuItem
+                    key={each.value}
+                    label={each.label}
+                    checked={sort === each.value}
+                    onSelect={() => setSort(each.value)}
+                  />
+                ))}
+              </Menu>
+            )}
+          </div>
+      </>}
+      {browsing && tree && <FolderRows home={tree} folder={folder} sort={sort} embedded={embedded} />}
 
       {(problem ?? error) && (
         <div role="alert" className="notice">
           {problem ?? error}
+          {error && <button type="button" onClick={reload}>Try again</button>}
         </div>
       )}
 
@@ -289,31 +326,13 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, actio
       <p role="status" className="sr-only">
         {listing && query && !loading ? `${listing.total} found ${here}` : ""}
       </p>
-      {listing && !loading && !error && items.length === 0 && (
+      {listing && !loading && !error && items.length === 0 && !children && (
         <div className="items-empty">{narrowed ? <p>Nothing {here} matches this.</p> : empty}</div>
       )}
 
+      {browsing && !folder && children && tree && <UnfiledHeading home={tree} />}
       {items.length > 0 && (
-        <section className={loading ? "items-loading" : ""} aria-busy={loading} aria-label="Everything here">
-          <div className="items-order">
-            {query ? (
-              <span>Best match first</span>
-            ) : (
-              <Menu
-                name={`${SORTS.find((each) => each.value === sort)!.label}, choose order`}
-                label={<>{SORTS.find((each) => each.value === sort)!.label}<MenuCaret /></>}
-              >
-                {SORTS.map((each) => (
-                  <MenuItem
-                    key={each.value}
-                    label={each.label}
-                    checked={sort === each.value}
-                    onSelect={() => setSort(each.value)}
-                  />
-                ))}
-              </Menu>
-            )}
-          </div>
+        <section className={loading ? "items-loading" : ""} aria-busy={loading} aria-label={embedded ? `Items in ${what}` : "Everything here"}>
           <ul className="items-list">
             {items.map((item) => {
               const ref = refOf(item);

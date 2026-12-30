@@ -11,13 +11,13 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { useAddFiles } from "../components/AddFiles";
 import { AvatarStack } from "../components/Avatar";
 import { useFolderActions } from "../components/FolderActions";
-import { FolderChips } from "../components/FolderChips";
+import { FolderExpansion } from "../components/FolderState";
 import { ItemList } from "../components/ItemList";
 import { Menu, MenuCaret, MenuItem } from "../components/Menu";
 import { OutsideModelSetting } from "../components/OutsideModelSetting";
 import { ResourceLink } from "../components/ResourceLink";
 import { useIndex } from "../IndexProvider";
-import { folderHref, useFolders, type FileFolder } from "../useFolders";
+import { announceFoldersChanged, folderHref, useFolders, type FileFolder } from "../useFolders";
 import { useMembers } from "../useMembers";
 import { useMembersSheet } from "../useMembersSheet";
 
@@ -67,7 +67,7 @@ export default function SpaceView() {
   const folder = useSearchParams()[0].get("folder") ?? "";
   const navigate = useNavigate();
   const { index, error } = useIndex();
-  const { spaces, failed } = useFolders();
+  const { spaces, failed, pending } = useFolders();
 
   const home = spaces.find((entry) => entry.space === space);
   const open = home?.folders.find((entry) => entry.id === folder);
@@ -123,17 +123,17 @@ export default function SpaceView() {
       {form}
       {adding.panel}
       {error && <div className="notice">{error}</div>}
-      {failed && <div className="notice">Could not load the folders.</div>}
+      {failed && <div role="alert" className="notice">Could not load the folders. <button type="button" onClick={announceFoldersChanged}>Try again</button></div>}
 
-      <ItemList
+      {pending ? <p role="status" className="muted">Loading folders…</p> : <FolderExpansion key={space} space={space}><ItemList
         key={space}
         space={space}
         folder={folder}
         openedPath={open?.path ?? ""}
         what={title}
-        above={({ query }) => home && !query && <FolderChips item={home} folder={folder} />}
+        tree={available ? home : undefined}
         empty={<p>{folder ? "Nothing in this folder yet." : "Nothing here yet."}</p>}
-      />
+      /></FolderExpansion>}
 
       {!folder && (
         <>

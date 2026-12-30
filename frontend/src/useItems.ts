@@ -65,14 +65,16 @@ export interface Asked {
   sort: ItemSort;
   /** False while nobody looks at the list; then it is not loaded. */
   wanted?: boolean;
+  /** Browse immediate members without duplicating descendants. */
+  direct?: boolean;
 }
 
 /**
  * Load the list, and again after a change to the folders or what is in them.
  *
- * @returns the last answer, which stays while the next one loads
+ * @returns the answer; retained during refresh, cleared for a different destination
  */
-export function useItems({ space, folder, kind, only = "", query, sort, wanted = true }: Asked) {
+export function useItems({ space, folder, kind, only = "", query, sort, wanted = true, direct = false }: Asked) {
   const [listing, setListing] = useState<Listing | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -82,12 +84,15 @@ export function useItems({ space, folder, kind, only = "", query, sort, wanted =
   const shown = useRef(0);
   shown.current = listing?.items.length ?? 0;
   const reloading = useRef(0);
+  const previous = useRef("");
+  const requestKey = JSON.stringify([space, folder, kind, only, query, sort, wanted, direct]);
 
   function fetchPage(offset: number, limit: number): Promise<Listing> {
     const params = new URLSearchParams({ limit: String(limit), offset: String(offset), sort });
     if (query) params.set("q", query);
     if (space) params.set("space", space);
     if (folder) params.set("folder", folder);
+    if (direct) params.set("scope", "direct");
     if (kind) params.set("kind", kind);
     if (only) params.set("only", only);
     return apiGet<Listing>(`/api/items?${params}`);
@@ -119,13 +124,15 @@ export function useItems({ space, folder, kind, only = "", query, sort, wanted =
       return;
     }
     // After a change the list keeps its length, so the reader keeps their place.
-    const again = revision !== reloading.current;
+    const again = revision !== reloading.current && previous.current === requestKey;
+    previous.current = requestKey;
     reloading.current = revision;
+    if (!again) { setListing(null); setError(null); }
     ask(0, again ? Math.min(Math.max(shown.current, PAGE), PAGE_MAX) : PAGE, setListing);
     return () => {
       latest.current += 1;
     };
-  }, [space, folder, kind, only, query, sort, wanted, revision]);
+  }, [space, folder, kind, only, query, sort, wanted, direct, revision]);
 
   const reload = () => setRevision((value) => value + 1);
   useEffect(() => {
@@ -169,5 +176,5 @@ export function useItems({ space, folder, kind, only = "", query, sort, wanted =
     );
   }
 
-  return { listing, error, loading, showMore, showTags };
+  return { listing, error, loading, showMore, showTags, reload };
 }

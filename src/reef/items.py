@@ -181,6 +181,7 @@ async def list_items(
     query: str = "",
     kind: str | None = None,
     folder: str | None = None,
+    direct: bool = False,
     only: str | None = None,
     sort: str = "newest",
     limit: int = 50,
@@ -197,6 +198,7 @@ async def list_items(
     :param kind: one of :data:`KINDS`, or None for all
     :param folder: a folder's id, which includes the folders below it;
         :data:`reef.folders.UNSORTED` for items in no folder; or None
+    :param direct: only immediate members; without a folder, only unfiled items
     :param only: one of :data:`ONLY`, or None for all
     :param sort: one of :data:`SORTS`; a search for words ignores it
     :param limit: how many to return, at most :data:`PAGE_MAX`
@@ -221,9 +223,9 @@ async def list_items(
             _ALL_SQL.format(things=_THINGS, order=SORTS[sort]), spaces, tags, bool(tags)
         )
     if folder_id:
-        inside = await folders.subtree_ids(spaces, folder_id)
+        inside = {folder_id} if direct else await folders.subtree_ids(spaces, folder_id)
         rows = [row for row in rows if row["folder_id"] in inside]
-    elif folder:
+    elif folder or direct:
         rows = [row for row in rows if row["folder_id"] is None]
     if only:
         marked = await Item.raw(_ONLY_SQL, principal.person_id, spaces)
