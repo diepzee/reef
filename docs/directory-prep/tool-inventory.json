@@ -1,0 +1,225 @@
+{
+  "source_commit": "80bd62bc622c566d2706a00c938c4527bf285a33",
+  "checked_on": "2026-12-30",
+  "method": "AST registration inventory and local SDK annotation serialization; no Reef server imported, lifespan started, tool called or database opened",
+  "versions": {
+    "fastmcp": "3.4.16",
+    "mcp": "1.29.0",
+    "pydantic": "2.13.4"
+  },
+  "python_field_defaults": {
+    "title": null,
+    "readOnlyHint": null,
+    "destructiveHint": null,
+    "idempotentHint": null,
+    "openWorldHint": null
+  },
+  "protocol_semantic_defaults": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "tools": [
+    {
+      "name": "load_index",
+      "source_line": 514,
+      "annotations": {
+        "title": "Load index",
+        "readOnlyHint": true,
+        "destructiveHint": false
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "recall",
+      "source_line": 608,
+      "annotations": {
+        "title": "Recall",
+        "readOnlyHint": true,
+        "destructiveHint": false
+      },
+      "parts_shell": "_recall_parts"
+    },
+    {
+      "name": "brief",
+      "source_line": 653,
+      "annotations": {
+        "title": "Brief",
+        "readOnlyHint": true,
+        "destructiveHint": false
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "open",
+      "source_line": 715,
+      "annotations": {
+        "title": "Open",
+        "readOnlyHint": true,
+        "destructiveHint": false
+      },
+      "parts_shell": "_open_parts"
+    },
+    {
+      "name": "catch_up",
+      "source_line": 738,
+      "annotations": {
+        "title": "Catch up",
+        "readOnlyHint": true,
+        "destructiveHint": false
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "remember",
+      "source_line": 753,
+      "annotations": {
+        "title": "Remember",
+        "readOnlyHint": false,
+        "destructiveHint": false
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "log",
+      "source_line": 768,
+      "annotations": {
+        "title": "Log",
+        "readOnlyHint": false,
+        "destructiveHint": false
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "write",
+      "source_line": 789,
+      "annotations": {
+        "title": "Write",
+        "readOnlyHint": false,
+        "destructiveHint": true
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "store_file",
+      "source_line": 825,
+      "annotations": {
+        "title": "Store file",
+        "readOnlyHint": false,
+        "destructiveHint": false
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "tag",
+      "source_line": 880,
+      "annotations": {
+        "title": "Tag",
+        "readOnlyHint": false,
+        "destructiveHint": true
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "comment_artifact",
+      "source_line": 902,
+      "annotations": {
+        "title": "Comment on artifact",
+        "readOnlyHint": false,
+        "destructiveHint": true
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "keep_artifact",
+      "source_line": 949,
+      "annotations": {
+        "title": "Keep artifact",
+        "readOnlyHint": false,
+        "destructiveHint": true
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "correct",
+      "source_line": 1028,
+      "annotations": {
+        "title": "Correct",
+        "readOnlyHint": false,
+        "destructiveHint": true
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "share_artifact",
+      "source_line": 1072,
+      "annotations": {
+        "title": "Share artifact",
+        "readOnlyHint": false,
+        "destructiveHint": true
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "undo",
+      "source_line": 1119,
+      "annotations": {
+        "title": "Undo",
+        "readOnlyHint": false,
+        "destructiveHint": true
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "forget",
+      "source_line": 1159,
+      "annotations": {
+        "title": "Forget",
+        "readOnlyHint": false,
+        "destructiveHint": true
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "share",
+      "source_line": 1192,
+      "annotations": {
+        "title": "Share",
+        "readOnlyHint": false,
+        "destructiveHint": true
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "instruct",
+      "source_line": 1228,
+      "annotations": {
+        "title": "Instruct",
+        "readOnlyHint": false,
+        "destructiveHint": true
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "search",
+      "source_line": 1245,
+      "annotations": {
+        "title": "Search",
+        "readOnlyHint": true,
+        "destructiveHint": false
+      },
+      "parts_shell": null
+    },
+    {
+      "name": "fetch",
+      "source_line": 1263,
+      "annotations": {
+        "title": "Fetch",
+        "readOnlyHint": true,
+        "destructiveHint": false
+      },
+      "parts_shell": null
+    }
+  ]
+}

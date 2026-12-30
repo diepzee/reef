@@ -1,5 +1,9 @@
 # Going-public checklist (operator actions, in this order)
 
+> Historical checklist. Unchecked boxes are not current submission status and the
+> account routes below have changed. Use the [current readiness audit](../directory-prep/readiness.md)
+> and obtain the relevant owner authorization before any publication or account action.
+
 Sequencing matters: main auto-deploys production, so the site must not
 advertise install commands before the packages exist.
 

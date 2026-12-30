@@ -36,7 +36,7 @@ notes, source references, file retrieval and export. Its invitation preview
 shows the selected text and destination before confirmation. A space invitation
 grants access to the space, not just the highlighted note. Moving a personal
 note or passage leaves a pointer; cancellation leaves the content in place.
-[Implementation and limits](../note-invitations.md).
+[Implementation under review and limits](https://github.com/diepzee/reef/blob/8179ad5bd979a93f8f20eaa04e527471c3f5be6f/docs/note-invitations.md).
 
 That adds responsibilities: choose the right space, check who can access it,
 authorize each assistant, and verify an answer against its source. Revoking

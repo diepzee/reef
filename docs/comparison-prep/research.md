@@ -55,10 +55,10 @@ free-tier name does not imply the tested task is supported there.
 
 | Evidence | Observed scope | Not established |
 | --- | --- | --- |
-| [RUG-188/189 implementation](../shared-first-answer.md), tests in PR #429 at `8179ad5b` | Synthetic distinct principals; source attribution; unauthorized private control denied; revocation blocks later reads; local invitation/source UI | Real provider OAuth, generated answer quality, production second-person trial |
+| [RUG-188/189 implementation](https://github.com/diepzee/reef/blob/8179ad5bd979a93f8f20eaa04e527471c3f5be6f/docs/shared-first-answer.md), tests in PR #429 at `8179ad5b` | Synthetic distinct principals; source attribution; unauthorized private control denied; revocation blocks later reads; local invitation/source UI | Real provider OAuth, generated answer quality, production second-person trial |
 | [RUG-240/242 evidence at `2c662160`](https://github.com/diepzee/reef/blob/2c662160afceace15689e48b357a6620578fbae3/docs/content-wave/validation.md) | Real local Reef/DB/browser and readable/scanned synthetic PDFs; recall/open and original bytes; desktop/390px screenshots | Consumer assistant success, physical phone support or current production caps |
 | [RUG-240 source matrix](https://github.com/diepzee/reef/blob/2c662160afceace15689e48b357a6620578fbae3/docs/content-wave/provider-sources.md) | Official-source account/interface research and precise remaining tests | A connected account; this worker's host is not a consumer-client trial |
-| [Acquisition report contract](../acquisition-measurement.md) | Fixed comparison entry vocabulary and cohort definitions | Page conversion, useful-answer rate, real-user week-two retention or organic demand |
+| [Acquisition report contract](https://github.com/diepzee/reef/blob/a2d322d688e303a8d76a312bac1109a26be2c057/docs/acquisition-measurement.md) | Fixed comparison entry vocabulary and cohort definitions | Page conversion, useful-answer rate, real-user week-two retention or organic demand |
 
 The full equal-task comparison has **not run for any product**, including Reef.
 Local component evidence is preserved separately in the protocol, not promoted

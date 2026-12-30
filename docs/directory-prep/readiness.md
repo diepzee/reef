@@ -1,7 +1,9 @@
 # RUG-246 directory readiness audit
 
 **30 December 2026 — preparation only, no submission authorization.** Repository
-baseline: PR #429 head `8179ad5bd979a93f8f20eaa04e527471c3f5be6f`.
+Initial evidence baseline: PR #429 head `8179ad5bd979a93f8f20eaa04e527471c3f5be6f`.
+Independent docs/packaging review now uses main
+`80bd62bc622c566d2706a00c938c4527bf285a33`; no runtime PR was incorporated.
 Rules below are public documentation observations, not provider approval.
 Account ownership and eligibility have not been inspected in a signed-in portal.
 
@@ -14,7 +16,7 @@ and registry record are distinct things.
 | Route | Current requirement observed | Reef preparation status |
 | --- | --- | --- |
 | [Claude publishing overview](https://claude.com/docs/directory/publish) | Developer portal is `claude.ai/directory/manage`. Paid individual plans can submit; Team/Enterprise need owner or permitted role. Listing ownership follows the submitting organization. Remote servers and plugin bundles have separate submissions; use the same owning organization when pairing. | Supersedes the August draft's Team-only connector/free Console-plugin assumptions. Current owner's plan, role, organization and existing portal records unknown. No purchase recommended. |
-| [Claude plugin checklist](https://claude.com/docs/plugins/pre-submission-checklist) | Public repository by listing time; submit the plugin folder. Requires a plugin-folder README of at least 40 non-code words and license. CLI validation checks syntax, not all directory gates. Portal validation, security scanning and surface testing are separate. | `plugins/reef/` has manifest, remote configuration, three commands and MIT license, but **no README**. Existing local packaging is not ready evidence. Root must separately authorize any package correction or portal action. |
+| [Claude plugin checklist](https://claude.com/docs/plugins/pre-submission-checklist) | Public repository by listing time; submit the plugin folder. Requires a plugin-folder README of at least 40 non-code words and license. CLI validation, including its directory profile, covers only part of the gates. Portal validation, security scanning and surface testing are separate. | The authorized follow-up adds `plugins/reef/README.md` to the existing manifest, remote configuration, commands and license. Local manifest and directory-profile checks pass, but strict directory profile still flags a missing icon. No portal action occurred. |
 | [Claude connector checklist](https://claude.com/docs/connectors/building/review-criteria) | Narrow tool descriptions, separate reads/writes, titles/hints, bounded useful results, actionable errors and first-party scope. Descriptions must not direct external behavioral instructions. Public documentation/privacy and functioning review access are prerequisites. | Wording and annotations need review below; no claim that all tools or review accounts pass. |
 | [Claude connector submission](https://claude.com/docs/connectors/building/submission) | Portal collects endpoint, tools, listing, use cases, company and auth. Name ≤100 characters, one-liner ≤200, description ≤2,000. MCP App carousel uses screenshots; video/GIF is not accepted for that carousel. | Draft copy in [listing-drafts.md](listing-drafts.md). Reef's external web app is not automatically an embedded MCP App. Local clips are rehearsal evidence, not carousel/provider results. |
 | [OpenAI app announcement](https://openai.com/index/developers-can-now-submit-apps-to-chatgpt/) → [current plugin guidelines](https://developers.openai.com/plugins/plugin-guidelines) | The ticket's old Apps SDK guidelines URL now redirects to plugin guidelines. Verified publisher, support/privacy disclosures, accurate narrow tools, reliable desktop/mobile behavior and useful functionality beyond built-in features are required. No pricing/promotional copy in listing text. Broad context collection and tool-selection manipulation conflict with the rules. | A remote MCP endpoint alone does not establish app/plugin eligibility. No native-app claim. Review returned protocol/persona behavior and data scope before applying. |
@@ -69,18 +71,22 @@ successful sign-in. No production baseline or settings query ran.
   All practical guides remain unserved. Publishing is a sibling, not a dependency
   to merge into this preparation branch.
 
-## Actual wording/package gaps; no behavior changed
+## Wording/package findings; no behavior changed
 
 | Observation at baseline | Why review is needed | Separate follow-up |
 | --- | --- | --- |
 | `src/reef/server.py` tool `load_index` says “Returns protocol and persona (follow both)”; server instructions require a call every conversation. | Returned behavioral instructions conflict with Claude's narrow-description requirement. Blanket startup behavior also warrants OpenAI task-scope review. This is a source-level concern, not a claimed provider rejection. | Runtime owner designs and tests task-scoped tool descriptions and any protocol delivery change; do not remove behavior silently in a docs task. |
 | `src/reef/protocol.md` says to treat Reef as the record, raise conflicts and write outcomes; catch-up can be proactive. `protocol.py` combines packaged text with the person's persona. | Useful source guidance is mixed with broad behavioral and write instructions. Memory/profile data should not be fetched or rewritten merely to promote the service. Persona is caller data, not platform authority. | Review user intent, read/write boundaries and what context each requested action actually needs; keep consent and existing authorization protections. |
 | `_register` supplies title/read-only/destructive; some append operations are non-destructive. No explicit `openWorldHint`/`idempotentHint` here. | Claude's current wording describes modifying tools as destructive; OpenAI guidance evaluates hints by actual behavior. Blanket “annotations pass” is unjustified. | Inventory every exposed tool and SDK defaults against each provider; document disagreements and safe retry semantics before any code change. |
-| Plugin folder has no README. | Concrete packaging omission against the current checklist. | Approved package owner adds reviewed setup/data-flow/license documentation and runs portal validation later; draft prose below is not an installed fix. |
+| Plugin folder originally had no README. | **Resolved** by this authorized packaging follow-up: setup, scope, data flow, consent, client limits and support/license links. | Strict directory-profile warning remains for missing icon; privacy URL is inferred from README. No manifest or icon change was authorized here. |
 | Live provider review identity/endpoint and review sign-in method unknown. | Local seeded sessions do not give external reviewers usable access. | Owner supplies existing approved synthetic account and reachable endpoint, then verifies supported auth and sample data without changing production admission. |
 
 The audit does not certify every endpoint, annotation or policy. Existing
 source/permission tests are relevant evidence, not a provider security review.
+
+The [bounded runtime proposal](runtime-proposal.md) now inventories all 20 tools,
+locked SDK defaults, exact clause mappings, alternatives and required tests.
+It separates the completed README fix from unresolved runtime decisions.
 
 ## Supported-client and availability matrix
 

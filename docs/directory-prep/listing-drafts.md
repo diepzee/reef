@@ -33,23 +33,14 @@ relevant provider validation. It makes no ranking, price, approval, guaranteed
 recall, zero-leakage or native-distribution claim. Region/plan fields must be
 filled from verified owner/account evidence, not this draft.
 
-## Claude plugin README draft (not installed)
+## Claude plugin documentation
 
-> Reef's plugin supplies commands for recalling saved information, remembering
-> a chosen fact and checking recent changes. Its remote MCP connection points
-> to `https://reefwith.me/mcp` and requires sign-in to the intended Reef account.
-> Requests and selected content travel to Reef and the assistant provider.
-> Personal spaces and shared spaces have different audiences; inspect the
-> destination before saving or sharing. The bundle contains command text and
-> remote connection configuration; it does not run a local memory database.
-> Command presentation varies by Claude surface. Follow the connection guide,
-> save one synthetic fact, ask about it in a fresh conversation and compare the
-> answer with the original. The plugin is MIT licensed; support and privacy
-> links appear below. This draft is not proof of directory availability.
-
-The package owner must put approved documentation in the plugin folder and
-validate the actual manifest. This document intentionally does not repair or
-install the package, alter commands, or change `load_index` behavior.
+The authorized packaging follow-up supplies the actual
+[plugin README](../../plugins/reef/README.md), covering setup, commands, consent,
+data flow, client limitations, support and license. Use that single package
+reference instead of a separate draft README. Local validation is recorded in
+[validation.md](validation.md); no plugin was installed, commands altered or
+`load_index` behavior changed.
 
 ## Links and route intent
 

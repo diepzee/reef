@@ -23,24 +23,39 @@ submission states remain unknown because no portal receipt or decision was
 provided. Public docs/privacy/terms returned HTTP 200; this checks availability,
 not legal sufficiency or live workflow success.
 
-Source inspection found a missing plugin-folder README, broad returned
-protocol/persona instructions and annotation differences requiring separate
-runtime/package-owner review. These are readiness findings, not provider
-rejections. No behavior, auth, sharing, measurement, package, settings or DNS was
-changed. No submission, outreach, account creation, purchase, push, PR, publication
-or Linear write occurred.
+The authorized follow-up adds `plugins/reef/README.md` with repository-marketplace
+setup, a harmless first-answer check, scope/data flow, consent, client distinctions
+and support/privacy/license links. Short historical notices on the three older
+marketing documents prevent their account routes and unchecked boxes being read
+as current evidence. A narrow user-visible changelog fragment covers the README;
+unserved research gets no release claim.
 
-**Deviations and reasons:** no installation/connection/first-answer provider trial
-was possible with the supplied authorized accounts/evidence; existing local
-Reef results cannot replace it. No provider-ready upload package or demo was
-claimed while ownership, wording, review credentials and client tests are open.
-Drafts remain outside served content and warrant no public release fragment.
-Root must confirm the intended publisher/organization/project, current portal
-records and namespace control, resolve package/runtime gaps, execute RUG-240 and
-review-case gates with existing approved synthetic access, then obtain explicit
-submission/publication authorization. Directory conversion and return results
-remain unavailable, not zero; a listing is not growth validation.
+The runtime proposal inventories all 20 registered tools and SDK defaults, maps
+current official clauses to actual wording and offers bounded alternatives with
+compatibility impacts and required tests. No protocol/persona, annotation, tool,
+auth, sharing or measurement behavior changed. No provider rejection is inferred.
 
-Draft validation covers local links, immutable guide/fixture references, all
-14 asset hashes, source JSON, character limits and docs-only diff scope. No
-unrelated backend suite or production baseline query was run.
+Validation: Claude Code 2.1.357 accepts the plugin and marketplace strict manifest
+checks and the non-strict directory profile. Strict directory profile fails on the
+existing missing-icon warning; README privacy URL inference is informational.
+This remaining packaging warning is explicit, not disguised as portal approval.
+Link, word-count, immutable reference and all 14 asset-hash checks are recorded in
+[validation.md](validation.md). No live MCP calls, provider sessions or databases
+were used for the follow-up.
+
+**Deviations and reasons:** the PR is independently based on verified main
+`80bd62bc`, carrying only the named docs commits plus packaging/docs changes; it
+does not replay runtime prerequisites. The README omission is fixed within the
+authorized scope, while icon/manifest changes and runtime behavior need their
+owners' decisions. No installation/connection/first-answer provider trial was
+possible from the supplied authorized account evidence. Local validation is not
+external review, and no directory-ready upload package or provider demo is claimed.
+
+Root still needs current publisher/organization/project identity, dated portal
+records, namespace control, approved synthetic reviewer access/endpoint, actual
+supported-client tests and the unresolved runtime decision. RUG-240's gates remain
+in force. Submission, registry publication, account/DNS changes, outreach, production
+changes and merge are not authorized by this preparation; none occurred. Only the
+separate review PR is being prepared for push/open. Directory conversion and return
+remain unavailable, not zero; a listing is not growth validation. Root handles
+Linear and later publication.

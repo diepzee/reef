@@ -33,3 +33,14 @@ provider gates, verify current links/prices again, and obtain editorial/release
 approval. Page activation and week-two return are unavailable, not zero. Draft
 checks cover local links, pinned references, fixture/asset hashes and diff scope;
 no unrelated backend suites were rerun.
+
+## Independent PR preparation follow-up
+
+Carried only the two named research commits onto verified main `80bd62bc`,
+preserving their original branch and PR #429. Fixed references to runtime
+implementation/report evidence to immutable sibling commits, so this documentation
+PR does not depend on merging #427, #428 or #429. The proposed entry flow still
+needs those runtime/publication decisions before it can be advertised as available.
+No competitor selection, price conclusion, tested result or evidence limit changed.
+[Validation](../directory-prep/validation.md) records the docs/packaging checks;
+root owns the Linear update and later release decision.
