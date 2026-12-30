@@ -126,10 +126,9 @@ test("what is used most says its kind and how often", async () => {
   home!.often = [{ ...pdf, uses: 8 }, { ...engram("Route"), uses: 2 }];
   show();
   const often = within(await screen.findByRole("region", { name: "You keep coming back to" }));
-  expect(often.getAllByRole("link").map((link) => link.textContent)).toEqual([
-    "File: ticket.pdf, 8 times in 30 days", "Engram: Route, 2 times in 30 days",
-  ]);
-  expect(often.getAllByRole("link")[0]!.getAttribute("target")).toBe("_blank");
+  expect(often.getByRole("button").textContent).toBe("File: ticket.pdf, 8 times in 30 days");
+  expect(often.getByRole("link").textContent).toBe("Engram: Route, 2 times in 30 days");
+  expect(often.getByRole("link").getAttribute("href")).toBe("/s/trip/engram/Route.md");
 });
 
 test("a long conversation opens in place, and the keys go on where it opened", async () => {
