@@ -28,7 +28,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByText(/Use Reef recall in my personal space to answer/)).toContainText("When is the synthetic trip?");
   });
 
-  test(`assistant entry reaches a source-checked answer, ${width}`, async ({ page }) => {
+  test(`assistant entry reaches a source-checked answer, ${width}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await setup(page);
     let saved: Record<string, unknown> | undefined;
@@ -53,7 +53,7 @@ for (const width of [1280, 390]) {
     await page.getByRole("button", { name: "Yes", exact: true }).click();
     await expect(page.getByRole("button", { name: "Connect another assistant" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: `/private/tmp/reef-entry-answer-${width}.png` });
+    await page.screenshot({ path: testInfo.outputPath(`reef-entry-answer-${width}.png`) });
   });
 
   test(`signed-out entry survives a cancelled sign-in and retry, ${width}`, async ({ page }) => {
@@ -77,7 +77,7 @@ for (const width of [1280, 390]) {
     expect(attempts).toBe(2);
   });
 
-  test(`file entry keeps the goal through cancel, upload, reading and refresh, ${width}`, async ({ page }) => {
+  test(`file entry keeps the goal through cancel, upload, reading and refresh, ${width}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await setup(page);
     let uploaded = false;
@@ -104,10 +104,10 @@ for (const width of [1280, 390]) {
     await expect(page.getByText(/Use Reef recall in my personal space to find the file/)).toContainText("Synthetic trip.txt");
     expect(page.url()).not.toContain("Synthetic");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: `/private/tmp/reef-entry-file-${width}.png` });
+    await page.screenshot({ path: testInfo.outputPath(`reef-entry-file-${width}.png`) });
   });
 
-  test(`website offers real entry actions without unrestricted access promises, ${width}`, async ({ page }) => {
+  test(`website offers real entry actions without unrestricted access promises, ${width}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     const html = (await readFile(new URL("../../site/index.html", import.meta.url), "utf8")).replace("__DOOR__", "<p>New accounts currently need an invitation.</p>");
     await page.route("**/entry-site", route => route.fulfill({ contentType: "text/html", body: html }));
@@ -116,7 +116,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByRole("link", { name: "Check your first answer" }).first()).toHaveAttribute("href", "/app/connect?entry=home");
     await expect(page.getByRole("link", { name: "Ask about a file" })).toHaveAttribute("href", "/app/add?entry=guide-pdf");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: `/private/tmp/reef-entry-site-${width}.png` });
+    await page.screenshot({ path: testInfo.outputPath(`reef-entry-site-${width}.png`) });
   });
 }
 
