@@ -1849,44 +1849,33 @@ curl -sSI https://reefwith.me/mcp | grep -i www-authenticate
 
 ## Opening the door for the launch
 
-reef is invite-only. `REEF_OPEN_SEATS` + `REEF_OPEN_UNTIL` are the deliberate,
-time-boxed exception: anyone who proves an address to AuthKit sees a page
-naming that address and a button that admits them. There is no code, token,
-or link on top of that — it is open signup with a button in front of it, so
-treat the seat count as the thing actually protecting you.
+Public signup remains **off**. Before opening it, complete RUG-185's remaining
+review and the required pre-opening backup check, then approve a cohort and
+explicit seat, hourly and date limits. Merging or deploying the signup code
+does not authorize rollout or select those limits.
 
-**Open it:**
+Follow [Bounded personal signup](self-serve-signup.md), the canonical procedure
+for admission controls, rollout evidence and rollback. Admission requires all
+four settings: `REEF_OPEN_SEATS`, `REEF_OPEN_UNTIL`, `REEF_OPEN_COHORT` and
+`REEF_OPEN_PER_HOUR`. Defaults remain closed. The cohort contains approved exact
+verified addresses unless a broader rollout is explicitly approved; seat and
+date settings alone do not open admission.
 
-```bash
-railway variables --set REEF_OPEN_SEATS=50 --set REEF_OPEN_UNTIL=2026-12-31
-```
+**Apply configuration on every instance.** These settings are process
+configuration. Use the normal configuration/restart procedure for every running
+instance when opening or closing admission; changing a Railway variable is not
+an immediate, next-request switch in an already running process.
 
-Both, or it stays shut — a missing one fails closed on purpose, because a
-door left open by a forgotten boolean is the silent failure and a door that
-never opened is the loud one.
+**Close early** by zeroing the seat limit or clearing the closing date, then
+applying that configuration to every instance. These legacy controls also close
+older builds that do not read cohort or hourly settings. Confirm admission is
+closed after the configuration/restart completes. Existing accounts remain
+available. Before a coordinated schema rollback, follow the canonical
+procedure's requirement to close legacy admission on all instances first.
 
-**Check what's left**, against the same ceiling the admission function reads:
-
-```sql
-SELECT count(*) FROM persons WHERE joined_open_door;
-```
-
-**Close it early** — takes effect on the next request, no deploy needed:
-
-```bash
-railway variables --unset REEF_OPEN_UNTIL
-```
-
-Closing does not evict anybody already admitted; those rows stay, flagged,
-and the flag is what keeps them countable and distinguishable from the
-founding person, who also has no inviter.
-
-**What the visitor sees.** The landing page renders its own copy from this
-state (`_door_rendered` in `reef/web/static.py`), so the promise on the page
-and the door itself cannot drift: open, it offers a place; shut, it says
-there is no sign-up. Sign-in itself is unchanged either way — the AuthKit
-screen still carries its own "Sign up" link, which lands on the same door
-and is bound by the same ceiling.
+The landing page renders admission copy from its instance's configuration.
+AuthKit's own "Sign up" link does not grant Reef access: verified identity,
+consent, cohort and capacity checks still apply at admission.
 
 ## The tool set (RUG-40)
 
