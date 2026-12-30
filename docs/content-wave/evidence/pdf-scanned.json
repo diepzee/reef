@@ -1,0 +1,25 @@
+{
+  "status": {
+    "text_status": "read",
+    "pages": 2,
+    "text_error": null
+  },
+  "pages": [
+    {
+      "number": 1,
+      "text": "LANTERN LAB / INVENTED PRACTICE MANUAL\nEquipment checkout\n\nEdition 1 / synthetic data only\n\nReturn the violet lantern to shelf 7 by 16:30 on Friday.\nThe checkout code is ORBIT-742.\nThese are invented instructions for a source-check exercise.\n\nThey are not real safety or workplace instructions.\n\nSynthetic fixture / Page 1 of 2",
+      "reader": "tesseract",
+      "model": "tesseract 5.5.4 nld+fra+eng"
+    },
+    {
+      "number": 2,
+      "text": "LANTERN LAB / INVENTED PRACTICE MANUAL\n\nWhen a lantern is unavailable\n\nPage 2 / synthetic data only\n\nReserve the spare amber lantern for the next practice session.\n\nRecord the request in the practice log before 11:00.\n\nDo not infer a replacement time from the first page.\n\nSynthetic fixture / Page 2 of 2",
+      "reader": "tesseract",
+      "model": "tesseract 5.5.4 nld+fra+eng"
+    }
+  ],
+  "original_bytes_match": true,
+  "original_redirect_status": 302,
+  "object_storage": "in-memory substitute; no real S3",
+  "provider": "not exercised"
+}

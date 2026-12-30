@@ -1,0 +1,12 @@
+{
+  "status": {
+    "text_status": null,
+    "pages": null,
+    "text_error": null
+  },
+  "pages": [],
+  "original_bytes_match": true,
+  "original_redirect_status": 302,
+  "object_storage": "in-memory substitute; no real S3",
+  "provider": "not exercised"
+}

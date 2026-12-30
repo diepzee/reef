@@ -1,0 +1,30 @@
+{
+  "observations": [
+    {
+      "writer": "web",
+      "reader": "synthetic-a",
+      "version": 1,
+      "text": "The synthetic Lantern project uses the violet crate for Friday delivery. Decision recorded by the practice team."
+    },
+    {
+      "writer": "web",
+      "reader": "synthetic-b",
+      "version": 1,
+      "text": "The synthetic Lantern project uses the violet crate for Friday delivery. Decision recorded by the practice team."
+    },
+    {
+      "writer": "web",
+      "reader": "synthetic-a",
+      "version": 2,
+      "text": "The synthetic Lantern project now uses the amber crate for Friday delivery. This replaces the earlier violet-crate decision."
+    },
+    {
+      "writer": "web",
+      "reader": "synthetic-b",
+      "version": 2,
+      "text": "The synthetic Lantern project now uses the amber crate for Friday delivery. This replaces the earlier violet-crate decision."
+    }
+  ],
+  "different_identity": "404",
+  "provider_cache_or_propagation": "not measured"
+}
