@@ -807,6 +807,7 @@ async def build_full_dump(
         milestones = (
             await Onboarding.select(
                 Onboarding.started,
+                Onboarding.entry,
                 Onboarding.verified,
                 Onboarding.connected,
                 Onboarding.saved,
@@ -816,6 +817,7 @@ async def build_full_dump(
                 Onboarding.first_client,
                 Onboarding.second_client,
                 Onboarding.returned,
+                Onboarding.returned_recall,
             )
             .where(Onboarding.person_id == principal.person_id)
             .first()

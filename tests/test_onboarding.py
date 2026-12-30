@@ -26,10 +26,10 @@ def enabled(monkeypatch):
     monkeypatch.setattr(get_settings().calls, "onboarding", True)
 
 
-async def signup(person):
+async def signup(person, *, entry=None):
     """Link a web signup to the first verification."""
     caller = caller_for(person)
-    attempt = await onboarding.start(None)
+    attempt = await onboarding.start(None, entry=entry)
     await onboarding.identify(caller.principal, str(attempt), new=True)
     return caller
 
@@ -127,7 +127,7 @@ async def test_return(world, seed):
 async def test_later_recall_export(world, seed):
     """The five-minute metric excludes later confirmations and exports omit IDs."""
     alice, bob, _ = world
-    caller = await signup(alice)
+    caller = await signup(alice, entry="guide-pdf")
     await seed.execute("UPDATE onboarding SET started = started - interval '6 minutes'")
     await save_as(caller, "personal", "drinks", "peppermint tea")
     assert await find.recall(caller, "private reason", question="peppermint")
@@ -137,9 +137,20 @@ async def test_later_recall_export(world, seed):
         with ZipFile(BytesIO(await build_full_dump(caller.principal))) as archive:
             milestones = json.loads(archive.read("data/onboarding.json"))
             assert milestones["confirmed"]
+            assert milestones["entry"] == "guide-pdf"
+            assert milestones["returned_recall"] is None
             assert "id" not in milestones and "person_id" not in milestones
         await arm(caller_for(bob).principal)
         assert not await Onboarding.select()
+    await seed.execute("UPDATE onboarding SET started = started - interval '8 days'")
+    assert await find.recall(caller, "later retrieval", question="peppermint")
+    async with transaction_scope():
+        await arm(caller.principal)
+        with ZipFile(BytesIO(await build_full_dump(caller.principal))) as archive:
+            milestones = json.loads(archive.read("data/onboarding.json"))
+            assert milestones["entry"] == "guide-pdf"
+            assert milestones["returned_recall"]
+            assert "id" not in milestones and "person_id" not in milestones
     rows = await report()
     assert rows["confirmed"]["reached"] == 1
     assert rows["within_5m"]["reached"] == 0
