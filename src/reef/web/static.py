@@ -39,6 +39,7 @@ from starlette.responses import (
 
 from reef.config import get_settings
 from reef.opendoor import door_policy
+from reef.web.publications import publication_asset, register_publication_routes
 
 # Servers this module has registered routes on, so repeated calls (as in
 # tests that re-import the server module) don't append duplicate Starlette
@@ -203,6 +204,9 @@ def _serve_site_asset(path: str) -> Response:
     :returns: a :class:`FileResponse` for a real file, or a 404 plain-text
         response
     """
+    published = publication_asset(path)
+    if published is not None:
+        return published
     canonical = _CANONICAL_PAGES.get(path)
     if canonical is not None:
         return RedirectResponse(canonical, status_code=301)
@@ -213,6 +217,9 @@ def _serve_site_asset(path: str) -> Response:
     except (ValueError, OSError):
         valid = False
     if valid:
+        published = publication_asset(candidate.relative_to(base).as_posix())
+        if published is not None:
+            return published
         return _cached(candidate)
     return PlainTextResponse("not found", status_code=404)
 
@@ -465,6 +472,7 @@ def register_static_routes(mcp) -> None:
     mcp.custom_route("/terms", methods=["GET"])(terms)
     mcp.custom_route("/changelog", methods=["GET"])(changelog)
     mcp.custom_route("/docs", methods=["GET"])(docs)
+    register_publication_routes(mcp)
     mcp.custom_route("/robots.txt", methods=["GET"])(robots)
     mcp.custom_route("/sitemap.xml", methods=["GET"])(sitemap)
     mcp.custom_route("/llms.txt", methods=["GET"])(llms)

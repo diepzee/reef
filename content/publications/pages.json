@@ -1,0 +1,40 @@
+[
+  {
+    "slug": "check-an-answer",
+    "section": "guides",
+    "status": "published",
+    "title": "Check an AI answer against the note you saved",
+    "description": "Save one private fact in Reef, ask about it in a fresh conversation, and compare the answer with the original note.",
+    "audience": "People trying Reef with one assistant, before sharing anything or adding another assistant.",
+    "result": "A question you can reuse and a source you can open to decide whether the answer is right and useful.",
+    "author": "Reef documentation · AI-assisted",
+    "reviewer": "Codex · implementation and source review",
+    "verified_on": "2026-12-30",
+    "updated_on": "2026-12-30",
+    "verification": "The browser workflow was checked with synthetic notes and simulated API responses at desktop and phone widths. A live assistant answer and new-account admission were not tested in this review.",
+    "limits": ["Use an assistant that supports a remote MCP connection with browser sign-in. Its plan and administrator settings may restrict access.", "The steps begin once you can sign in to Reef. New-account availability varies; an invitation may be needed.", "This page does not certify a particular Claude or ChatGPT plan or screen layout. Use the current connection instructions in the app and check your provider’s requirements."],
+    "entry": "home",
+    "action": "Check your first answer",
+    "body": "check-an-answer.md",
+    "sources": [{"title": "Reef documentation: spaces, connection and memory", "url": "/docs"}, {"title": "What connected assistants can access", "url": "/privacy"}]
+  },
+  {
+    "slug": "evaluate-memory-tools",
+    "section": "comparisons",
+    "status": "published",
+    "title": "How to compare memory tools using your own task",
+    "description": "Compare tools on one saved fact, a traceable answer, access boundaries and a repeatable task—not an unsupported feature score.",
+    "audience": "People deciding whether their current assistant, a reusable note or a connected memory tool fits their work.",
+    "result": "A small comparison record that separates what you observed from what a product page promises.",
+    "author": "Reef documentation · AI-assisted",
+    "reviewer": "Codex · editorial and source review",
+    "verified_on": "2026-12-30",
+    "updated_on": "2026-12-30",
+    "verification": "This is an evaluation method, not a head-to-head product test. The checklist and linked Reef workflow were reviewed; no competitor account, price or performance result was tested.",
+    "limits": ["Check the exact client, plan, region and workspace policy you would use. A feature shown in marketing may be unavailable to your account.", "Use synthetic information first. Do not copy private chats, customer data or another person’s files into a trial.", "There is no speed, accuracy or price ranking here. The result depends on the task and the conditions you record."],
+    "entry": "compare-alternative",
+    "action": "Try the check in Reef",
+    "body": "evaluate-memory-tools.md",
+    "sources": [{"title": "Reef documentation", "url": "/docs"}, {"title": "Reef access and privacy", "url": "/privacy"}, {"title": "Check an answer against its source", "url": "/guides/check-an-answer"}]
+  }
+]
