@@ -6,7 +6,7 @@ class FakeApiError extends Error { constructor(public status: number) { super("d
 const source = { space: "team", path: "launch.md", title: "Synthetic launch", contributor: "Alice", version: 1, body: "Launch on 8 May." };
 let revoked = false;
 const get = mock(async (path: string) => {
-  if (path === "/api/connect") return { connected: true };
+  if (path === "/api/connect") return { connected: true, first_client: "claude" };
   if (revoked) throw new FakeApiError(404);
   const { body, ...metadata } = source;
   return path.endsWith("/source") ? source : metadata;
@@ -24,7 +24,7 @@ test("viewing is not acceptance, and the source comes before assistant setup", a
   fireEvent.click(screen.getByText("Open shared note")); await screen.findByText(source.body);
   expect(send).toHaveBeenCalledTimes(1); expect(screen.getByText(/Contributed by Alice/)).toBeTruthy();
   expect(screen.queryByText("Did the answer match your source and help you?")).toBeNull();
-  fireEvent.click(screen.getByText("Use my connected assistant"));
+  fireEvent.click(screen.getByText("I've already connected Claude"));
   expect(screen.getByText(/Quote the supporting passage and cite this note/)).toBeTruthy();
   expect(screen.queryByText("Did the answer match your source and help you?")).toBeNull();
   fireEvent.click(screen.getByText("I have an answer to compare")); fireEvent.click(screen.getByText("Yes"));
@@ -54,7 +54,7 @@ test("returning to a revoked source clears displayed content", async () => {
 
  test("a changed source requires a fresh answer comparison", async () => {
   show(); fireEvent.click(await screen.findByText("Open shared note")); await screen.findByText(source.body);
-  fireEvent.click(screen.getByText("Use my connected assistant"));
+  fireEvent.click(screen.getByText("I've already connected Claude"));
   fireEvent.click(screen.getByText("I have an answer to compare")); fireEvent.click(screen.getByText("Yes"));
   await screen.findByText(/Thanks for checking the source/);
   source.version = 2; fireEvent.focus(window);
@@ -73,9 +73,28 @@ test("refreshes and copying do not accept or reopen, source navigation does", as
 
 test("optional helpfulness measurement failure does not block the flow", async () => {
   show(); fireEvent.click(await screen.findByText("Open shared note")); await screen.findByText(source.body);
-  fireEvent.click(screen.getByText("Use my connected assistant"));
+  fireEvent.click(screen.getByText("I've already connected Claude"));
   fireEvent.click(screen.getByText("I have an answer to compare"));
   send.mockRejectedValueOnce(new Error("analytics unavailable"));
   fireEvent.click(screen.getByText("Yes"));
   await screen.findByText(/Thanks for checking the source/);
+});
+
+
+test("a previous Claude connection does not confirm the selected ChatGPT connection", async () => {
+  // The account-wide status fixture says connected from Claude; it is not
+  // evidence that the newly selected assistant has been configured.
+  show(); fireEvent.click(await screen.findByText("Open shared note")); await screen.findByText(source.body);
+  fireEvent.click(screen.getByText("I've already connected Claude"));
+  expect(screen.getByText(/Start a new chat in Claude/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Choose your assistant"), { target: { value: "ChatGPT" } });
+  expect(screen.queryByText(/Start a new chat/)).toBeNull();
+  expect(screen.queryByText("Use my connected assistant")).toBeNull();
+  expect(screen.getByText("Connect ChatGPT to Reef, or continue if you have already set it up.")).toBeTruthy();
+  expect(screen.getByText("I've already connected ChatGPT")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Connect an assistant" }));
+  expect(screen.getByText(/same Reef account/)).toBeTruthy();
+  fireEvent.click(screen.getByText("Continue to the question"));
+  expect(screen.getByText(/Start a new chat in ChatGPT/)).toBeTruthy();
+  expect(get.mock.calls.some(([path]) => path === "/api/connect")).toBe(false);
 });

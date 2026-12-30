@@ -8,7 +8,7 @@ const source = { space: "team", path: "launch.md", title: "Synthetic launch", co
 const target = "/app/invited/space/note/note?entry=invitation";
 async function setup(page: Page) {
   await page.route("**/api/index", route => route.fulfill({ json: { spaces: [{ alias: "personal", engrams: [], artifacts: [] }, { alias: "team", engrams: [], artifacts: [] }] } }));
-  await page.route("**/api/connect", route => route.fulfill({ json: { tracked: false, connected: true, started: false } }));
+  await page.route("**/api/connect", route => route.fulfill({ json: { tracked: false, connected: true, started: false, first_client: "claude" } }));
   await page.route("**/api/jumpstart", route => route.fulfill({ status: 404, json: { error: "not_found" } }));
 }
 for (const width of [1280, 390]) {
@@ -54,7 +54,12 @@ for (const width of [1280, 390]) {
     await page.getByRole("button", { name: "Open shared note" }).click();
     await expect(page.getByText(source.body, { exact: true })).toBeVisible();
     await expect(page.getByText("Contributed by Alice · team")).toBeVisible(); expect(accepts).toBe(1);
+    await page.getByRole("button", { name: "I've already connected Claude", exact: true }).click();
+    await expect(page.getByText(/Start a new chat in Claude/)).toBeVisible();
     await page.getByLabel("Choose your assistant").selectOption("ChatGPT");
+    await expect(page.getByText(/Start a new chat/)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Use my connected assistant" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "I've already connected ChatGPT", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Connect an assistant", exact: true }).click();
     await expect(page.getByText(/same Reef account/)).toBeVisible();
     await page.getByRole("button", { name: "Continue to the question" }).click();

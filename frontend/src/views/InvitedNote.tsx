@@ -24,7 +24,6 @@ function Invitation({ spaceId, noteId }: { spaceId: string; noteId: string }) {
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [connection, setConnection] = useState(false);
-  const [connected, setConnected] = useState(false);
   const [asking, setAsking] = useState(false);
   const [asked, setAsked] = useState(false);
   const [helped, setHelped] = useState<boolean>();
@@ -54,11 +53,6 @@ function Invitation({ spaceId, noteId }: { spaceId: string; noteId: string }) {
     window.addEventListener("focus", read);
     return () => { active = false; window.removeEventListener("focus", read); };
   }, [endpoint, accepted, attempt]);
-  useEffect(() => {
-    let active = true;
-    apiGet<{ connected: boolean }>("/api/connect").then(status => { if (active) setConnected(status.connected); }).catch(() => {});
-    return () => { active = false; };
-  }, []);
   async function accept() {
     setBusy(true);
     try {
@@ -103,10 +97,11 @@ function Invitation({ spaceId, noteId }: { spaceId: string; noteId: string }) {
       <Link to={engramUrl(source.space, source.path)} onClick={() => { void apiSend("POST", endpoint + "/open", {}).catch(() => {}); }}>Open original · {source.title || source.path}</Link>
       <h2>Get a first answer from this note</h2>
       <p>No import or payment is needed. Choose the assistant you want to use.</p>
-      <label>Choose your assistant{" "}<select value={assistant} onChange={event => { setAssistant(event.target.value as Assistant); setAsked(false); setHelped(undefined); }}>
+      <label>Choose your assistant{" "}<select value={assistant} onChange={event => { setAssistant(event.target.value as Assistant); setConnection(false); setAsking(false); setAsked(false); setHelped(undefined); setCopied(false); }}>
         {assistants.map(name => <option key={name}>{name}</option>)}
       </select></label>
-      <p><button onClick={() => { setConnection(false); setAsking(true); }}>{connected ? "Use my connected assistant" : "My assistant is already connected"}</button>{" "}
+      <p>Connect {assistant} to Reef, or continue if you have already set it up.</p>
+      <p><button onClick={() => { setConnection(false); setAsking(true); }}>I've already connected {assistant}</button>{" "}
       <button onClick={() => setConnection(true)}>Connect an assistant</button></p>
       {connection && <section aria-label="Connect an assistant">
         <p>Server address: <code>{window.location.origin}/mcp</code></p>
