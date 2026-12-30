@@ -1,12 +1,17 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { wholeApi } from "../testApi";
 class FakeApiError extends Error { constructor(public status: number) { super("denied"); } }
 const source = { space: "team", path: "launch.md", title: "Synthetic launch", contributor: "Alice", version: 1, body: "Launch on 8 May." };
 let revoked = false;
+let deferReads = false;
+const pending: { resolve: (value: typeof source) => void; reject: (problem: unknown) => void }[] = [];
+const clipboard = mock(async (_text: string) => {});
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
 const get = mock(async (path: string) => {
   if (path === "/api/connect") return { connected: true, first_client: "claude" };
+  if (deferReads) return new Promise<typeof source>((resolve, reject) => pending.push({ resolve, reject }));
   if (revoked) throw new FakeApiError(404);
   const { body, ...metadata } = source;
   return path.endsWith("/source") ? source : metadata;
@@ -15,8 +20,16 @@ const send = mock(async (_method: string, _path: string, _body: unknown) => { if
 mock.module("../api", () => ({ ...wholeApi, ApiError: FakeApiError, apiGet: get, apiSend: send }));
 mock.module("../useMe", () => ({ useMe: () => ({ me: { email: "bob@example.test" } }) }));
 const { default: InvitedNote } = await import("./InvitedNote");
-beforeEach(() => { revoked = false; source.version = 1; get.mockClear(); send.mockClear(); });
-afterEach(cleanup);
+beforeEach(() => {
+  revoked = false; deferReads = false; pending.length = 0; source.version = 1;
+  get.mockClear(); send.mockClear(); clipboard.mockReset(); clipboard.mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: clipboard } });
+});
+afterEach(() => {
+  cleanup();
+  if (originalClipboard) Object.defineProperty(navigator, "clipboard", originalClipboard);
+  else Reflect.deleteProperty(navigator, "clipboard");
+});
 function show() { return render(<MemoryRouter initialEntries={["/invited/team/note/launch"]}><Routes><Route path="/invited/:spaceId/note/:noteId" element={<InvitedNote />} /></Routes></MemoryRouter>); }
 test("viewing is not acceptance, and the source comes before assistant setup", async () => {
   show(); await screen.findByText("Open shared note");
@@ -97,4 +110,69 @@ test("a previous Claude connection does not confirm the selected ChatGPT connect
   fireEvent.click(screen.getByText("Continue to the question"));
   expect(screen.getByText(/Start a new chat in ChatGPT/)).toBeTruthy();
   expect(get.mock.calls.some(([path]) => path === "/api/connect")).toBe(false);
+});
+
+async function openQuestion() {
+  const view = show();
+  fireEvent.click(await screen.findByText("Open shared note"));
+  await screen.findByText(source.body);
+  await waitFor(() => expect(get.mock.calls.some(([path]) => path.endsWith("/source"))).toBe(true));
+  fireEvent.click(screen.getByText("I've already connected Claude"));
+  return view;
+}
+function beginRead(kind: "focus" | "copy") {
+  if (kind === "focus") fireEvent.focus(window);
+  else fireEvent.click(screen.getByText("Copy question"));
+}
+const refusal = "This shared note is unavailable for this account";
+for (const old of ["focus", "copy"] as const) {
+  for (const newest of ["focus", "copy"] as const) {
+    test(`late ${old} success cannot restore a source after newer ${newest} revocation`, async () => {
+      await openQuestion(); deferReads = true;
+      beginRead(old); beginRead(newest); expect(pending.length).toBe(2);
+      await act(async () => pending[1]!.reject(new FakeApiError(404)));
+      await screen.findByText(refusal); expect(screen.queryByText(source.body)).toBeNull();
+      await act(async () => pending[0]!.resolve({ ...source }));
+      expect(screen.getByText(refusal)).toBeTruthy(); expect(screen.queryByText(source.body)).toBeNull();
+      expect(clipboard).toHaveBeenCalledTimes(0);
+    });
+    test(`newer ${newest} edit survives obsolete ${old} success and requires comparison again`, async () => {
+      await openQuestion();
+      fireEvent.click(screen.getByText("I have an answer to compare")); fireEvent.click(screen.getByText("Yes"));
+      await screen.findByText(/Thanks for checking the source/);
+      deferReads = true; beginRead(old); beginRead(newest); expect(pending.length).toBe(2);
+      const edited = { ...source, version: 2, body: "Launch moved to 9 May." };
+      await act(async () => pending[1]!.resolve(edited));
+      await screen.findByText(edited.body);
+      await act(async () => pending[0]!.resolve({ ...source }));
+      expect(screen.getByText(edited.body)).toBeTruthy(); expect(screen.queryByText(source.body)).toBeNull();
+      expect(screen.queryByText(/Thanks for checking the source/)).toBeNull();
+      expect(screen.getByText("I have an answer to compare")).toBeTruthy();
+      expect(clipboard).toHaveBeenCalledTimes(0);
+    });
+    test(`obsolete ${old} refusal cannot clear a newer ${newest} edit`, async () => {
+      await openQuestion(); deferReads = true; beginRead(old); beginRead(newest);
+      const edited = { ...source, version: 2, body: "Launch moved to 9 May." };
+      await act(async () => pending[1]!.resolve(edited)); await screen.findByText(edited.body);
+      await act(async () => pending[0]!.reject(new FakeApiError(404)));
+      expect(screen.getByText(edited.body)).toBeTruthy(); expect(screen.queryByText(refusal)).toBeNull();
+    });
+  }
+}
+test("an obsolete clipboard completion cannot mark the newer source as copied", async () => {
+  await openQuestion();
+  let finish!: () => void;
+  clipboard.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+  beginRead("copy"); await waitFor(() => expect(clipboard).toHaveBeenCalledTimes(1));
+  deferReads = true; beginRead("focus");
+  await act(async () => pending[0]!.resolve({ ...source, version: 2, body: "Launch moved to 9 May." }));
+  await screen.findByText("Launch moved to 9 May.");
+  await act(async () => finish());
+  expect(screen.queryByText("Copied")).toBeNull(); expect(screen.getByText("Copy question")).toBeTruthy();
+});
+test("unmount invalidates pending copy revalidation before a clipboard write", async () => {
+  const view = await openQuestion(); deferReads = true; beginRead("copy");
+  view.unmount();
+  await act(async () => pending[0]!.resolve({ ...source }));
+  expect(clipboard).toHaveBeenCalledTimes(0);
 });

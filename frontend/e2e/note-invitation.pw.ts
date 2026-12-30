@@ -1,5 +1,5 @@
 /** Synthetic browser journeys; identity and permissions use separate real DB tests. */
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 import { ViewerTestHarness } from "./server";
 let harness: ViewerTestHarness;
 test.beforeAll(async () => { harness = new ViewerTestHarness(); await harness.start(); });
@@ -75,6 +75,47 @@ for (const width of [1280, 390]) {
     await expect(page.getByText("This shared note is unavailable for this account")).toBeVisible();
     await expect(page.getByText(source.body, { exact: true })).toHaveCount(0);
   });
+  for (const older of ["focus", "copy"] as const) {
+    test(`obsolete ${older} response cannot restore stale recipient state at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 }); await setup(page);
+      let hold = false, sourceReads = 0;
+      const pending: Route[] = [];
+      await page.route("**/api/invited/space/note/note**", route => {
+        if (route.request().url().endsWith("/source")) {
+          sourceReads++;
+          if (hold) { pending.push(route); return; }
+        }
+        return route.fulfill({ json: source });
+      });
+      await page.goto(harness.appOrigin + target);
+      await page.getByRole("button", { name: "Open shared note" }).click();
+      await expect.poll(() => sourceReads).toBe(1);
+      await expect(page.getByText(source.body, { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "I've already connected Claude", exact: true }).click();
+      hold = true;
+      if (older === "copy") await page.getByRole("button", { name: "Copy question", exact: true }).click();
+      else await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await expect.poll(() => pending.length).toBe(1);
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await expect.poll(() => pending.length).toBe(2);
+      const edited = { ...source, version: 3, body: "The newest synthetic launch is on 10 May." };
+      if (older === "focus") {
+        await pending[1]!.fulfill({ status: 404, json: { error: "not_found" } });
+        await expect(page.getByText("This shared note is unavailable for this account")).toBeVisible();
+      } else {
+        await pending[1]!.fulfill({ json: edited });
+        await expect(page.getByText(edited.body, { exact: true })).toBeVisible();
+      }
+      const response = page.waitForResponse(r => r.url().endsWith("/source"));
+      await pending[0]!.fulfill({ json: { ...source, version: 2, body: "An earlier synthetic edit." } });
+      await (await response).finished();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await expect(page.getByText("An earlier synthetic edit.", { exact: true })).toHaveCount(0);
+      if (older === "focus") await expect(page.getByText("This shared note is unavailable for this account")).toBeVisible();
+      else await expect(page.getByText(edited.body, { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Copied", exact: true })).toHaveCount(0);
+    });
+  }
   test(`signed-out source destination survives cancellation and retry at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 }); await setup(page);
     let signedIn = false, attempts = 0;

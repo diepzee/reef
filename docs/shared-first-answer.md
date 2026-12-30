@@ -21,3 +21,24 @@ The database tests use two synthetic accounts and distinct assistant client/sess
 Frontend units and Chromium desktop/mobile journeys validate explicit opening, source-before-setup, existing/new connection paths, source comparison, optional feedback, wrong-account recovery, cancellation through sign-in, and clearing content after revocation. Screenshots are local review artifacts, not proof of a real assistant answer.
 
 Optional durable shared-use, acceptance and helpfulness measurement is described in [shared-reuse-measurement.md](shared-reuse-measurement.md). The shared feedback component keeps the local flow usable when measurement is off or unavailable, and never writes the personal-onboarding signal. Analytics contain no note text, email, title, prompt or answer. A real-assistant exercise and the RUG-124 production second-person trial remain required evidence; automated retrieval is not equivalent to either.
+
+## Ordered source refreshes — review follow-up
+
+Focus refreshes and copy-time source checks now share a monotonically increasing
+request generation. Only the newest request may apply a source/version, refusal
+or copy completion; effect cleanup invalidates pending checks. Copy-time edits
+also update the remembered version and require a fresh answer comparison.
+An earlier successful response cannot restore content after a newer refusal or
+replace a newer edit, and an earlier error cannot clear a newer successful read.
+This fixes stale client state, not a bypass of backend membership enforcement.
+Already completed reads or clipboard writes cannot be recalled.
+
+Focused evidence: 22 recipient unit tests and two invitation tests pass, including
+focus/copy overlap in both orders, revocation, edit ordering, obsolete failures,
+clipboard completion and cleanup. The new revocation regression fails against
+the archived pre-fix `8179ad5b` source. All ten Chromium invitation journeys pass
+at 1280/390 CSS pixels, with delayed focus/revocation and copy/edit responses.
+TypeScript and the production build pass. The first sandboxed browser attempt
+could not bind its local port; the rerun used the existing isolated ephemeral-port
+harness with permission. No backend, migration, production or live-provider
+exercise was added; the trip `Source.note` integration remains a separate task.
