@@ -1,8 +1,10 @@
 # Pre-opening recovery evidence — 31 December 2026
 
-RUG-185 remains **In Review**. The fresh external restore passed, but live
-readback found the required `files/` lock absent. Signup stays closed. This
-record authorizes no retention change, cleanup, notification or opening cohort.
+RUG-185 remains **In Review** pending runbook review. The fresh external restore
+passed. The `files/` lock missing at 15:23 UTC was added after explicit user
+approval and verified at **16:22:02 UTC**. That retention blocker is cleared;
+signup stays closed. This record authorizes no further retention change,
+cleanup, notification or opening cohort.
 
 Documentation base: `10965b779e175b602120e0a005c760259f7cca2d`. The fresh drill
 used the canonical scripts from `77f6a7ac63b0f3c58a1d435c6f51e37ef516cc32`.
@@ -55,7 +57,8 @@ account, so this is not protection against loss of that account.
 
 At **15:23 UTC**, ephemeral official Wrangler **4.177.0** used the existing
 authorized OAuth login from a directory without project configuration. No
-global install, new login, credential inspection or retention mutation occurred.
+global install, new login, credential inspection or retention mutation occurred
+during that initial read-only check.
 
 ```sh
 WRANGLER_SEND_METRICS=false npx --yes --package=wrangler@4.177.0 \
@@ -64,7 +67,7 @@ WRANGLER_SEND_METRICS=false npx --yes --package=wrangler@4.177.0 \
   wrangler r2 bucket lifecycle list reef-backups --jurisdiction eu
 ```
 
-Observed rules, not intended configuration:
+Initial observed rules at 15:23 UTC, before the approved correction:
 
 | Kind | Name | Enabled | Prefix | Condition/action |
 |---|---|---|---|---|
@@ -76,24 +79,37 @@ There was **no `files/` lock**, and no completed-object expiry for `files/`
 or `pending-delete/`. The incomplete-upload rule is not file-copy expiry.
 This supersedes the older runbook assertion and RUG-203's unverified lock report.
 
-### Proposed files lock correction (not executed)
+### Approved files lock correction
 
-Root must obtain explicit retention approval. Desired change: add only
-`lock-files-30d`, **enabled**, prefix exactly **`files/`**, condition
-`Age` / `maxAgeSeconds: 2592000`. Keep the existing rules, `pending-delete/`
-and the original `reef` bucket unchanged. Official Wrangler help verified:
+After explicit user approval, both lists were re-read and still matched the
+initial observation. The established Reef account and configuration-free
+directory were used to add exactly one rule: `lock-files-30d`, **enabled**,
+prefix exactly **`files/`**, condition `Age` / `maxAgeSeconds: 2592000`.
+The reviewed official Wrangler command returned exit **0** and confirmed the
+rule was added; no retry or duplicate add was needed:
 
 ```sh
-# PROPOSAL ONLY: execute only after explicit retention approval.
-WRANGLER_SEND_METRICS=false npx --yes --package=wrangler@4.177.0 \
-  wrangler r2 bucket lock add reef-backups lock-files-30d files/ \
-  --retention-days 30 --jurisdiction eu
+# Historical execution record; do not rerun without checking current rules.
+WRANGLER_SEND_METRICS=false WRANGLER_HIDE_BANNER=true CI=true \
+  npx --yes --package=wrangler@4.177.0 wrangler r2 bucket lock add \
+  reef-backups lock-files-30d files/ --retention-days 30 --jurisdiction eu --force
 ```
 
-Use the established Reef account in a configuration-free directory; read back
-both lists before and after. Confirm two enabled prefix locks, with the old
-`backups/` rule unchanged, and the same two lifecycle rules. Do not use a blank
-prefix, an indefinite lock or whole-configuration `lock set`.
+`--force` skipped the CLI confirmation only after explicit user approval.
+Post-write readback at **16:22:02 UTC** returned exactly these locks:
+
+| Name | Enabled | Prefix | Condition |
+|---|---|---|---|
+| `lock-backups-30d` | Yes | `backups/` | after 30 days |
+| `lock-files-30d` | Yes | `files/` | after 30 days |
+
+The original lock matched the pre-write listing. The complete lifecycle
+listing was **byte-for-byte unchanged**: `expire-backups-45d` and the default
+7-day incomplete-multipart abort, both enabled. No `pending-delete/` rule,
+blank-prefix lock, indefinite lock or whole-configuration replacement was
+added. No objects were uploaded, overwritten or deleted. The original `reef`
+bucket, signup and all other settings were untouched. This clears the observed
+missing-lock blocker, without extending the task to cleanup or opening signup.
 
 Cloudflare documents that rules cover existing and new matching objects once
 an update succeeds. Protected overwrites, deletes and lifecycle removals fail;
@@ -105,7 +121,7 @@ needs separate approval and weakens protection. [Bucket-lock behavior](https://d
 [configuration API](https://developers.cloudflare.com/api/r2/buckets/locks/methods/replace/),
 [Wrangler syntax](https://developers.cloudflare.com/workers/wrangler/commands/r2/).
 
-The proposed condition is **object age**, separate from the application's
+The approved condition is **object age**, separate from the application's
 30-day pending-delete timer. An existing object's age is not reset by adding
 the rule; an old copy past that age is not promised a fresh 30-day lock. The
 precise existing-object expiry boundary was not empirically tested here.
@@ -113,14 +129,14 @@ The rule cannot repair a past unprotected interval or prove copy completeness.
 
 In shipped `src/reef/recovery.py`, the nightly job marks a missing ready row,
 waits 30 days from the marker, then deletes the copy before its marker. Copies
-normally predate markers, so the proposed age lock should not extend this
+normally predate markers, so the approved age lock should not extend this
 grace. A refusal retains the marker, reports failure and retries. The expected
 cleanup is within 32 days of forgetting under successful nightly operation,
 below the public 45-day ceiling; outages or repeated failures can breach it
 and require intervention, not a longer lock. The lock itself is a minimum,
 not an automatic deletion deadline.
 
-No existing lifecycle rule conflicts with the proposed prefix. Do not add a
+No existing lifecycle rule conflicts with the approved prefix. Do not add a
 `files/` expiry: it would delete old copies of still-live files after the lock
 expires. Leave markers unlocked so the job can cancel them when a row returns.
 Locks take priority over conflicting lifecycle deletion. [Lifecycle behavior](https://developers.cloudflare.com/r2/buckets/object-lifecycles/).
@@ -177,9 +193,10 @@ from Railway. [Railway PITR](https://docs.railway.com/volumes/point-in-time-reco
 
 ## Remaining gates and next checks
 
-1. **Opening blocker:** obtain explicit approval for only the proposed file
-   prefix lock, then operator execution and exact readback. Settings remain
-   unchanged by this task; do not infer signup approval from a successful drill.
+1. **Missing-lock blocker cleared:** the user-approved file-prefix lock was
+   applied and verified at 16:22:02 UTC, with all other rules unchanged.
+   Signup remains closed; neither this correction nor a successful drill
+   selects a cohort or authorizes opening it.
 2. Merge the reviewed runbook evidence. Keep monthly, after-storage/access-change
    and pre-opening drills; report actual snapshot age and uncovered intervals.
 3. For managed recovery assurance, separately authorize an isolated managed
@@ -193,4 +210,5 @@ from Railway. [Railway PITR](https://docs.railway.com/volumes/point-in-time-reco
 No private bytes, database dump, auth log or raw service configuration is
 committed. The evidence combines a real backup in a destroyed local restore,
 a real backup-file read into a discarded local destination, separate synthetic
-tests, and read-only live metadata. It is not a production recovery exercise.
+tests, read-only live metadata and one explicitly approved retention-rule
+addition. It is not a production recovery exercise.

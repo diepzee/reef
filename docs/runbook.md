@@ -23,7 +23,7 @@ to stand the service up again.
 | 1 — Prove the connection works | **Done** on desktop, 6 Aug 2026. Phones untested |
 | 2 — Who is allowed in | **Partly done** — one person seeded; invitation completion remains unverified |
 | 3 — Deploy the real service | **Done**, 6 Aug 2026 |
-| 4 — Storage and safety nets | **Partly verified** — fresh isolated restore passed 31 Dec 2026; managed backup/PITR metadata read back; required `files/` lock absent ([evidence](restore-readiness-2026-12-31.md)) |
+| 4 — Storage and safety nets | **Partly verified** — fresh isolated restore passed 31 Dec 2026; managed backup/PITR metadata read back; `files/` lock corrected after approval and verified at 16:22 UTC ([evidence](restore-readiness-2026-12-31.md)) |
 | 5 — Content: the import | **Done**, 6 Aug 2026 |
 | 6 — Protocol and personas | **Redesigned 9 Aug 2026** — the protocol ships with the product (`src/reef/protocol.md`), no longer an engram; `meta/persona.md` is still the smoke-test placeholder |
 | 7 — Measure the context ceiling | **Open** |
@@ -554,7 +554,7 @@ spike service and for recovering when a bad commit is already on `main`.
 > [December drills](#backup-alerts-and-recovery-drills). Those September checks
 > did not verify managed recovery or retention settings; the
 > [31 December readback](restore-readiness-2026-12-31.md) supersedes that evidence gap
-> and identifies the still-missing file-copy lock.
+> and records the approved correction of the missing file-copy lock.
 
 **R2 (stored files and backups):**
 
@@ -573,7 +573,7 @@ All three buckets are in Cloudflare's EU jurisdiction. Commands need
 | Bucket | Holds | Rules |
 |---|---|---|
 | `reef` | Stored files, under `attachments/` | No lock, so forgetting a file deletes its object. |
-| `reef-backups` | Daily dumps, under `backups/`; recovery copies of stored files, under `files/`; markers for copies of forgotten files, under `pending-delete/` | Live EU readback 31 Dec: `backups/` locked for 30 days and expires after 45. Required `files/` 30-day lock **absent**; no file lifecycle expiry. The job deletes a copy 30 days after first marking its file absent. `pending-delete/` has no lock/expiry rule. See [opening blocker](restore-readiness-2026-12-31.md#proposed-files-lock-correction-not-executed). |
+| `reef-backups` | Daily dumps, under `backups/`; recovery copies of stored files, under `files/`; markers for copies of forgotten files, under `pending-delete/` | Live EU readback 31 Dec, 16:22 UTC: `backups/` and `files/` locked for 30 days; `backups/` expires after 45. The `files/` lock was added after explicit approval; no file lifecycle expiry. The job deletes a copy 30 days after first marking its file absent. `pending-delete/` has no lock/expiry rule. See [approved correction](restore-readiness-2026-12-31.md#approved-files-lock-correction). |
 | `rif` | Closed archive: files and dumps up to 24 Nov 2026 | `attachments/` locked indefinitely; `backups/` locked for 30 days and deleted after 45 days. No service uses it. |
 
 Each service has its own account API token, limited to one bucket:
@@ -991,11 +991,13 @@ copies and still reports verified.
 Everything is still in one Cloudflare account. Loss of the account needs a
 copy at a second provider, which does not exist.
 
-**External copies in use since 23 Dec 2026; lock correction pending.** Live EU
-readback on **31 Dec** found no `files/` lock, superseding the earlier claim
-that it was active. This is an opening blocker, not just missing evidence.
-The proposed 30-day, `files/`-only correction requires explicit retention
-approval before execution; see the [observed rules, exact command and effects](restore-readiness-2026-12-31.md#proposed-files-lock-correction-not-executed).
+**External copies in use since 23 Dec 2026; lock verified 31 Dec.** The
+15:23 UTC EU readback found no `files/` lock, correcting the earlier claim
+that it was already active. After explicit user approval, `lock-files-30d`
+was added for exactly `files/`, with 30-day age retention. Readback at
+**16:22:02 UTC** confirmed it enabled, the existing `backups/` lock preserved
+and lifecycle unchanged. The missing-lock blocker is cleared; signup stays
+closed. See the [observed rules, executed command and limits](restore-readiness-2026-12-31.md#approved-files-lock-correction).
 Do not add lifecycle expiry for live file copies or lock `pending-delete/`.
 `reef-backup` reads `reef` with its own read-only key, in
 `REEF_FILES_S3_BUCKET`, `REEF_FILES_S3_ACCESS_KEY` and `REEF_FILES_S3_SECRET_KEY`.
