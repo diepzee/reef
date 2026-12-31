@@ -868,6 +868,15 @@ async def store_file(
             "status": "needs_upload",
             "upload_url": _upload_url(space, description, engram, folder, tags),
         }
+    from reef import workload
+
+    # Reserve before allocating decoded bytes; malformed input keeps its charge.
+    estimate = max(
+        0,
+        len(data_base64) // 4 * 3
+        - min(2, len(data_base64) - len(data_base64.rstrip("="))),
+    )
+    await workload.upload(caller.principal, estimate)
     try:
         data = base64.b64decode(data_base64, validate=True)
     except (binascii.Error, ValueError):

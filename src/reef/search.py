@@ -39,7 +39,6 @@ the Dutch stemmer. A query is parsed under both configurations and the two
 are ORed, so either reading of a word can match.
 """
 
-import asyncio
 import logging
 import re
 from collections import deque
@@ -56,6 +55,7 @@ from reef import (
     searchlog,
     sections,
     usage,
+    workload,
 )
 from reef import rerank as reranking
 from reef.access import Principal, alias_map, arm, resolve_space
@@ -2197,13 +2197,13 @@ async def _payloads(
         return [_row_payload(row, aliases) for row in rows]
     starts: dict[UUID, int] = {}
     found = (
-        await asyncio.to_thread(_passages, best, texts, _snippets(rows), starts)
+        await workload.run_thread(_passages, best, texts, _snippets(rows), starts)
         if texts
         else {}
     )
     if chunks:
-        found |= await asyncio.to_thread(_file_passages, chunks, headlines or {})
-    return await asyncio.to_thread(
+        found |= await workload.run_thread(_file_passages, chunks, headlines or {})
+    return await workload.run_thread(
         _passage_payloads, rows, aliases, found, texts, query, starts
     )
 
@@ -2828,7 +2828,7 @@ async def _search_engrams(
         return await _payloads(rows, aliases, passages, {}, texts, query=query)
     if reading.candidates:
         # In a thread: cutting long engrams would hold up every other request.
-        documents, owners = await asyncio.to_thread(_documents, reading)
+        documents, owners = await workload.run_thread(_documents, reading)
         scores = await reranking.rerank(query, documents) if documents else None
         if scores is not None:
             ranking = reorder(ranking, len(reading.candidates), owners, scores)
@@ -3173,7 +3173,7 @@ async def _paired_recall(
             else _Reading(candidates=[])
         )
     if reading.candidates:
-        documents, owners = await asyncio.to_thread(_documents, reading)
+        documents, owners = await workload.run_thread(_documents, reading)
         scores = await reranking.rerank(query, documents) if documents else None
         if scores is not None:
             for state in states:

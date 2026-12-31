@@ -16,6 +16,7 @@ import json
 import time
 from collections import Counter
 from collections.abc import AsyncIterator, Callable
+from contextlib import AsyncExitStack, nullcontext
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
@@ -39,6 +40,7 @@ from reef import (
     onboarding,
     thumbnails,
     usage,
+    workload,
 )
 from reef.access import (
     AccessDenied,
@@ -260,6 +262,22 @@ def _optional_int(payload: dict, key: str) -> int | None:
     return value
 
 
+def _work_scope(request: Request, principal: Principal, handler: Callable):
+    """Keep recovery separate and classify polling without trusting caller hints."""
+    from reef.web.workload import status_request
+
+    if handler.__name__ == "_delete_account":
+        return nullcontext()
+    kind = (
+        "export"
+        if handler.__name__ in {"_export", "_dump"}
+        else "status"
+        if status_request(request, handler.__name__)
+        else "work"
+    )
+    return workload.operation(principal, kind=kind)
+
+
 def api(
     handler: Callable,
     *,
@@ -304,56 +322,67 @@ def api(
             :returns: the principal, session epoch and handler result
             """
             epoch = 0
-            async with transaction_scope():
-                try:
-                    principal = bearer or principal_from_request(request)
-                except _DevFallback as fallback:
-                    identity = await person_by_email(fallback.email)
-                    if identity is None:
-                        raise Unauthenticated from None
-                    principal = Principal(
-                        person_id=identity.person_id, email=identity.email
-                    )
-                    # The cookie set below must carry the person's current
-                    # epoch. Zero would be refused on the next request once
-                    # the dev person has signed out, which bumps the epoch.
-                    epoch = await person_session_epoch(principal.person_id) or 0
-                else:
-                    # A validly-signed cookie can outlive both the person it
-                    # names (deleted since sealing) and its own authority
-                    # (revoked since sealing). One lookup answers both: None
-                    # means the row is gone, and a moved-on epoch means every
-                    # token sealed before the bump is finished.
-                    if not bearer_only:
-                        current = await person_session_epoch(principal.person_id)
-                        if (
-                            current is None
-                            or session is None
-                            or current != session.epoch
-                        ):
+            async with AsyncExitStack() as reservations:
+                async with transaction_scope():
+                    try:
+                        principal = bearer or principal_from_request(request)
+                    except _DevFallback as fallback:
+                        identity = await person_by_email(fallback.email)
+                        if identity is None:
                             raise Unauthenticated from None
-                        epoch = current
-                # Armed before the handler rather than inside it, so a handler
-                # that reads an identity table sees the same principal every
-                # other query does. Handlers that call resolve_space re-arm
-                # with the identical value, which is a no-op.
-                await arm(principal)
-                if not bearer_only:
-                    request.state.device = (
-                        await devices.resolve_device(principal, request, session)
-                        if session
-                        else await devices.create_device(principal, request, epoch)
+                        principal = Principal(
+                            person_id=identity.person_id, email=identity.email
+                        )
+                        # The cookie set below must carry the person's current
+                        # epoch. Zero would be refused on the next request once
+                        # the dev person has signed out, which bumps the epoch.
+                        epoch = await person_session_epoch(principal.person_id) or 0
+                    else:
+                        # A validly-signed cookie can outlive both the person it
+                        # names (deleted since sealing) and its own authority
+                        # (revoked since sealing). One lookup answers both: None
+                        # means the row is gone, and a moved-on epoch means every
+                        # token sealed before the bump is finished.
+                        if not bearer_only:
+                            current = await person_session_epoch(principal.person_id)
+                            if (
+                                current is None
+                                or session is None
+                                or current != session.epoch
+                            ):
+                                raise Unauthenticated from None
+                            epoch = current
+                    # Armed before the handler rather than inside it, so a handler
+                    # that reads an identity table sees the same principal every
+                    # other query does. Handlers that call resolve_space re-arm
+                    # with the identical value, which is a no-op.
+                    await arm(principal)
+                    if not bearer_only:
+                        request.state.device = (
+                            await devices.resolve_device(principal, request, session)
+                            if session
+                            else await devices.create_device(principal, request, epoch)
+                        )
+                    if not own_transactions:
+                        await reservations.enter_async_context(
+                            _work_scope(request, principal, handler)
+                        )
+                        result = await handler(request, principal)
+                if own_transactions:
+                    await reservations.enter_async_context(
+                        _work_scope(request, principal, handler)
                     )
-                if not own_transactions:
                     result = await handler(request, principal)
-            if own_transactions:
-                result = await handler(request, principal)
             return principal, epoch, result
 
         try:
             principal, epoch, result = (
                 await retry_deadlock(run) if retry_on_deadlock else await run()
             )
+        except (workload.WorkloadLimited, workload.WorkloadUnavailable) as error:
+            from reef.web.workload import refusal
+
+            return refusal(error)
         except TransactionBusy as error:
             return JSONResponse(
                 {"error": "busy", "detail": str(error)}, status_code=409
@@ -1553,7 +1582,13 @@ async def _list_items(request: Request, principal: Principal) -> dict:
     if scope not in ("subtree", "direct"):
         raise BadRequest("'scope' must be 'subtree' or 'direct'")
     # People who open the website may never load the assistant's index.
-    if not offset and await thumbnails.lacking(principal, limit=1):
+    from reef import workload
+
+    active = workload.current()
+    status_poll = (
+        active is not None and active.id is not None and active.kind == "status"
+    )
+    if not status_poll and not offset and await thumbnails.lacking(principal, limit=1):
         await filetext.request_backfill(principal)
     return await items.list_items(
         principal,
@@ -1733,6 +1768,11 @@ async def _add_file(request: Request, principal: Principal) -> dict:
     # Before the bytes: who may not write here need not send them.
     async with transaction_scope():
         await resolve_writable_space(principal, space)
+    maximum = get_settings().files.max_bytes
+    declared = request.headers.get("content-length", "")
+    if declared.isdecimal():
+        maximum = min(maximum, int(declared))
+    await workload.upload(principal, maximum)
     body = _bounded(request, get_settings().files.max_bytes + _FORM_ROOM)
     try:
         form = await MultiPartParser(

@@ -1077,8 +1077,30 @@ class SharedNoteWeek(Table, tablename="shared_note_weeks", db=DB):
     declined = Timestamp(null=True, default=None)
 
 
+class WorkloadEvent(Table, tablename="workload_events", db=DB):
+    """Bounded operational counters; deleting a person keeps anonymous totals."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person, null=True, on_delete=OnDelete.set_null)
+    kind = Varchar(length=16, default="work")
+    created_at = Timestamp(default=TimestampNow())
+    upload_at = Timestamp(null=True, default=None)
+    upload_bytes = BigInt(default=0)
+
+
+class WorkloadLease(Table, tablename="workload_leases", db=DB):
+    """Short operation leases, never a transport connection lifetime."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    event_id = ForeignKey(WorkloadEvent, null=False, on_delete=OnDelete.cascade)
+    expires_at = Timestamp()
+    uploading = Boolean(default=False)
+
+
 TABLES = [
     Person,
+    WorkloadEvent,
+    WorkloadLease,
     BrowserSession,
     AccountStorage,
     Space,

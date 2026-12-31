@@ -50,7 +50,11 @@ from reef.rls import HELPER_SEARCH_PATH
 
 #: Built and dropped per run. Named so a leftover after a hard kill is
 #: obviously debris rather than something anybody's data lives in.
-DRILL_DATABASE = "reef_migration_drill"
+DRILL_DATABASE = os.environ.get("REEF_TEST_MIGRATION_DATABASE", "reef_migration_drill")
+if not DRILL_DATABASE.startswith("reef_") or not DRILL_DATABASE.endswith(
+    ("_test", "_drill")
+):
+    raise ValueError("Migration drill must use a dedicated Reef test database")
 
 #: What ``docker/initdb`` gives the real databases at cluster bootstrap, and
 #: what ``scripts/provision_authz_role.sql`` gives production. The chain is
@@ -433,6 +437,7 @@ def _declared(pattern: str) -> set[str]:
     )
     from reef.share_schema import report_statements, share_statements
     from reef.storage_schema import storage_statements
+    from reef.workload_schema import workload_statements
 
     everything = " ".join(
         enable_statements()
@@ -460,6 +465,7 @@ def _declared(pattern: str) -> set[str]:
         + data_statements()
         + item_statements()
         + storage_statements()
+        + workload_statements()
     )
     return set(re.findall(pattern, everything))
 
@@ -1312,4 +1318,43 @@ async def test_storage_migration_backfills_large_existing_accounts_and_rolls_bac
         )
     finally:
         await transaction.rollback()
+        await connection.close()
+
+
+async def test_public_workload_rolls_back_replays_and_keeps_old_queries(drilled):
+    """New tables/helpers reverse together; old app queries keep working."""
+    from reef.piccolo_migrations.reef_2026_12_31t21_30_00_000000 import TABLES
+    from reef.workload_schema import drop_workload_functions, workload_statements
+
+    connection = await asyncpg.connect(drilled)
+    try:
+        async with connection.transaction():
+            for statement in drop_workload_functions():
+                await connection.execute(statement)
+            await connection.execute("DROP TABLE workload_leases, workload_events")
+            assert (
+                await connection.fetchval("SELECT to_regclass('workload_events')")
+                is None
+            )
+            await connection.fetch("SELECT * FROM persons LIMIT 0")
+            for statement in TABLES + workload_statements():
+                await connection.execute(statement)
+            for statement in workload_statements():
+                await connection.execute(statement)
+            for name in ("workload_events", "workload_leases"):
+                assert await connection.fetchval(
+                    "SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE relname=$1",
+                    name,
+                )
+                assert not await connection.fetchval(
+                    "SELECT has_table_privilege('reef_probe',$1,'SELECT')", name
+                )
+            assert await connection.fetchval(
+                "SELECT has_function_privilege('reef_probe','reef_workload_acquire(jsonb,text)','EXECUTE')"
+            )
+            assert await connection.fetchval(
+                "SELECT proowner=(SELECT oid FROM pg_roles WHERE rolname='reef_authz') FROM pg_proc WHERE oid='reef_workload_acquire(jsonb,text)'::regprocedure"
+            )
+            await connection.fetch("SELECT * FROM persons LIMIT 0")
+    finally:
         await connection.close()
