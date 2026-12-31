@@ -1,3 +1,15 @@
+## [3.16.0](https://github.com/diepzee/reef/compare/v3.15.0...v3.16.0) (2026-12-31)
+
+### Features
+
+* browse spaces with expandable folders (RUG-236) ([#424](https://github.com/diepzee/reef/issues/424)) ([57fa9b1](https://github.com/diepzee/reef/commit/57fa9b102cbde4ae12dd3c4cec2323525529c9fa))
+* **ios:** establish native targets and monorepo CI (RUG-228) ([#423](https://github.com/diepzee/reef/issues/423)) ([80bd62b](https://github.com/diepzee/reef/commit/80bd62bc622c566d2706a00c938c4527bf285a33))
+* share useful notes and measure recipient reuse (RUG-188–190) ([#429](https://github.com/diepzee/reef/issues/429)) ([f61c59d](https://github.com/diepzee/reef/commit/f61c59dd47378cd6e97a6926ec28df255032ac95))
+
+### Documentation
+
+* prepare fair comparisons and directory readiness (RUG-244, RUG-246) ([#431](https://github.com/diepzee/reef/issues/431)) ([a84f38a](https://github.com/diepzee/reef/commit/a84f38a56c4c59816f0466e1e43e7de3a3c27aa9))
+
 ## [3.15.0](https://github.com/diepzee/reef/compare/v3.14.0...v3.15.0) (2026-12-29)
 
 ### Features
