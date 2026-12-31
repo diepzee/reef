@@ -1,7 +1,12 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { TripCopy } from "./TripExample";
+import { wholeApi } from "../testApi";
+
+// Other suites replace api for the whole Bun process. These tests exercise the
+// real request/error adapter through fetch, so restore all exports before import.
+mock.module("../api", () => ({ ...wholeApi }));
+const { TripCopy } = await import("./TripExample");
 
 const originalFetch = globalThis.fetch;
 const preview = { revision: "north-quay-v1", title: "Synthetic trip", body: "## Plan\n\nMeet by the west door.", question: "Where do we meet?", copyable: true, copy: null };
