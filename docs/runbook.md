@@ -2783,10 +2783,10 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | web | `REEF_STATIC_DIR` | `frontend/dist` | The built web app. |
 | web | `REEF_SITE_DIR` | `site` | The public pages. |
 | web | `REEF_GLAMA_MAINTAINER_EMAIL` | (none) | Claims this deployment's Glama listing at /.well-known/glama.json. Unset: the route answers 404, the honest answer for a deployment nobody has claimed. |
-| door | `REEF_OPEN_SEATS` | `0` | Ceiling on current open-door accounts, including earlier cohorts. |
+| door | `REEF_OPEN_SEATS` | `0` | How many people may still come in. |
 | door | `REEF_OPEN_UNTIL` | (none) | When the door closes, as an ISO date. |
-| door | `REEF_OPEN_COHORT` | (none) | Approved exact verified addresses; broader rollout requires explicit approval. |
-| door | `REEF_OPEN_PER_HOUR` | `0` | Maximum successful open-door admissions in a rolling hour. |
+| door | `REEF_OPEN_COHORT` | (none) | Exact verified emails, comma-separated; * explicitly allows all. |
+| door | `REEF_OPEN_PER_HOUR` | `0` | Maximum new personal accounts in a rolling hour; 0 closes. |
 | auth | `WORKOS_CLIENT_ID` | (none) | WorkOS sign-in. |
 | auth | `WORKOS_AUTHKIT_DOMAIN` | (none) | The WorkOS AuthKit domain. |
 | auth | `WORKOS_MCP_CLIENT_ID` | (none) | The WorkOS client assistants sign in through. |
