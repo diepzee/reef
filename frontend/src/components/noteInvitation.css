@@ -1,0 +1,7 @@
+.note-invite { margin: 24px 0; max-width: 46rem; }
+.note-invite [role="region"] { border: 1px solid var(--hairline, #7776); border-radius: 6px; padding: 20px; }
+.note-invite label { display: grid; gap: 6px; margin: 14px 0; }
+.note-invite input, .note-invite select, .note-invite textarea { width: 100%; max-width: 100%; }
+.note-invite-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 28rem; overflow: auto; padding: 16px; border: 1px solid var(--hairline, #7776); }
+.shared-note { max-width: 48rem; }
+.shared-note .connect-url, .shared-note .jumpstart-message { overflow-wrap: anywhere; }

@@ -1971,6 +1971,9 @@ def register_api_routes(mcp) -> None:
     from reef.web.routes_jumpstart import register_jumpstart_routes
 
     register_jumpstart_routes(mcp)
+    from reef.web.routes_note_invitations import register_note_invitation_routes
+
+    register_note_invitation_routes(mcp)
 
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
     mcp.custom_route("/api/me/storage", methods=["GET"])(api(_storage))

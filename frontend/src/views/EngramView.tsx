@@ -18,6 +18,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import { artifactUrl, encodeSpace, engramAddress, engramUrl, resourceApiUrl } from "../resourceUrls";
+import { NoteInvitation } from "../components/NoteInvitation";
 import { AvatarStack } from "../components/Avatar";
 import {
   EngramBody,
@@ -193,6 +194,8 @@ export default function EngramView() {
       ) : (
         text
       )}
+
+      {!isProtected && <NoteInvitation note={{ space, path: engram.path }} />}
 
       {/* At the foot, behind a confirm, and absent for meta/ — the same
           shape SpaceView gives leaving or destroying a space. */}
