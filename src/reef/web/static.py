@@ -95,6 +95,13 @@ _DOOR_OPEN = (
 )
 
 
+#: Public eligibility still says nothing about remaining seats or hourly capacity.
+_DOOR_PUBLIC = (
+    '<p class="sub">Personal signup is open to verified email addresses, free for now. '
+    "Places and hourly signups are limited. Sign in to check availability.</p>"
+)
+
+
 def _cached(path: Path, media_type: str | None = None) -> FileResponse:
     """Serve a file with the cache policy its name and type earn.
 
@@ -128,7 +135,9 @@ def _door_rendered(index: Path) -> Response:
     :param index: the marketing ``index.html``, already known to be a file
     :returns: the rendered page, revalidated on every use
     """
-    copy = _DOOR_OPEN if door_policy().is_open else _DOOR_SHUT
+    copy = _DOOR_SHUT
+    if door_policy().is_open:
+        copy = _DOOR_PUBLIC if get_settings().door.cohort.strip() == "*" else _DOOR_OPEN
     try:
         page = index.read_text(encoding="utf-8")
     except OSError:
