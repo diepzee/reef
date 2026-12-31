@@ -138,3 +138,14 @@ they do not exercise real AuthKit or production. The complete combined migration
 admission, sessions, source writes, PDF extraction, retrieval and attribution.
 OIDC and object storage are test doubles; external WorkOS, real assistant answers
 and uncoached real-user trials remain outside this validation.
+
+## Landing copy and public eligibility
+
+The landing sentence distinguishes an exact-email cohort from the deliberate
+`*` public cohort. Public copy says verified email addresses may sign up, with
+limited places and hourly signups, and asks visitors to check availability.
+It does not query seat occupancy or the admission ledger, so a full seat/hour
+window must never be advertised as guaranteed capacity. The join transaction
+remains authoritative. Missing bounds and expired dates use the existing closed
+copy; HTML is revalidated so stale public copy is not retained. The next step
+remains `/app/connect?entry=home`. This copy change enables no signup setting.
