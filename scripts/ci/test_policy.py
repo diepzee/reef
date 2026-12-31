@@ -164,8 +164,11 @@ class WiringTests(unittest.TestCase):
     def test_gate_is_unconditional_and_depends_on_every_job(self):
         root = Path(__file__).resolve().parents[2]
         workflow = (root / ".github/workflows/ci.yml").read_text()
-        gate_job = workflow.split("\n  required:\n", 1)[1].split("\n  # Tag", 1)[0]
-        self.assertIn("if: ${{ always() }}", gate_job)
+        gate_job = workflow.split("\n  required:\n", 1)[1].split("\n  recovery:", 1)[0]
+        self.assertIn(
+            "if: ${{ always() && github.event_name != 'workflow_dispatch' }}",
+            gate_job,
+        )
         self.assertIn(
             "needs: [changes, backend, frontend, viewer, image, ios, release-dry-run]",
             gate_job,
@@ -183,7 +186,7 @@ class WiringTests(unittest.TestCase):
             self.assertIn("needs: changes", block)
             self.assertIn(f"if: needs.changes.outputs.{job} == 'true'", block)
         self.assertIn(
-            "needs: required",
+            "needs: [required, recovery]",
             workflow.split("\n  tag:\n", 1)[1].split("\n  publish:\n", 1)[0],
         )
         self.assertFalse((root / ".github/workflows/ios.yml").exists())
