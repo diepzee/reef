@@ -957,6 +957,25 @@ a.topbar-crumb:hover {
   text-decoration: none;
 }
 
+/* File shortcuts keep the same quiet treatment as neighboring note links. */
+button.home-file {
+  display: inline;
+  min-height: 0;
+  justify-content: normal;
+  align-items: normal;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  box-shadow: none;
+}
+button.home-file:hover { background: none; }
+.home-news button.home-file { font-weight: 500; text-decoration: underline; }
+
 .home-often .home-thing {
   display: grid;
   grid-template-rows: 34px auto auto;

@@ -1,10 +1,11 @@
 /** The landing page: a search over everything, and what a person needs to go on. */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { apiGet } from "../api";
-import { HomeStart } from "../components/HomeStart";
+import { HomeStart, type HomeFile } from "../components/HomeStart";
+import { HomeFilePreview } from "../components/HomeFilePreview";
 import { ItemList } from "../components/ItemList";
 import { SharedWithYou } from "../components/SharedWithYou";
 import { startOfYesterday, type HomeData } from "../home";
@@ -21,6 +22,10 @@ export default function Home() {
   const list = params.get("list");
   const listed = ["q", "kind", "list"].some((name) => params.get(name));
   const heading = useRef<HTMLHeadingElement>(null);
+  const background = useRef<HTMLDivElement>(null);
+  const [preview, setPreview] = useState<{ file: HomeFile; trigger: HTMLButtonElement } | null>(null);
+  const closePreview = useCallback(() => setPreview(null), []);
+  useEffect(() => { if (listed) setPreview(null); }, [listed]);
   // The link that opened the list is gone then, so the list gets the keys.
   useEffect(() => { if (list) heading.current?.focus(); }, [list]);
   useEffect(() => {
@@ -56,7 +61,8 @@ export default function Home() {
   );
 
   return (
-    <div>
+    <div className={preview && !listed ? "files-previewing" : undefined}>
+      <div ref={background}>
       <h1 className="sr-only">Home</h1>
 
       {setup && <Link className="card setup-invite" to="/connect">
@@ -86,7 +92,8 @@ export default function Home() {
           </nav>
         }
         start={
-          data ? <HomeStart data={data} shared={<SharedWithYou query="" />} empty={empty} />
+          data ? <HomeStart data={data} shared={<SharedWithYou query="" />} empty={empty}
+            onFile={(file, trigger) => setPreview(current => current?.file.space === file.space && current.file.key === file.key ? null : { file, trigger })} selectedFile={preview?.file} />
           : failed ? (
             <>
               <div role="alert" className="notice">
@@ -109,6 +116,9 @@ export default function Home() {
         )}
         empty={empty}
       />
+      </div>
+      {preview && !listed && <HomeFilePreview key={`${preview.file.space}/${preview.file.key}`}
+        source={preview.file} trigger={preview.trigger} background={background} onClose={closePreview} />}
     </div>
   );
 }

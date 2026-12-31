@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { apiGet } from "../api";
+import { ApiError, apiGet } from "../api";
 import {
   KIND_SINGULAR,
   describes,
@@ -32,7 +32,7 @@ interface ReadPage {
 }
 
 /** The text Reef read from a file, one page at a time. */
-function ReadText({ file, start, quiet = false }: { file: LibraryFile; start: number; quiet?: boolean }) {
+function ReadText({ file, start, quiet = false, onUnavailable }: { file: LibraryFile; start: number; quiet?: boolean; onUnavailable?: () => void }) {
   const [number, setNumber] = useState(start);
   const [read, setRead] = useState<ReadPage | null>(null);
   const [failed, setFailed] = useState(false);
@@ -43,11 +43,15 @@ function ReadText({ file, start, quiet = false }: { file: LibraryFile; start: nu
     const where = new URLSearchParams({ space: file.space, key: file.key, page: String(number) });
     apiGet<ReadPage>(`/api/files/text?${where}`)
       .then((found) => current && setRead(found))
-      .catch(() => current && setFailed(true));
+      .catch((error: unknown) => {
+        if (!current) return;
+        if (error instanceof ApiError && error.status === 404 && onUnavailable) onUnavailable();
+        else setFailed(true);
+      });
     return () => {
       current = false;
     };
-  }, [file.space, file.key, number]);
+  }, [file.space, file.key, number, onUnavailable]);
 
   if (failed) return <p className="files-preview-none muted">The text could not be loaded.</p>;
   if (!read) return <p className="files-preview-none muted">Loading…</p>;
@@ -92,17 +96,20 @@ export function FilePreview({
   onMove,
   mayWrite,
   onTags,
+  onUnavailable,
 }: {
   file: LibraryFile;
   /** The page a search found; null to start at the first. */
   page: number | null;
   onClose: () => void;
   /** Go to the file above (-1) or below (1) in the list. */
-  onStep: (by: number) => void;
+  onStep?: (by: number) => void;
   onMove?: () => void;
   mayWrite: boolean;
   /** The file's tags after a change. */
   onTags: (tags: string[]) => void;
+  /** Clear a containing preview if access disappears between metadata and text. */
+  onUnavailable?: () => void;
 }) {
   const kind = kindOf(file);
   const name = displayNameOf(file);
@@ -120,12 +127,12 @@ export function FilePreview({
           {name.text}
         </h2>
         <span className="files-preview-steps">
-          <button type="button" aria-label="Previous file" title="Previous file (↑)" onClick={() => onStep(-1)}>
+          {onStep && <><button type="button" aria-label="Previous file" title="Previous file (↑)" onClick={() => onStep(-1)}>
             ↑
           </button>
           <button type="button" aria-label="Next file" title="Next file (↓)" onClick={() => onStep(1)}>
             ↓
-          </button>
+          </button></>}
           <button type="button" aria-label="Close preview" title="Close (Esc)" onClick={onClose}>
             ✕
           </button>
@@ -146,7 +153,7 @@ export function FilePreview({
         {picture && brokenImage === fileRef(file) && (
           <p className="files-preview-none muted">The picture could not be loaded.</p>
         )}
-        {!isImage && <ReadText key={`text of ${fileRef(file)}`} file={file} start={page ?? 1} quiet={Boolean(picture) && brokenImage !== fileRef(file)} />}
+        {!isImage && <ReadText key={`text of ${fileRef(file)}`} file={file} start={page ?? 1} quiet={Boolean(picture) && brokenImage !== fileRef(file)} onUnavailable={onUnavailable} />}
 
       {describes(file) ? (
         <div className="files-detail-note">

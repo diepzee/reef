@@ -1,5 +1,10 @@
 # Directory submissions — ready-to-paste copy
 
+> Historical draft. Submission routes, eligibility and listing status below are
+> superseded by the [current directory readiness audit](../directory-prep/readiness.md).
+> Preserve this as historical context; do not submit its copy or execute its steps
+> without the current review and separate authorization.
+
 The competitor sweep's conclusion (see `docs/competitor-research.md`): while
 the household position is open, being findable wins more than any feature.
 Basic Memory's real advantage today is that people can find it. These are

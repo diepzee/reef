@@ -569,6 +569,11 @@ class CallSettings(BaseSettings):
 
     model_config = _group(f"{PREFIX}CALL_")
 
+    shared_reuse: bool = Field(
+        False,
+        description="Measure explicit shared-note reuse when call log and onboarding measurement are enabled.",
+    )
+
     onboarding: bool = Field(
         False, description="Measure signup milestones when the call log is enabled."
     )

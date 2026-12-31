@@ -4,13 +4,13 @@ import type { Engram, EngramMeta } from "../types";
 import type { Progress } from "./Jumpstart";
 
 export type Fact = Pick<EngramMeta, "path" | "title">;
-export type Source = { question: string; href: string; label: string; answer?: string };
+export type Source = { question: string; href: string; label: string; answer?: string; note?: { space: string; path: string } };
 
 export function factSource(fact: Fact, answer?: string): Source {
   return {
     question: `Use Reef recall in my personal space to answer this question: ${fact.title} Check personal/${fact.path} and cite the note. If you cannot find it, say so.`,
     href: "/app/s/personal/engram/" + encodeURIComponent(fact.path),
-    label: fact.title, answer,
+    label: fact.title, answer, note: { space: "personal", path: fact.path },
   };
 }
 

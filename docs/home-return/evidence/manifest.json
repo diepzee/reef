@@ -1,0 +1,21 @@
+{
+  "caption": "Local synthetic Reef data on the real API and reef_plg_entry_test; seeded extraction states and activity, not real provider or retention evidence. Phone-width Chromium emulation. Revocation revalidation used an explicitly dispatched window focus event.",
+  "files": [
+    {
+      "file": "deleted-phone.png",
+      "sha256": "a579c736def3a098eef086d1c29cb8ede5fc6c72c506a76155037a2fb7609f03"
+    },
+    {
+      "file": "read-desktop.png",
+      "sha256": "da36ed26d51fdbf317a0343369315a5943e96616b79d8f6fc62663a078f8f676"
+    },
+    {
+      "file": "revoked-desktop.png",
+      "sha256": "fc1bc8f25b8a3b2bf524a24cd4b8fe173f892f0c735f6ee5c5905d4308ce7210"
+    },
+    {
+      "file": "unreadable-phone.png",
+      "sha256": "177a4a40f8cde29e0de623373012b4a271045f529f24af9eba9f8ce6ab219dd7"
+    }
+  ]
+}

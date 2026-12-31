@@ -1332,6 +1332,32 @@ async def _get_file(
     return RedirectResponse(url, status_code=302)
 
 
+async def _file_metadata(request: Request, principal: Principal) -> Response:
+    """Describe one currently accessible file without recording an open.
+
+    Resolve the exact space/key, using the same metadata as the list. Missing
+    files and missing access have the same response, including cache policy.
+    """
+    params = request.query_params
+    headers = {"Cache-Control": "no-store"}
+    try:
+        attachment = await get_attachment(
+            principal, params.get("space", ""), params.get("key", "")
+        )
+    except AccessDenied:
+        attachment = None
+    if attachment is None:
+        return JSONResponse({"error": "not_found"}, status_code=404, headers=headers)
+    described = await library.describe_files(
+        [attachment.id],
+        {attachment.space_id: params["space"]},
+        await folders.folder_paths([attachment.space_id]),
+    )
+    if attachment.id not in described:
+        return JSONResponse({"error": "not_found"}, status_code=404, headers=headers)
+    return JSONResponse(described[attachment.id], headers=headers)
+
+
 async def _file_text(request: Request, principal: Principal) -> dict | Response:
     """Give one page of the text read from a file, for the preview panel.
 
@@ -1945,6 +1971,9 @@ def register_api_routes(mcp) -> None:
     from reef.web.routes_jumpstart import register_jumpstart_routes
 
     register_jumpstart_routes(mcp)
+    from reef.web.routes_note_invitations import register_note_invitation_routes
+
+    register_note_invitation_routes(mcp)
 
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
     mcp.custom_route("/api/me/storage", methods=["GET"])(api(_storage))
@@ -2018,6 +2047,7 @@ def register_api_routes(mcp) -> None:
         api(_change_tags, retry_on_deadlock=True)
     )
     mcp.custom_route("/api/items", methods=["GET"])(api(_list_items))
+    mcp.custom_route("/api/files/metadata", methods=["GET"])(api(_file_metadata))
     mcp.custom_route("/api/files/text", methods=["GET"])(api(_file_text))
     mcp.custom_route("/api/files/thumbnail", methods=["GET"])(api(_file_thumbnail))
     mcp.custom_route("/api/files/move", methods=["POST"])(

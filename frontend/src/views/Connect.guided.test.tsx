@@ -239,12 +239,14 @@ test("save one fact privately, ask without revealing the answer and verify befor
   fireEvent.click(screen.getByRole("button", { name: "Copy question" }));
   expect(copied).toContain("Where do we track projects?");
   expect(copied).not.toContain("Linear");
+  expect(screen.queryByText("Invite a colleague from this note")).toBeNull();
   expect(screen.getByText("We use Linear.")).toBeDefined();
   expect(screen.queryByRole("button", { name: "Yes" })).toBeNull();
   status = { tracked: true, connected: true, started: true, feedback: "ask" };
   fireEvent.click(screen.getByText("Check search again"));
   fireEvent.click(await screen.findByRole("button", { name: "Yes" }));
   expect(send).toHaveBeenCalledWith("POST", "/api/connect/feedback", { useful: true });
+  expect(await screen.findByText("Invite a colleague from this note")).toBeTruthy();
   fireEvent.click(await screen.findByRole("button", { name: "Connect another assistant" }));
   expect(openStep()).toBe("Connect your assistant");
   expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe("Claude");

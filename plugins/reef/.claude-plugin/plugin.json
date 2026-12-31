@@ -18,5 +18,6 @@
     "mcp"
   ],
   "mcpServers": "./.mcp.json",
-  "license": "MIT"
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png"
 }

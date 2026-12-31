@@ -1,0 +1,72 @@
+{
+  "checked_at_utc": "2026-12-30T17:09:17.756293+00:00",
+  "source": "https://registry.modelcontextprotocol.io/v0.1/servers?search=me.reefwith%2Freef",
+  "records": [
+    {
+      "name": "me.reefwith/reef",
+      "version": "0.1.0",
+      "repository": {
+        "url": "https://github.com/diepzee/rif",
+        "source": "github"
+      },
+      "remotes": [
+        {
+          "type": "streamable-http",
+          "url": "https://reefwith.me/mcp"
+        }
+      ],
+      "official": {
+        "status": "active",
+        "statusChangedAt": "2026-08-13T10:52:00.786934Z",
+        "publishedAt": "2026-08-13T10:52:00.786934Z",
+        "updatedAt": "2026-08-13T10:52:00.786934Z",
+        "isLatest": false
+      }
+    },
+    {
+      "name": "me.reefwith/reef",
+      "version": "0.6.0",
+      "repository": {
+        "url": "https://github.com/diepzee/reef",
+        "source": "github"
+      },
+      "remotes": [
+        {
+          "type": "streamable-http",
+          "url": "https://reefwith.me/mcp"
+        }
+      ],
+      "official": {
+        "status": "active",
+        "statusChangedAt": "2026-08-20T14:19:25.187494Z",
+        "publishedAt": "2026-08-20T14:19:25.187494Z",
+        "updatedAt": "2026-08-20T14:19:25.187494Z",
+        "isLatest": false
+      }
+    },
+    {
+      "name": "me.reefwith/reef",
+      "version": "1.0.1",
+      "repository": {
+        "url": "https://github.com/diepzee/reef",
+        "source": "github"
+      },
+      "remotes": [
+        {
+          "type": "streamable-http",
+          "url": "https://reefwith.me/mcp"
+        }
+      ],
+      "official": {
+        "status": "active",
+        "statusChangedAt": "2026-08-24T16:03:26.912678Z",
+        "publishedAt": "2026-08-24T16:03:26.912678Z",
+        "updatedAt": "2026-08-24T16:03:26.912678Z",
+        "isLatest": true
+      }
+    }
+  ],
+  "response_metadata": {
+    "count": 3
+  }
+}
