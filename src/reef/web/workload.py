@@ -63,8 +63,8 @@ class MCPWorkload:
                 # A streaming response already started; do not emit a second status.
                 raise
             await refusal(error)(scope, receive, send)
-        finally:
-            scope.pop("reef_workload", None)
+        # Keep the closed marker on this request scope: a late MCP task must
+        # refuse work, never acquire a second reservation after disconnect.
 
 
 def status_request(request: Request, handler: str) -> bool:

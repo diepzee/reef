@@ -12,7 +12,7 @@ FOR stale IN SELECT id FROM public.workload_leases WHERE expires_at<=stamp LOOP
   PERFORM pg_advisory_unlock(hashtextextended(stale.id::text,0));
  END IF;
 END LOOP;
-DELETE FROM public.workload_events WHERE ((kind='status' AND created_at<stamp-interval '1 minute') OR (upload_at IS NULL AND created_at<date_trunc('day',stamp)) OR greatest(created_at,upload_at)<stamp-interval '14 days')
+DELETE FROM public.workload_events WHERE ((kind='status' AND created_at<stamp-interval '1 minute') OR (upload_at IS NULL AND created_at<date_trunc('day',stamp) AND created_at<stamp-interval '1 minute') OR greatest(created_at,upload_at)<stamp-interval '14 days')
  AND NOT EXISTS (SELECT 1 FROM public.workload_leases l WHERE l.event_id=public.workload_events.id);
 """
 

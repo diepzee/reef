@@ -37,7 +37,7 @@ from datetime import datetime
 from itertools import zip_longest
 from uuid import UUID
 
-from reef import filetext, indexpages, parts, searchlog, usage
+from reef import filetext, indexpages, parts, searchlog, usage, workload
 from reef.access import AccessDenied, Principal, accessible_spaces, alias_map, arm
 from reef.activity import whats_new
 from reef.artifacts import (
@@ -800,7 +800,7 @@ async def _open_one(
             }
         return {"ref": ref, "error": NOT_FOUND}
     if parsed.part is not None:
-        document = await asyncio.to_thread(parts.Document, found.pop("body"))
+        document = await workload.run_thread(parts.Document, found.pop("body"))
         for field in ("version", "links", "linked_from", "tags"):
             found.pop(field, None)
         if cache is not None:
@@ -827,7 +827,7 @@ async def _part_result(
     :param outline: include a capped outline
     :returns: public literal part payload
     """
-    result = await asyncio.to_thread(
+    result = await workload.run_thread(
         document.read, f"{parsed.space}/{parsed.locator}", parsed.part, outline=outline
     )
     metadata = found.copy()

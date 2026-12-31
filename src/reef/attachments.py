@@ -114,28 +114,10 @@ class ObjectStore(Protocol):
 
 
 async def _storage_thread(function, *args, **kwargs):
-    """Keep the public operation lease until uncancellable storage IO stops."""
+    """Use the shared blocking-work drain for uploads, exports and cleanup."""
     from reef import workload
 
-    op = workload.current()
-    if op is None or op.id is None:
-        return await asyncio.to_thread(function, *args, **kwargs)
-    task = asyncio.create_task(asyncio.to_thread(function, *args, **kwargs))
-    try:
-        return await asyncio.shield(task)
-    except asyncio.CancelledError:
-        # Cancelling to_thread only detaches its waiter. Do not let another
-        # export/upload start while the old storage request still runs.
-        while not task.done():
-            try:
-                await asyncio.shield(task)
-            except asyncio.CancelledError:
-                continue
-            except Exception:  # noqa: BLE001 — preserve the caller cancellation.
-                break
-        if not task.cancelled():
-            task.exception()
-        raise
+    return await workload.run_thread(function, *args, **kwargs)
 
 
 class S3ObjectStore:

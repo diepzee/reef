@@ -6,7 +6,7 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from uuid import UUID
 
 from reef.access import Principal
@@ -39,6 +39,9 @@ class Operation:
     kind: str = "work"
     reserved: int | None = None
     finished: bool = False
+    closing: bool = False
+    owner: asyncio.Task | None = None
+    users: dict[asyncio.Task, int] = field(default_factory=dict)
     connection: object = None
 
 
@@ -90,15 +93,17 @@ def _check(result: dict) -> None:
 
 def current() -> Operation | None:
     """Find the operation in local or FastMCP's originating HTTP scope."""
-    value = _current.get()
-    if value is not None:
-        return value
+    # Stateful MCP sessions inherit initialize's ContextVars. Each RPC's
+    # originating HTTP scope is authoritative, including a closed operation.
     try:
         from fastmcp.server.dependencies import get_http_request
 
-        return get_http_request().scope.get("reef_workload")
+        scope = get_http_request().scope
+        if "reef_workload" in scope:
+            return scope["reef_workload"]
     except RuntimeError:
-        return None
+        pass
+    return _current.get()
 
 
 @asynccontextmanager
@@ -111,10 +116,23 @@ async def operation(
         if (
             existing.principal.person_id != principal.person_id
             or existing.finished
+            or existing.closing
             or existing.kind != kind
         ):
             raise WorkloadUnavailable("The work session ended. Try again.")
-        yield existing
+        task = asyncio.current_task()
+        borrowed = task is not existing.owner
+        if borrowed:
+            existing.users[task] = existing.users.get(task, 0) + 1
+        try:
+            yield existing
+        finally:
+            if borrowed:
+                count = existing.users[task] - 1
+                if count:
+                    existing.users[task] = count
+                else:
+                    del existing.users[task]
         return
     if not get_settings().workload.enabled:
         yield Operation(principal, None)
@@ -148,6 +166,7 @@ async def operation(
         UUID(result["id"]) if result.get("limited") else None,
         kind,
         connection=connection,
+        owner=asyncio.current_task(),
     )
     token = _current.set(op)
     try:
@@ -162,10 +181,19 @@ async def operation(
                     "This action took too long. Check its result before trying again."
                 ) from None
     finally:
-        op.finished = True
+        op.closing = True
         _current.reset(token)
 
         async def release():
+            # MCP dispatches tools in tasks outside the POST task. A dropped
+            # stream must cancel and drain those users before releasing DB
+            # admission; a ContextVar alone cannot establish that lifetime.
+            tasks = list(op.users)
+            for task in tasks:
+                task.cancel()
+            if tasks:
+                await asyncio.gather(*tasks, return_exceptions=True)
+            op.finished = True
             if op.id is not None:
                 try:
                     await _query(
@@ -193,7 +221,7 @@ async def upload(principal: Principal, maximum: int) -> None:
         if get_settings().workload.enabled and op is None:
             raise WorkloadUnavailable("Upload requires a work session.")
         return
-    if op.principal.person_id != principal.person_id or op.finished:
+    if op.principal.person_id != principal.person_id or op.finished or op.closing:
         raise WorkloadUnavailable("The work session ended. Try again.")
     if op.reserved == maximum:
         return
@@ -216,3 +244,26 @@ async def purge() -> None:
 
     async with transaction_scope():
         await Space.raw("SELECT reef_workload_purge()")
+
+
+async def run_thread(function, *args, **kwargs):
+    """Drain foreground blocking work before its operation can release admission."""
+    op = current()
+    if op is None or op.id is None:
+        return await asyncio.to_thread(function, *args, **kwargs)
+    task = asyncio.create_task(asyncio.to_thread(function, *args, **kwargs))
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        # Cancelling to_thread only detaches its waiter. Do not let replacement
+        # work start while the original thread still runs.
+        while not task.done():
+            try:
+                await asyncio.shield(task)
+            except asyncio.CancelledError:
+                continue
+            except Exception:  # noqa: BLE001 — preserve the caller cancellation.
+                break
+        if not task.cancelled():
+            task.exception()
+        raise

@@ -294,8 +294,9 @@ async def test_browser_flow_with_real_routes_and_preparse_denial(
     )
 
 
+@pytest.mark.parametrize("stateless", [False, True])
 async def test_real_mcp_http_sequence_has_no_nested_double_charge(
-    public_people, household, seed, monkeypatch
+    public_people, household, seed, monkeypatch, stateless
 ):
     import socket
 
@@ -333,7 +334,7 @@ async def test_real_mcp_http_sequence_has_no_nested_double_charge(
     listener.bind(("127.0.0.1", 0))
     port = listener.getsockname()[1]
     server = EmbeddedServer(
-        uvicorn.Config(mcp.http_app(stateless_http=True), log_level="error")
+        uvicorn.Config(mcp.http_app(stateless_http=stateless), log_level="error")
     )
     task = asyncio.create_task(server.serve(sockets=[listener]))
     try:
@@ -869,3 +870,267 @@ async def test_two_independent_http_apps_share_concurrency(
             await b.request(method, "/api/check", headers={"X-Reef-Csrf": "1"})
         ).status_code == 200
         assert await seed.fetchval("SELECT count(*) FROM workload_leases") == 0
+
+
+async def test_midnight_preserves_rolling_minute_while_daily_resets(
+    public_people, seed, monkeypatch
+):
+    from reef import workload_schema as schema
+
+    p, _ = public_people
+    original = schema.ACQUIRE
+
+    async def clock(stamp):
+        monkeypatch.setattr(
+            schema, "ACQUIRE", original.replace(schema.CLOCK, f"'{stamp}'::timestamp")
+        )
+        for statement in schema.workload_statements():
+            await seed.execute(statement)
+
+    try:
+        await clock("2026-12-31 00:00:10")
+        for kind in ("work", "status"):
+            await seed.execute(
+                "INSERT INTO workload_events(id,person_id,kind,created_at) VALUES(gen_random_uuid(),$1,$2,'2026-12-30 23:59:50')",
+                p.person_id,
+                kind,
+            )
+        for key in (
+            "person_minute",
+            "total_minute",
+            "person_day",
+            "total_day",
+            "person_status_minute",
+            "total_status_minute",
+        ):
+            monkeypatch.setattr(get_settings().workload, key, 1)
+        for kind in ("work", "status"):
+            with pytest.raises(workload.WorkloadLimited) as error:
+                async with workload.operation(p, kind=kind):
+                    pytest.fail("previous-minute work must still count")
+            assert error.value.retry_after == 40
+        assert await seed.fetchval("SELECT count(*) FROM workload_events") == 2
+        for key in (
+            "person_minute",
+            "total_minute",
+            "person_status_minute",
+            "total_status_minute",
+        ):
+            monkeypatch.setattr(get_settings().workload, key, 2)
+        async with workload.operation(p):
+            pass  # Daily allowance resets, minute does not.
+        async with workload.operation(p, kind="status"):
+            pass  # No daily status quota.
+        for key in ("person_minute", "total_minute"):
+            monkeypatch.setattr(get_settings().workload, key, 100)
+        with pytest.raises(workload.WorkloadLimited) as error:
+            async with workload.operation(p):
+                pytest.fail("new-day daily work is already used")
+        assert error.value.retry_after == 86390
+        await clock("2026-12-31 00:00:51")
+        for key in ("person_day", "total_day"):
+            monkeypatch.setattr(get_settings().workload, key, 2)
+        async with workload.operation(p):
+            pass
+        assert (
+            await seed.fetchval(
+                "SELECT count(*) FROM workload_events WHERE created_at<'2026-12-31'"
+            )
+            == 0
+        )
+    finally:
+        monkeypatch.setattr(schema, "ACQUIRE", original)
+        for statement in schema.workload_statements():
+            await seed.execute(statement)
+
+
+@pytest.mark.parametrize("stateless", [False, True])
+@pytest.mark.parametrize("exit_kind", ["disconnect", "timeout"])
+@pytest.mark.parametrize("blocking", [False, True])
+async def test_real_mcp_lifecycle_keeps_db_lease_until_tool_stops(
+    public_people, seed, monkeypatch, stateless, exit_kind, blocking
+):
+    import socket
+    import threading
+
+    import httpx
+    import uvicorn
+    from test_large_file_upload import EmbeddedServer
+    from test_routes_test_account import _StubAuth
+
+    from reef.server import ReefMCP
+
+    p, _ = public_people
+    await seed.execute(
+        "UPDATE persons SET subject='lifecycle-owner' WHERE id=$1", p.person_id
+    )
+    monkeypatch.setattr(
+        get_settings().workload, "seconds", 1 if exit_kind == "timeout" else 10
+    )
+    monkeypatch.setattr(get_settings().workload, "person_active", 1)
+    entered = asyncio.Event()
+    stopped = asyncio.Event()
+    unblock = threading.Event()
+    observed = []
+    finished = []
+    query = workload._query
+
+    async def checked(principal, sql, *args, **kwargs):
+        if "reef_workload_finish" in sql and observed and args[0] == observed[0].id:
+            assert stopped.is_set(), "DB lease released before the real tool stopped"
+            finished.append(True)
+        return await query(principal, sql, *args, **kwargs)
+
+    monkeypatch.setattr(workload, "_query", checked)
+    server_mcp = ReefMCP("lifecycle", auth=_StubAuth("lifecycle-owner"))
+
+    @server_mcp.tool
+    async def blocked_operation() -> str:
+        async with workload.operation(p) as op:
+            observed.append(op)
+            entered.set()
+            try:
+                if blocking:
+                    await workload.run_thread(unblock.wait, 10)
+                else:
+                    await asyncio.Event().wait()
+            finally:
+                stopped.set()
+            return "synthetic"
+
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    url = f"http://127.0.0.1:{listener.getsockname()[1]}/mcp"
+    server = EmbeddedServer(
+        uvicorn.Config(
+            server_mcp.http_app(stateless_http=stateless), log_level="critical"
+        )
+    )
+    serving = asyncio.create_task(server.serve(sockets=[listener]))
+    try:
+        async with asyncio.timeout(5):
+            while not server.started:
+                await asyncio.sleep(0.01)
+        headers = {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer good-token",
+            "MCP-Protocol-Version": "2025-03-26",
+        }
+        async with httpx.AsyncClient() as client:
+            initial = await client.post(
+                url,
+                headers=headers,
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "initialize",
+                    "params": {
+                        "protocolVersion": "2025-03-26",
+                        "capabilities": {},
+                        "clientInfo": {"name": "synthetic", "version": "1"},
+                    },
+                },
+            )
+            assert initial.status_code == 200
+            if not stateless:
+                headers["Mcp-Session-Id"] = initial.headers["mcp-session-id"]
+            assert (
+                await client.post(
+                    url,
+                    headers=headers,
+                    json={"jsonrpc": "2.0", "method": "notifications/initialized"},
+                )
+            ).status_code == 202
+            async with client.stream(
+                "POST",
+                url,
+                headers=headers,
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {"name": "blocked_operation", "arguments": {}},
+                },
+            ) as response:
+                assert response.status_code == 200
+                async with asyncio.timeout(3):
+                    await entered.wait()
+                assert (
+                    await seed.fetchval(
+                        "SELECT count(*) FROM workload_leases WHERE id=$1",
+                        observed[0].id,
+                    )
+                    == 1
+                )
+                if exit_kind == "timeout":
+                    await asyncio.sleep(1.2)
+            if blocking:
+                await asyncio.sleep(0.1)
+                assert not stopped.is_set()
+                assert not finished
+                await seed.execute(
+                    "UPDATE workload_leases SET expires_at=now()-interval '1 second'"
+                )
+                assert "retry_after" in await acquire_as(p, person_active=1)
+                unblock.set()
+            async with asyncio.timeout(5):
+                await stopped.wait()
+                while await seed.fetchval(
+                    "SELECT count(*) FROM workload_leases WHERE id=$1", observed[0].id
+                ):
+                    await asyncio.sleep(0.01)
+            assert finished
+    finally:
+        unblock.set()
+        server.should_exit = True
+        await asyncio.wait_for(serving, 10)
+        listener.close()
+
+
+async def test_http_reservation_includes_content_commit(api, world, seed, monkeypatch):
+    from contextlib import asynccontextmanager
+
+    from conftest import _login
+
+    from reef.web import routes_api
+
+    owner = world[0]
+    monkeypatch.setattr(get_settings().workload, "enabled", True)
+    monkeypatch.setattr(get_settings().workload, "person_status_active", 1)
+    await seed.execute("UPDATE persons SET joined_open_door=true WHERE id=$1", owner.id)
+    _login(api, owner)
+    original = routes_api.transaction_scope
+    committing = asyncio.Event()
+    release = asyncio.Event()
+
+    @asynccontextmanager
+    async def held_commit():
+        async with original() as transaction:
+            yield transaction
+            op = workload.current()
+            assert op is not None and not op.finished
+            assert (
+                await seed.fetchval(
+                    "SELECT count(*) FROM workload_leases WHERE id=$1", op.id
+                )
+                == 1
+            )
+            committing.set()
+            await release.wait()
+
+    monkeypatch.setattr(routes_api, "transaction_scope", held_commit)
+    first = asyncio.create_task(api.get("/api/me"))
+    try:
+        async with asyncio.timeout(3):
+            await committing.wait()
+        # Browser identity bookkeeping also serializes on the person. Check
+        # the already-authenticated shared gate independently while commit is held.
+        with pytest.raises(workload.WorkloadLimited):
+            async with workload.operation(
+                Principal(owner.id, owner.email), kind="status"
+            ):
+                pytest.fail("a commit still owns its active slot")
+    finally:
+        release.set()
+        assert (await first).status_code == 200
+    assert await seed.fetchval("SELECT count(*) FROM workload_leases") == 0
