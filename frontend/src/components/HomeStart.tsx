@@ -1,12 +1,12 @@
 /** What Home starts with: news, what is used most, the conversations and two numbers. */
 
-import { Fragment, useEffect, useRef, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useRef, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 import {
   assistantOf, captionOf, counted, dreamtOf, keyOf, nameOf, whenOf, type HomeData, type Thing, type Thread,
 } from "../home";
-import { artifactUrl, encodeSpace, resourceApiUrl } from "../resourceUrls";
+import { artifactUrl, encodeSpace } from "../resourceUrls";
 import { KindMark } from "./GraphFilterBar";
 import { ResourceLink } from "./ResourceLink";
 
@@ -20,8 +20,14 @@ const IN_SENTENCE = 45;
 const MARK = 30;
 
 const KIND_NAMES = { engram: "Engram", artifact: "Artifact", file: "File" };
+export type HomeFile = Extract<Thing, { kind: "file" }>;
+const FileAction = createContext<{
+  open: (file: HomeFile, trigger: HTMLButtonElement) => void;
+  selected?: HomeFile;
+} | null>(null);
 
 function ThingLink({ thing, className, children }: { thing: Thing; className?: string; children: ReactNode }) {
+  const action = useContext(FileAction);
   const shared = { className, title: nameOf(thing) };
   switch (thing.kind) {
     case "engram":
@@ -30,9 +36,12 @@ function ThingLink({ thing, className, children }: { thing: Thing; className?: s
       return <Link to={artifactUrl(thing.space, thing.id)} {...shared}>{children}</Link>;
     case "file":
       return (
-        <a href={resourceApiUrl("files", thing.space, thing.key)} target="_blank" rel="noreferrer" {...shared}>
+        <button type="button" {...shared} className={`${className ?? ""} home-file`}
+          aria-expanded={action?.selected?.space === thing.space && action?.selected?.key === thing.key}
+          aria-controls={action?.selected?.space === thing.space && action?.selected?.key === thing.key ? "file-preview" : undefined}
+          onClick={event => action?.open(thing, event.currentTarget)}>
           {children}
-        </a>
+        </button>
       );
   }
 }
@@ -131,7 +140,7 @@ function Conversation({ thread, id }: { thread: Thread; id: string }) {
   const list = useRef<HTMLUListElement>(null);
   // The button is gone then, so what it opened gets the keys.
   useEffect(() => {
-    if (open && justNow) list.current?.querySelectorAll("a")[ITEMS]?.focus();
+    if (open && justNow) list.current?.querySelectorAll<HTMLElement>("a, button")[ITEMS]?.focus();
   }, [open, justNow]);
   const more = thread.items.length - ITEMS;
   const who = assistantOf(thread);
@@ -162,7 +171,7 @@ function Threads({ threads }: { threads: Thread[] }) {
   const [all, justNow, show] = useOpened("earlier");
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => {
-    if (all && justNow) list.current?.children[THREADS]?.querySelector("a")?.focus();
+    if (all && justNow) list.current?.children[THREADS]?.querySelector<HTMLElement>("a, button")?.focus();
   }, [all, justNow]);
   if (threads.length === 0) return null;
   return (
@@ -182,16 +191,18 @@ function Threads({ threads }: { threads: Thread[] }) {
   );
 }
 
-export function HomeStart({ data, shared, empty }: {
+export function HomeStart({ data, shared, empty, onFile, selectedFile }: {
   data: HomeData;
   /** What others shared with the person. */
   shared: ReactNode;
   /** What to say where there is nothing at all. */
   empty: ReactNode;
+  onFile: (file: HomeFile, trigger: HTMLButtonElement) => void;
+  selectedFile?: HomeFile;
 }) {
   const { counts } = data;
   return (
-    <div className="home home-start">
+    <FileAction.Provider value={{ open: onFile, selected: selectedFile }}><div className="home home-start">
       <News news={data.news} />
       <Often things={data.often} />
       <Threads threads={data.threads} />
@@ -211,6 +222,6 @@ export function HomeStart({ data, shared, empty }: {
           <Link to="/?list=all">See everything</Link>
         </div>
       )}
-    </div>
+    </div></FileAction.Provider>
   );
 }
