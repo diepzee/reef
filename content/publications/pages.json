@@ -1,0 +1,184 @@
+[
+  {
+    "slug": "check-an-answer",
+    "section": "guides",
+    "status": "published",
+    "title": "Check an AI answer against the note you saved",
+    "description": "Save one private fact in Reef, ask about it in a fresh conversation, and compare the answer with the original note.",
+    "audience": "People trying Reef with one assistant, before sharing anything or adding another assistant.",
+    "result": "A question you can reuse and a source you can open to decide whether the answer is right and useful.",
+    "author": "Reef documentation · AI-assisted",
+    "reviewer": "Codex · implementation and source review",
+    "verified_on": "2026-12-30",
+    "updated_on": "2026-12-30",
+    "verification": "The browser workflow was checked with synthetic notes and simulated API responses at desktop and phone widths. A live assistant answer and new-account admission were not tested in this review.",
+    "limits": ["Use an assistant that supports a remote MCP connection with browser sign-in. Its plan and administrator settings may restrict access.", "The steps begin once you can sign in to Reef. New-account availability varies; an invitation may be needed.", "This page does not certify a particular Claude or ChatGPT plan or screen layout. Use the current connection instructions in the app and check your provider’s requirements."],
+    "entry": "home",
+    "action": "Check your first answer",
+    "body": "check-an-answer.md",
+    "sources": [{"title": "Reef documentation: spaces, connection and memory", "url": "/docs"}, {"title": "What connected assistants can access", "url": "/privacy"}]
+  },
+  {
+    "slug": "evaluate-memory-tools",
+    "section": "comparisons",
+    "status": "published",
+    "title": "How to compare memory tools using your own task",
+    "description": "Compare tools on one saved fact, a traceable answer, access boundaries and a repeatable task—not an unsupported feature score.",
+    "audience": "People deciding whether their current assistant, a reusable note or a connected memory tool fits their work.",
+    "result": "A small comparison record that separates what you observed from what a product page promises.",
+    "author": "Reef documentation · AI-assisted",
+    "reviewer": "Codex · editorial and source review",
+    "verified_on": "2026-12-30",
+    "updated_on": "2026-12-30",
+    "verification": "This is an evaluation method, not a head-to-head product test. The checklist and linked Reef workflow were reviewed; no competitor account, price or performance result was tested.",
+    "limits": ["Check the exact client, plan, region and workspace policy you would use. A feature shown in marketing may be unavailable to your account.", "Use synthetic information first. Do not copy private chats, customer data or another person’s files into a trial.", "There is no speed, accuracy or price ranking here. The result depends on the task and the conditions you record."],
+    "entry": "compare-alternative",
+    "action": "Try the check in Reef",
+    "body": "evaluate-memory-tools.md",
+    "sources": [{"title": "Reef documentation", "url": "/docs"}, {"title": "Reef access and privacy", "url": "/privacy"}, {"title": "Check an answer against its source", "url": "/guides/check-an-answer"}]
+  },
+  {
+    "slug": "connect-claude",
+    "section": "guides",
+    "status": "draft",
+    "ticket": "RUG-240",
+    "title": "Connect Claude to Reef and check your first answer",
+    "description": "Claude web users checking one saved fact before adding another assistant.",
+    "audience": "Claude web users checking one saved fact before adding another assistant.",
+    "result": "A saved source and an answer that can be checked against it.",
+    "author": "Reef documentation · AI-assisted",
+    "reviewer": "Codex · source and local synthetic review only",
+    "verified_on": "2026-12-30",
+    "updated_on": "2026-12-30",
+    "verification": "Unserved draft: official sources and local Reef behavior are reviewed separately; real provider authorization and retrieval remain unverified.",
+    "limits": [
+      "No live provider success, supported mobile/PWA claim or uncoached real-user trial is established.",
+      "Deployment and account limits require an authorized test; source defaults are not plan promises."
+    ],
+    "entry": "guide-claude",
+    "action": "Check your first answer",
+    "body": "connect-claude.md",
+    "sources": [
+      {
+        "title": "Canonical Reef connection reference",
+        "url": "/docs"
+      },
+      {
+        "title": "Evidence scope and privacy",
+        "url": "/privacy"
+      },
+      {
+        "title": "Claude custom connector requirements",
+        "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+      }
+    ]
+  },
+  {
+    "slug": "connect-chatgpt",
+    "section": "guides",
+    "status": "draft",
+    "ticket": "RUG-240",
+    "title": "Connect ChatGPT to Reef and check your first answer",
+    "description": "Authorized ChatGPT web users checking one saved fact.",
+    "audience": "Authorized ChatGPT web users checking one saved fact.",
+    "result": "A saved source and an answer that can be checked against it.",
+    "author": "Reef documentation · AI-assisted",
+    "reviewer": "Codex · source and local synthetic review only",
+    "verified_on": "2026-12-30",
+    "updated_on": "2026-12-30",
+    "verification": "Unserved draft: official sources and local Reef behavior are reviewed separately; real provider authorization and retrieval remain unverified.",
+    "limits": [
+      "No live provider success, supported mobile/PWA claim or uncoached real-user trial is established.",
+      "Deployment and account limits require an authorized test; source defaults are not plan promises."
+    ],
+    "entry": "guide-chatgpt",
+    "action": "Check your first answer",
+    "body": "connect-chatgpt.md",
+    "sources": [
+      {
+        "title": "Canonical Reef connection reference",
+        "url": "/docs"
+      },
+      {
+        "title": "Evidence scope and privacy",
+        "url": "/privacy"
+      },
+      {
+        "title": "ChatGPT custom MCP requirements",
+        "url": "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
+      },
+      {
+        "title": "OpenAI connection and testing steps",
+        "url": "https://developers.openai.com/plugins/deploy/connect-chatgpt"
+      }
+    ]
+  },
+  {
+    "slug": "share-context-claude-chatgpt",
+    "section": "guides",
+    "status": "draft",
+    "ticket": "RUG-241",
+    "title": "How to share context between Claude and ChatGPT",
+    "description": "People who have already checked a useful answer with one assistant.",
+    "audience": "People who have already checked a useful answer with one assistant.",
+    "result": "A saved source and an answer that can be checked against it.",
+    "author": "Reef documentation · AI-assisted",
+    "reviewer": "Codex · source and local synthetic review only",
+    "verified_on": "2026-12-30",
+    "updated_on": "2026-12-30",
+    "verification": "Unserved draft: official sources and local Reef behavior are reviewed separately; real provider authorization and retrieval remain unverified.",
+    "limits": [
+      "No live provider success, supported mobile/PWA claim or uncoached real-user trial is established.",
+      "Deployment and account limits require an authorized test; source defaults are not plan promises."
+    ],
+    "entry": "guide-shared-context",
+    "action": "Check your first answer",
+    "body": "share-context-claude-chatgpt.md",
+    "sources": [
+      {
+        "title": "Canonical Reef connection reference",
+        "url": "/docs"
+      },
+      {
+        "title": "Evidence scope and privacy",
+        "url": "/privacy"
+      }
+    ]
+  },
+  {
+    "slug": "pdf-later-answer",
+    "section": "guides",
+    "status": "draft",
+    "ticket": "RUG-242",
+    "title": "Upload a PDF once and ask your assistant about it later",
+    "description": "People keeping a document in Personal and checking a later answer against its original.",
+    "audience": "People keeping a document in Personal and checking a later answer against its original.",
+    "result": "A saved source and an answer that can be checked against it.",
+    "author": "Reef documentation · AI-assisted",
+    "reviewer": "Codex · source and local synthetic review only",
+    "verified_on": "2026-12-30",
+    "updated_on": "2026-12-30",
+    "verification": "Unserved draft: official sources and local Reef behavior are reviewed separately; real provider authorization and retrieval remain unverified.",
+    "limits": [
+      "No live provider success, supported mobile/PWA claim or uncoached real-user trial is established.",
+      "Deployment and account limits require an authorized test; source defaults are not plan promises."
+    ],
+    "entry": "guide-pdf",
+    "action": "Add a file",
+    "body": "pdf-later-answer.md",
+    "sources": [
+      {
+        "title": "Canonical Reef connection reference",
+        "url": "/docs"
+      },
+      {
+        "title": "Evidence scope and privacy",
+        "url": "/privacy"
+      },
+      {
+        "title": "Reef file reference",
+        "url": "/docs#memory-files"
+      }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "status": {
+    "text_status": "partly_read",
+    "pages": 2,
+    "text_error": null
+  },
+  "pages": [
+    {
+      "number": 1,
+      "text": "LANTERN LAB / INVENTED PRACTICE MANUAL\nEquipment checkout\nEdition 1 / synthetic data only\nReturn the violet lantern to shelf 7 by 16:30 on Friday.\nThe checkout code is ORBIT-742.\nThese are invented instructions for a source-check exercise.\nThey are not real safety or workplace instructions.\nSynthetic fixture / Page 1 of 2",
+      "reader": "pdf-text",
+      "model": "pdfium"
+    }
+  ],
+  "original_bytes_match": true,
+  "original_redirect_status": 302,
+  "object_storage": "in-memory substitute; no real S3",
+  "provider": "not exercised"
+}

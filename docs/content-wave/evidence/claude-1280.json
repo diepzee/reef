@@ -1,0 +1,20 @@
+{
+  "assistant_instruction_selection": "Claude",
+  "width": 1280,
+  "auth": "synthetic seeded session, no OIDC",
+  "backend": "actual local Reef API, PostgreSQL and reader",
+  "storage": "in-memory substitute",
+  "provider": "not connected or exercised",
+  "screenshots": [
+    "claude-1280-save-fact.png",
+    "claude-1280-connection-instructions.png",
+    "claude-1280-source-check.png",
+    "claude-1280-retry.png",
+    "claude-1280-shared-warning.png",
+    "claude-1280-upload-ready.png",
+    "claude-1280-file-read.png",
+    "claude-1280-later-question.png"
+  ],
+  "original_bytes_match": true,
+  "page_errors": []
+}

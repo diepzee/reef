@@ -563,6 +563,10 @@ def test_the_sitemap_lists_exactly_the_canonical_pages():
         "https://reefwith.me/changelog",
         "https://reefwith.me/privacy",
         "https://reefwith.me/terms",
+        "https://reefwith.me/guides",
+        "https://reefwith.me/guides/check-an-answer",
+        "https://reefwith.me/comparisons",
+        "https://reefwith.me/comparisons/evaluate-memory-tools",
     }
 
 
