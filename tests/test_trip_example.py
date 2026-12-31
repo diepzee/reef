@@ -236,3 +236,54 @@ async def test_new_and_returning_account_preserve_goal_without_implicit_copy(
         caller.principal.person_id,
     )
     assert await seed.fetchval("SELECT count(*) FROM spaces WHERE kind='shared'") == 0
+
+
+async def test_trip_copy_sharing_requires_separate_review_and_confirmation(
+    api, world, seed, monkeypatch
+):
+    from reef.methods import staged
+
+    monkeypatch.setattr(get_settings().web, "base_url", "https://reef.example")
+    monkeypatch.setattr(staged, "_secret", lambda: "s" * 64)
+    _login(api, world[0])
+    members = await seed.fetchval("SELECT count(*) FROM memberships")
+    response = await api.post(COPY, json=confirmation(), headers=CSRF)
+    assert response.status_code == 200
+    owned = response.json()["copy"]
+    values = {
+        "space": "personal",
+        "path": owned["path"],
+        "destination": "team",
+        "email": "trip-recipient@example.test",
+    }
+    assert await seed.fetchval("SELECT count(*) FROM memberships") == members
+    assert (await api.get(f"/api/engrams/team/{owned['path']}")).status_code == 404
+    review = await api.post("/api/note-invitations", json=values, headers=CSRF)
+    assert review.status_code == 200, review.text
+    consent = review.json()
+    assert consent["text"] == owned["body"]
+    assert consent["original_moves"] is True
+    assert await seed.fetchval("SELECT count(*) FROM memberships") == members
+    assert (await api.get(f"/api/engrams/personal/{owned['path']}")).json()[
+        "body"
+    ] == owned["body"]
+    # Cancelling here means no confirmation; the private copy is unchanged.
+    assert (await api.get(f"/api/engrams/team/{owned['path']}")).status_code == 404
+    confirmed = await api.post(
+        "/api/note-invitations",
+        json={**values, "confirm": consent["token"]},
+        headers=CSRF,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    repeated = await api.post(
+        "/api/note-invitations",
+        json={**values, "confirm": consent["token"]},
+        headers=CSRF,
+    )
+    assert repeated.json() == confirmed.json()
+    assert await seed.fetchval("SELECT count(*) FROM memberships") == members + 1
+    assert (await api.get(f"/api/engrams/team/{owned['path']}")).json()[
+        "body"
+    ] == owned["body"]
+    assert (await api.get("/examples/trip")).status_code == 200
+    assert (await api.get(PREVIEW)).json()["body"] == trip.BODY

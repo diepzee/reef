@@ -58,6 +58,7 @@ export function TripCopy({ account, refresh }: { account: string; refresh?: () =
   const href = copy ? "/s/personal/engram/" + encodeURIComponent(copy.path) : "";
   if (connect && copy && preview) {
     const source: Source = { label: copy.title, href: "/app" + href,
+      note: { space: "personal", path: copy.path },
       question: `Use Reef recall in my personal space. ${preview.question} Check personal/${copy.path}, quote the passage and cite the note. If you cannot find it, say so.` };
     return <Connect account={account} initial={source} entry="example-trip" refresh={refresh} />;
   }

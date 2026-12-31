@@ -71,3 +71,39 @@ test("refreshing an existing copy never posts or replaces its edited text", asyn
   expect(screen.getByText("My revised plan.")).toBeDefined();
   expect(methods).toEqual(["GET"]);
 });
+
+
+test("owned trip source offers sharing only after feedback and explicit invitation choices", async () => {
+  window.localStorage.clear();
+  const invitations: Record<string, unknown>[] = [];
+  let options = 0;
+  globalThis.fetch = (async (url, init) => {
+    const path = String(url);
+    if (path === "/api/examples/trip") return Response.json({ ...preview, copy });
+    if (path === "/api/connect") return Response.json({ tracked: false, connected: true, started: false });
+    if (path === "/api/jumpstart") return Response.json({ error: "disabled" }, { status: 404 });
+    if (path === "/api/note-invitations/options") { options++; return Response.json({ spaces: ["team"] }); }
+    if (path === "/api/note-invitations") {
+      invitations.push(JSON.parse(init!.body as string));
+      return Response.json({ token: "reviewed", text: copy.body, recipient: "synthetic@example.test", destination: "team", path: copy.path, effect: "The original moves to the shared space.", access: "All members can read it.", members: [] });
+    }
+    throw new Error(`Unexpected request ${path}`);
+  }) as typeof fetch;
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Check with an assistant (optional)" }));
+  const yes = await screen.findByRole("button", { name: "Yes" });
+  expect(screen.queryByText("Invite a colleague from this note")).toBeNull();
+  expect(options).toBe(0); expect(invitations).toHaveLength(0);
+  fireEvent.click(yes);
+  fireEvent.click(await screen.findByRole("button", { name: "Invite a colleague from this note" }));
+  await waitFor(() => expect(options).toBe(1));
+  expect(screen.getByText(`Source: personal/${copy.path}`)).toBeDefined();
+  expect(invitations).toHaveLength(0);
+  fireEvent.change(screen.getByLabelText("Recipient email"), { target: { value: "synthetic@example.test" } });
+  fireEvent.click(screen.getByRole("button", { name: "Review sharing" }));
+  await screen.findByRole("button", { name: "Confirm sharing and invitation" });
+  expect(invitations).toEqual([{ space: "personal", path: copy.path, destination: "team", email: "synthetic@example.test" }]);
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(invitations).toHaveLength(1);
+  expect(screen.queryByRole("button", { name: "Confirm sharing and invitation" })).toBeNull();
+});
