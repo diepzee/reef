@@ -83,16 +83,14 @@ _DOOR_SLOT = "__DOOR__"
 
 #: Shown while the door is shut, which is reef's steady state.
 _DOOR_SHUT = (
-    '<p class="sub">There is no sign-up. Someone already on reef invites you '
-    "&mdash;\n      that is the only door, and it is deliberate.</p>"
+    '<p class="sub">Personal signup is currently limited. '
+    "If you already have an account or invitation, sign in.</p>"
 )
 
-#: Shown while the door is open. It names the exception as an exception:
-#: somebody who arrives after it closes should find the refusal unsurprising,
-#: rather than feeling a promise was withdrawn.
+#: A cohort is an eligibility check, not a promise to every visitor.
 _DOOR_OPEN = (
-    '<p class="sub">reef is free for now. Sign in to start &mdash; '
-    "you do not need\n      an invitation.</p>"
+    '<p class="sub">Personal signup is available to a limited group, free for now. '
+    "Sign in to check whether you can join.</p>"
 )
 
 

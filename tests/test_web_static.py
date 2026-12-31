@@ -97,7 +97,7 @@ async def test_root_names_the_open_door_while_it_is_open(
     _door(monkeypatch, is_open=True)
     response = await static_client.get("/")
     assert response.status_code == 200
-    assert "you do not need" in response.text
+    assert "Sign in to check whether you can join." in response.text
     assert "__DOOR__" not in response.text
 
 
@@ -108,7 +108,7 @@ async def test_root_keeps_the_invite_only_line_once_the_door_shuts(
     _site_with_slot(tmp_path)
     _door(monkeypatch, is_open=False)
     response = await static_client.get("/")
-    assert "There is no sign-up." in response.text
+    assert "Personal signup is currently limited." in response.text
     assert "__DOOR__" not in response.text
 
 

@@ -1133,10 +1133,22 @@ def open_door_statements() -> list[str]:
 
     :returns: SQL statements to execute in order
     """
-    return _function_ddl(
-        "reef_open_door_admit(p_email text, p_subject text, "
-        "p_display_name text, p_seats int)",
-        f"""
+    return [
+        "CREATE TABLE IF NOT EXISTS open_door_admissions (admitted_at timestamp NOT NULL)",
+        "ALTER TABLE open_door_admissions ENABLE ROW LEVEL SECURITY",
+        "ALTER TABLE open_door_admissions FORCE ROW LEVEL SECURITY",
+        # A rolling deploy or app-only rollback can still call the old signature.
+        # It must refuse admission without raising or bypassing the new limits.
+        *_function_ddl(
+            "reef_open_door_admit(p_email text, p_subject text, "
+            "p_display_name text, p_seats int)",
+            "SELECT NULL::uuid, NULL::text, NULL::text WHERE false",
+            returns=_PERSON_ROW,
+        ),
+        *_function_ddl(
+            "reef_open_door_admit(p_email text, p_subject text, "
+            "p_display_name text, p_seats int, p_per_hour int)",
+            f"""
 DECLARE
   bound_id uuid;
   bound_email text;
@@ -1151,6 +1163,15 @@ BEGIN
   -- at once, so the lock is advisory and taken on a fixed key. It releases
   -- when the transaction ends, however it ends.
   PERFORM pg_advisory_xact_lock({_SEAT_LOCK_KEY}::bigint);
+  IF COALESCE(p_seats, 0) <= 0 OR COALESCE(p_per_hour, 0) <= 0 OR p_subject IS NULL
+     OR btrim(p_subject) = '' OR p_email IS NULL OR btrim(p_email) = '' THEN
+    RETURN;
+  END IF;
+  -- Never copy an existing provider identity onto another email row.
+  -- A spent consent must not mint another session, even after revocation.
+  IF EXISTS (SELECT 1 FROM public.persons WHERE subject = p_subject) THEN
+    RETURN;
+  END IF;
 
   -- An address already on the allowlist is somebody a member invited for
   -- real, possibly in the seconds between the callback and the click.
@@ -1184,19 +1205,37 @@ BEGIN
     RETURN;
   END IF;
 
+  -- Keep only anonymous recent admission timestamps. Account deletion must
+  -- not reset the abuse budget; these rows deliberately have no person FK.
+  DELETE FROM public.open_door_admissions
+   WHERE admitted_at <= LOCALTIMESTAMP - interval '1 hour';
+  SELECT count(*) INTO taken FROM public.open_door_admissions;
+  IF taken >= p_per_hour THEN
+    RETURN;
+  END IF;
+
   RETURN QUERY
   INSERT INTO public.persons (id, email, subject, display_name, joined_open_door,
                        created_at)
   VALUES (gen_random_uuid(), lower(p_email), p_subject, p_display_name, true,
           LOCALTIMESTAMP)
+  ON CONFLICT DO NOTHING
   RETURNING id, email::text, display_name::text;
+  IF FOUND THEN
+    INSERT INTO public.open_door_admissions (admitted_at) VALUES (LOCALTIMESTAMP);
+  END IF;
+EXCEPTION WHEN unique_violation THEN
+  -- A real invitation or first sign-in may race this admission function.
+  -- Roll back this attempt and refuse without changing the existing identity.
+  RETURN;
 END
 """,
-        returns=_PERSON_ROW,
-        writes=("persons",),
-        volatility="VOLATILE",
-        language="plpgsql",
-    )
+            returns=_PERSON_ROW,
+            writes=("persons", "open_door_admissions"),
+            volatility="VOLATILE",
+            language="plpgsql",
+        ),
+    ]
 
 
 def avatar_statements() -> list[str]:
@@ -1276,6 +1315,7 @@ def drop_open_door_statements() -> list[str]:
     """
     return [
         "DROP FUNCTION IF EXISTS reef_open_door_admit(text, text, text, int)",
+        "DROP FUNCTION IF EXISTS reef_open_door_admit(text, text, text, int, int)",
     ]
 
 

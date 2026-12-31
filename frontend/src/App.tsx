@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { entryPath, readEntry } from "./activationEntry";
 
 import { AppShell } from "./components/AppShell";
 import { IndexProvider } from "./IndexProvider";
@@ -24,12 +25,18 @@ import SignedOut from "./views/SignedOut";
 import SpaceView from "./views/SpaceView";
 
 /** Everything that requires a session: shell chrome plus the inner routes. */
+function EntryHome() {
+  const { search } = useLocation();
+  const entry = readEntry(search);
+  return entry ? <Navigate replace to={entry === "unknown" ? "/connect?entry=unknown" : entryPath(entry)} /> : <Home />;
+}
+
 function AuthedApp() {
   return (
     <IndexProvider>
       <AppShell>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<EntryHome />} />
           <Route path="/graph" element={<GraphView />} />
           <Route path="/shared/:shareId" element={<SharedArtifactView />} />
           <Route path="/export" element={<ExportView />} />

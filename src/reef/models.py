@@ -590,6 +590,7 @@ class Onboarding(Table, tablename="onboarding", db=DB):
     id = UUID(primary_key=True, default=uuid4)
     person_id = ForeignKey(Person, null=True, default=None, unique=True)
     started = Timestamp(default=utc_now)
+    entry = Varchar(default="unknown")
     verified = Timestamp(null=True, default=None)
     connected = Timestamp(null=True, default=None)
     saved = Timestamp(null=True, default=None)
@@ -597,6 +598,7 @@ class Onboarding(Table, tablename="onboarding", db=DB):
     declined = Timestamp(null=True, default=None)
     confirmed = Timestamp(null=True, default=None)
     returned = Timestamp(null=True, default=None)
+    returned_recall = Timestamp(null=True, default=None)
     second_client = Timestamp(null=True, default=None)
     first_client = Varchar(null=True, default=None)
 

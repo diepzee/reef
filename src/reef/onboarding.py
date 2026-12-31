@@ -4,6 +4,7 @@ import logging
 from uuid import UUID, uuid4
 
 from reef.access import Principal, arm
+from reef.acquisition import normalize_entry
 from reef.config import get_settings
 from reef.db import DB, transaction_scope
 from reef.models import Onboarding
@@ -21,7 +22,7 @@ def enabled() -> bool:
 
 async def _write(
     query: str, *args, principal: Principal | None = None, attempt: UUID | None = None
-) -> None:
+) -> list | None:
     """Isolate optional analytics from login, storage and tool transactions."""
     try:
         async with transaction_scope():
@@ -34,7 +35,7 @@ async def _write(
                         "SELECT set_config('app.signup_attempt', {}, true)",
                         str(attempt),
                     )
-                await Onboarding.raw(query, *args)
+                return await Onboarding.raw(query, *args)
             except Exception:
                 await point.rollback_to()
                 raise
@@ -44,17 +45,30 @@ async def _write(
         logger.warning("Skipped onboarding measurement (%s)", type(error).__name__)
 
 
-async def start(cookie: str | None) -> UUID:
-    """Reuse an anonymous browser attempt across login retries."""
+async def start(cookie: str | None, *, entry: str | None = None) -> UUID:
+    """Keep first touch across retries, at most 30 minutes from the first start."""
+    if not enabled():
+        return uuid4()
     try:
         attempt = UUID(cookie or "")
-    except ValueError:
-        attempt = uuid4()
+    except (ValueError, TypeError, AttributeError):
+        attempt = None
+    if attempt:
+        rows = await _write(
+            f"SELECT id FROM onboarding WHERE id = {{}} AND person_id IS NULL "
+            f"AND {NOW} < started + interval '30 minutes'",
+            attempt,
+            attempt=attempt,
+        )
+        if rows:
+            return attempt
+    attempt = uuid4()
     await _write(
-        "INSERT INTO onboarding (id, started) VALUES ({}, "
+        "INSERT INTO onboarding (id, entry, started) VALUES ({}, {}, "
         + NOW
         + ") ON CONFLICT DO NOTHING",
         attempt,
+        normalize_entry(entry),
         attempt=attempt,
     )
     return attempt
@@ -119,18 +133,23 @@ async def successful_call(principal: Principal, hit: bool) -> None:
         first_client = coalesce(first_client, {{}}::text),
         second_client = CASE WHEN first_client <> {{}}::text THEN coalesce(second_client, {NOW}) ELSE second_client END,
         recalled = CASE WHEN {{}} THEN coalesce(recalled, {NOW}) ELSE recalled END,
+        returned_recall = CASE WHEN {{}} AND recalled IS NOT NULL AND {NOW} >= started + interval '7 days'
+            THEN coalesce(returned_recall, {NOW}) ELSE returned_recall END,
         returned = CASE WHEN {NOW} >= started + interval '7 days' THEN coalesce(returned, {NOW}) ELSE returned END
         WHERE person_id = {{}} AND {NOW} < started + interval '14 days'
         AND (connected IS NULL OR ({{}} AND recalled IS NULL) OR
              (second_client IS NULL AND {{}}::text IS DISTINCT FROM first_client AND {{}}::text IS NOT NULL)
+             OR ({{}} AND recalled IS NOT NULL AND returned_recall IS NULL AND {NOW} >= started + interval '7 days')
              OR (returned IS NULL AND {NOW} >= started + interval '7 days'))""",
         family,
         family,
+        hit,
         hit,
         principal.person_id,
         hit,
         family,
         family,
+        hit,
         principal=principal,
     )
 
@@ -139,11 +158,12 @@ async def feedback_status(principal: Principal) -> dict:
     """Expose the prompt state to the signed-in person only."""
     if not enabled():
         return {}
-    rows = await Onboarding.raw(
+    rows = await _write(
         f"""SELECT recalled IS NOT NULL AS ready, confirmed IS NOT NULL AS confirmed FROM onboarding
         WHERE person_id = {{}} AND declined IS NULL
         AND {NOW} < started + interval '14 days'""",
         principal.person_id,
+        principal=principal,
     )
     if rows and rows[0]["confirmed"]:
         return {"confirmed": True}
@@ -156,11 +176,12 @@ async def respond(principal: Principal, useful: bool) -> bool:
         return False
     column = "confirmed" if useful else "declined"
     return bool(
-        await Onboarding.raw(
+        await _write(
             f"""UPDATE onboarding SET {column} = {NOW}
         WHERE person_id = {{}} AND recalled IS NOT NULL AND confirmed IS NULL
         AND declined IS NULL AND {NOW} < started + interval '14 days' RETURNING id""",
             principal.person_id,
+            principal=principal,
         )
     )
 

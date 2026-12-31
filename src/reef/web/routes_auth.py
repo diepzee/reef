@@ -1,10 +1,11 @@
 """Browser OIDC login: the authorization-code + PKCE dance against AuthKit.
 
-Four plain Starlette routes, registered onto the FastMCP server via
+Five plain Starlette routes, registered onto the FastMCP server via
 ``custom_route``: ``GET /api/auth/login`` starts the redirect, ``GET
 /api/auth/callback`` binds the returning code to a principal and opens a
 session, ``POST /api/auth/join`` admits a stranger while the launch door is
-open (:mod:`reef.opendoor`), and ``POST /api/auth/logout`` clears it.
+open (:mod:`reef.opendoor`), ``POST /api/auth/join/cancel`` cancels consent,
+and ``POST /api/auth/logout`` clears the session.
 """
 
 import hmac
@@ -19,12 +20,13 @@ from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Re
 
 from reef import audit, onboarding
 from reef.access import AccessDenied, Principal, arm
-from reef.auth import principal_from_claims
+from reef.acquisition import entry_from_return_path
+from reef.auth import principal_from_claims, verified_email
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.identity import person_session_epoch
 from reef.models import Person
-from reef.opendoor import admit, door_policy
+from reef.opendoor import admit, door_policy, in_cohort
 from reef.spaces import ensure_personal_space
 from reef.web import devices, oidc
 from reef.web.oidc import (
@@ -81,7 +83,7 @@ _DENIED_FALLBACK = (
 )
 
 
-def _open_door_page(email: str) -> str:
+def _open_door_page(email: str, return_to: str) -> str:
     """Render the launch page, naming the address that will be admitted.
 
     Falls back to the plain refusal if the page is missing from the image:
@@ -96,32 +98,56 @@ def _open_door_page(email: str) -> str:
         template = path.read_text(encoding="utf-8")
     except OSError:
         return _DENIED_FALLBACK
-    return template.replace(_EMAIL_SLOT, escape(email))
+    login_url = "/api/auth/login?" + urlencode(
+        {"return_to": safe_return_path(return_to)}
+    )
+    return template.replace(_EMAIL_SLOT, escape(email)).replace(
+        "__LOGIN_URL__", escape(login_url, quote=True)
+    )
 
 
-def _wall(claims: dict) -> Response:
+def _wall(claims: dict, return_to: str) -> Response:
     """Return what an uninvited but verified visitor should see.
 
-    One place decides, so the closed-door behaviour and the launch behaviour
-    cannot drift: with the door shut this is byte-for-byte what every
-    deployment has served until now.
+    One place verifies eligibility before offering personal signup. A refusal
+    clears any older consent so switching identities cannot reuse it.
 
     :param claims: the verified OIDC claims
     :returns: the 403 refusal, or a 200 page carrying the sealed claims
     """
-    email = claims.get("email")
-    subject = claims.get("sub")
+    email = verified_email(claims)
+    subject = claims.get("sub") if isinstance(claims, dict) else None
     policy = door_policy()
-    if not policy.is_open or not email or not subject:
-        return HTMLResponse(_denied_page(email), status_code=403)
-    response = HTMLResponse(_open_door_page(email))
+    if (
+        not policy.is_open
+        or not email
+        or not isinstance(subject, str)
+        or not subject.strip()
+        or len(subject) > 255
+        or not in_cohort(email)
+    ):
+        response = HTMLResponse(
+            _denied_page(email), status_code=403, headers={"Cache-Control": "no-store"}
+        )
+        clear_cookie(response, OPEN_DOOR_COOKIE)
+        clear_cookie(response, OAUTH_COOKIE)
+        return response
+    response = HTMLResponse(
+        _open_door_page(email, return_to), headers={"Cache-Control": "no-store"}
+    )
+    clear_cookie(response, OAUTH_COOKIE)
+    name = claims.get("name")
+    display_name = (
+        name if isinstance(name, str) and name.strip() else email.split("@")[0]
+    )
     response.set_cookie(
         cookie_name(OPEN_DOOR_COOKIE),
         seal_join(
             email,
             subject,
-            claims.get("name") or email.split("@")[0],
+            display_name[:255],
             secret=get_settings().web.session_secret,
+            return_to=safe_return_path(return_to),
         ),
         max_age=OAUTH_COOKIE_TTL_SECONDS,
         httponly=True,
@@ -281,6 +307,7 @@ def register_auth_routes(
         response = RedirectResponse(
             f"{domain}/oauth2/authorize?{urlencode(params)}", status_code=302
         )
+        clear_cookie(response, OPEN_DOOR_COOKIE)
         token = _seal_oauth(
             state,
             verifier,
@@ -296,7 +323,10 @@ def register_auth_routes(
             secure=cookie_secure(),
         )
         if onboarding.enabled():
-            key = await onboarding.start(_signup_attempt(request))
+            key = await onboarding.start(
+                _signup_attempt(request),
+                entry=entry_from_return_path(request.query_params.get("return_to")),
+            )
             signature = _sign(
                 f"signup:{key}".encode(), get_settings().web.session_secret
             )
@@ -360,7 +390,7 @@ def register_auth_routes(
             # denied". Admission is a separate and explicit act, so a
             # misconfigured flag can never make this callback quietly mint
             # accounts -- the most it can do is offer a button.
-            return _wall(claims)
+            return _wall(claims, return_to)
 
         await _adopt_provider_picture(principal, claims)
 
@@ -377,6 +407,7 @@ def register_auth_routes(
             device_id=device["id"],
         )
         clear_cookie(response, OAUTH_COOKIE)
+        clear_cookie(response, OPEN_DOOR_COOKIE)
         clear_cookie(response, onboarding.COOKIE)
         return response
 
@@ -447,7 +478,7 @@ def register_auth_routes(
         )
         if unsealed is None:
             return JSONResponse({"error": "no_claims"}, status_code=403)
-        email, subject, display_name = unsealed
+        email, subject, display_name, return_to = unsealed
 
         async with transaction_scope():
             identity = await admit(email, subject, display_name)
@@ -465,7 +496,7 @@ def register_auth_routes(
             epoch = await person_session_epoch(identity.person_id) or 0
             device = await devices.create_device(principal, request, epoch)
 
-        response = JSONResponse({"ok": True})
+        response = JSONResponse({"ok": True, "return_to": safe_return_path(return_to)})
         set_session_cookie(
             response,
             principal,
@@ -481,6 +512,19 @@ def register_auth_routes(
         clear_cookie(response, onboarding.COOKIE)
         return response
 
+    async def cancel_join(request: Request) -> Response:
+        """Cancel this browser's pending consent without creating an account."""
+        try:
+            require_csrf(request)
+        except CsrfRejected:
+            return JSONResponse({"error": "csrf"}, status_code=403)
+        response = JSONResponse({"ok": True})
+        clear_cookie(response, OPEN_DOOR_COOKIE)
+        clear_cookie(response, OAUTH_COOKIE)
+        clear_cookie(response, onboarding.COOKIE)
+        return response
+
+    mcp.custom_route("/api/auth/join/cancel", methods=["POST"])(cancel_join)
     mcp.custom_route("/api/auth/login", methods=["GET"])(login)
     mcp.custom_route("/api/auth/callback", methods=["GET"])(callback)
     mcp.custom_route("/api/auth/join", methods=["POST"])(join)

@@ -44,6 +44,9 @@ from reef.models import TABLES, Attachment, Engram, Person, Space, SpaceKind
 from reef.piccolo_migrations.reef_2026_12_19t20_00_00_000000 import (
     STATEMENTS as ONBOARDING_STATEMENTS,
 )
+from reef.piccolo_migrations.reef_2026_12_30t16_00_00_000000 import (
+    STATEMENTS as ACQUISITION_STATEMENTS,
+)
 from reef.rls import (
     AUTHZ_ROLE,
     alias_statements,
@@ -387,6 +390,7 @@ async def schema():
         + item_statements()
         + storage_statements()
         + ONBOARDING_STATEMENTS[2:]
+        + ACQUISITION_STATEMENTS[1:]
     ):
         await DB._run_in_new_connection(statement)
     try:

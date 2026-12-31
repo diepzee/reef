@@ -237,6 +237,7 @@ def seal_join(
     *,
     secret: str,
     now: float | None = None,
+    return_to: str = DEFAULT_RETURN_PATH,
 ) -> str:
     """Seal verified claims so they survive the click on the open door.
 
@@ -256,9 +257,11 @@ def seal_join(
     issued = time.time() if now is None else now
     payload = json.dumps(
         {
+            "verified": True,
             "em": email,
             "sb": subject,
             "dn": display_name,
+            "rt": safe_return_path(return_to),
             "exp": issued + OAUTH_COOKIE_TTL_SECONDS,
         },
         separators=(",", ":"),
@@ -268,7 +271,7 @@ def seal_join(
 
 def unseal_join(
     token: str, *, secret: str, now: float | None = None
-) -> tuple[str, str, str] | None:
+) -> tuple[str, str, str, str] | None:
     """Verify a sealed join cookie and return its claims, or None.
 
     None for any defect -- bad format, bad signature, expired, wrong shape --
@@ -277,7 +280,7 @@ def unseal_join(
     :param token: the cookie value
     :param secret: the signing secret
     :param now: clock override for tests; defaults to wall time
-    :returns: the (email, subject, display_name) triple, or None
+    :returns: the (email, subject, display_name, return path) tuple, or None
     """
     parts = token.rsplit(".", 1)
     if len(parts) != 2:
@@ -290,18 +293,29 @@ def unseal_join(
         return None
     try:
         doc = json.loads(payload)
+        if doc.get("verified") is not True:
+            return None
         email = doc["em"]
         subject = doc["sb"]
         display_name = doc["dn"]
-        exp = doc["exp"]
-        if not all(isinstance(v, str) for v in (email, subject, display_name)):
+        exp = float(doc["exp"])
+        return_to = doc.get("rt")
+        if not all(
+            isinstance(v, str) and 0 < len(v) <= 255
+            for v in (email, subject, display_name)
+        ):
             return None
     except (ValueError, KeyError, TypeError, AttributeError):
         return None
     current = time.time() if now is None else now
-    if current >= float(exp):
+    if not current < exp < current + OAUTH_COOKIE_TTL_SECONDS + 1:
         return None
-    return email, subject, display_name
+    return (
+        email,
+        subject,
+        display_name,
+        safe_return_path(return_to if isinstance(return_to, str) else None),
+    )
 
 
 #: Longest reef waits for a provider picture before signing in without it.

@@ -31,6 +31,8 @@ def _env(monkeypatch, seats: str | None, until: str | None) -> None:
     door = get_settings().door
     monkeypatch.setattr(door, "seats", int(seats) if seats is not None else 0)
     monkeypatch.setattr(door, "until", until if until is not None else "")
+    monkeypatch.setattr(door, "cohort", "*")
+    monkeypatch.setattr(door, "per_hour", 500)
 
 
 @pytest.fixture(autouse=True)
@@ -44,6 +46,12 @@ def _clear_settings_cache():
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def _reset_admission_budget(seed):
+    """The anonymous hourly ledger intentionally outlives deleted accounts."""
+    await seed.execute("TRUNCATE open_door_admissions")
 
 
 def test_door_is_closed_when_nothing_is_configured(monkeypatch):
@@ -222,7 +230,7 @@ async def test_concurrent_admissions_cannot_oversell_the_last_seat(monkeypatch, 
     transaction lock serialises nothing when both callers share one.
     """
     _open(monkeypatch, seats=1)
-    call = ("SELECT * FROM reef_open_door_admit($1, $2, $3, 1)",)
+    call = ("SELECT * FROM reef_open_door_admit($1, $2, $3, 1, 500)",)
 
     async def attempt(nth: int) -> bool:
         """Admit on a connection of its own.
@@ -278,13 +286,13 @@ async def door(monkeypatch, graph):
         yield client, fake
 
 
-async def _walk_to_the_wall(client) -> httpx.Response:
+async def _walk_to_the_wall(client, return_to="/app") -> httpx.Response:
     """Complete a login and callback for an uninvited address.
 
     :param client: the HTTP client
     :returns: the callback's response
     """
-    login = await client.get("/api/auth/login")
+    login = await client.get("/api/auth/login", params={"return_to": return_to})
     state = parse_qs(urlparse(login.headers["location"]).query)["state"][0]
     return await client.get("/api/auth/callback", params={"code": "c", "state": state})
 
@@ -426,3 +434,337 @@ async def test_a_member_cannot_forge_the_flag_the_ceiling_counts(probe, househol
         )
     finally:
         await probe.execute("SELECT set_config('app.person_id', '', false)")
+
+
+@pytest.mark.parametrize("setting,value", [("cohort", ""), ("per_hour", 0)])
+def test_missing_rollout_bounds_close_the_door(monkeypatch, setting, value):
+    _open(monkeypatch)
+    monkeypatch.setattr(get_settings().door, setting, value)
+    assert not door_policy().is_open
+
+
+async def test_exact_email_cohort_rechecked_at_consent(monkeypatch, door, seed):
+    client, _ = door
+    _open(monkeypatch)
+    monkeypatch.setattr(get_settings().door, "cohort", "other@example.test")
+    assert (await _walk_to_the_wall(client)).status_code == 403
+    monkeypatch.setattr(get_settings().door, "cohort", " Stranger@Example.Test ")
+    assert (await _walk_to_the_wall(client)).status_code == 200
+    monkeypatch.setattr(get_settings().door, "cohort", "other@example.test")
+    assert (
+        await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    ).status_code == 403
+    assert await _row(seed, "stranger@example.test") is None
+
+
+@pytest.mark.parametrize("verified", [None, False, "true", "false", 1, [], {}])
+async def test_unknown_verification_never_seals_consent(
+    monkeypatch, door, seed, verified
+):
+    client, fake = door
+    _open(monkeypatch)
+    fake.claims["email_verified"] = verified
+    response = await _walk_to_the_wall(client)
+    assert response.status_code == 403
+    assert not client.cookies.get("__Host-reef_join")
+    assert (
+        await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    ).status_code == 403
+    assert await _row(seed, "stranger@example.test") is None
+
+
+@pytest.mark.parametrize(
+    "claim,value",
+    [
+        ("email", []),
+        ("email", 42),
+        ("email", "no-address"),
+        ("email", " x@example.test"),
+        ("sub", []),
+        ("sub", {}),
+        ("sub", 42),
+        ("sub", " "),
+        ("sub", "x" * 256),
+    ],
+)
+async def test_malformed_identity_fails_safely(monkeypatch, door, claim, value):
+    client, fake = door
+    _open(monkeypatch)
+    fake.claims[claim] = value
+    response = await _walk_to_the_wall(client)
+    assert response.status_code == 403
+    assert not client.cookies.get("__Host-reef_join")
+
+
+@pytest.mark.parametrize(
+    "return_to",
+    [
+        "/app?entry=guide-pdf",
+        "/app/invited/abc?entry=invitation",
+        "/app/s/team?tab=files",
+        "https://evil.example/app",
+        "//evil.example",
+        "/app/%252f%252fevil.example",
+        "/app/../api",
+    ],
+)
+async def test_join_preserves_only_validated_destination(monkeypatch, door, return_to):
+    from reef.web.oidc import safe_return_path
+
+    client, _ = door
+    _open(monkeypatch)
+    wall = await _walk_to_the_wall(client, return_to)
+    assert wall.status_code == 200
+    assert not client.cookies.get("__Host-reef_oauth")
+    joined = await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    assert joined.json()["return_to"] == safe_return_path(return_to)
+
+
+async def test_cancel_discards_consent_without_creating_account(
+    monkeypatch, door, seed
+):
+    client, _ = door
+    _open(monkeypatch)
+    await _walk_to_the_wall(client, "/app?entry=home")
+    assert (await client.post("/api/auth/join/cancel")).status_code == 403
+    assert client.cookies.get("__Host-reef_join")
+    response = await client.post("/api/auth/join/cancel", headers={"X-Reef-Csrf": "1"})
+    assert response.status_code == 200
+    assert not client.cookies.get("__Host-reef_join")
+    assert await _row(seed, "stranger@example.test") is None
+    assert (
+        await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    ).status_code == 403
+
+
+async def test_expired_consent_can_restart_at_original_destination(
+    monkeypatch, door, seed
+):
+    from reef.web.oidc import seal_join
+
+    client, _ = door
+    _open(monkeypatch)
+    path = "/app?entry=guide-pdf"
+    wall = await _walk_to_the_wall(client, path)
+    assert "return_to=%2Fapp%3Fentry%3Dguide-pdf" in wall.text
+    client.cookies.clear()
+    client.cookies.set(
+        "__Host-reef_join",
+        seal_join(
+            "stranger@example.test",
+            "sub_stranger",
+            "Stranger",
+            secret="test-secret",
+            now=0,
+            return_to=path,
+        ),
+    )
+    assert (
+        await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    ).status_code == 403
+    assert await _row(seed, "stranger@example.test") is None
+    client.cookies.clear()
+    assert (await _walk_to_the_wall(client, path)).status_code == 200
+    assert (await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})).json()[
+        "return_to"
+    ] == path
+
+
+async def test_spent_consent_cannot_reopen_revoked_sessions(monkeypatch, door, seed):
+    client, _ = door
+    _open(monkeypatch)
+    path = "/app?entry=home"
+    await _walk_to_the_wall(client, path)
+    consent = client.cookies.get("__Host-reef_join")
+    assert (
+        await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    ).status_code == 200
+    row = await _row(seed, "stranger@example.test")
+    await seed.execute(
+        "UPDATE persons SET session_epoch = session_epoch + 1 WHERE id = $1", row["id"]
+    )
+    client.cookies.clear()
+    client.cookies.set("__Host-reef_join", consent)
+    replay = await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    assert replay.status_code == 403
+    assert "__Host-reef_session" not in replay.cookies
+    # Recovery from a lost response uses a fresh provider sign-in.
+    client.cookies.clear()
+    login = await _walk_to_the_wall(client, path)
+    assert login.status_code == 303
+    assert login.headers["location"] == path
+    assert (
+        await seed.fetchval(
+            "SELECT count(*) FROM persons WHERE email = 'stranger@example.test'"
+        )
+        == 1
+    )
+    assert (
+        await seed.fetchval(
+            "SELECT count(*) FROM spaces WHERE owner_person_id = $1 AND kind = 'personal'",
+            row["id"],
+        )
+        == 1
+    )
+
+
+async def test_hourly_cap_refuses_then_recovers_without_spending_another_seat(
+    monkeypatch, seed
+):
+    _open(monkeypatch, seats=3)
+    monkeypatch.setattr(get_settings().door, "per_hour", 1)
+    first = await admit("first@example.test", "sub-first", "First")
+    assert first is not None
+    assert await admit("second@example.test", "sub-second", "Second") is None
+    await seed.execute(
+        "UPDATE open_door_admissions SET admitted_at = LOCALTIMESTAMP - interval '61 minutes'",
+    )
+    assert await admit("second@example.test", "sub-second", "Second") is not None
+
+
+@pytest.mark.parametrize(
+    "same_email,same_subject",
+    [(False, False), (True, True), (False, True), (True, False)],
+)
+async def test_concurrent_hourly_admissions_and_identity_retries(
+    seed, same_email, same_subject
+):
+    async def attempt(nth):
+        connection = await asyncpg.connect(seed_dsn())
+        try:
+            return await connection.fetch(
+                "SELECT * FROM reef_open_door_admit($1, $2, 'Racer', 10, $3)",
+                f"racer{1 if same_email else nth}@example.test",
+                f"sub-{1 if same_subject else nth}",
+                10 if same_email or same_subject else 1,
+            )
+        finally:
+            await connection.close()
+
+    got = await asyncio.gather(attempt(1), attempt(2))
+    assert sorted(bool(rows) for rows in got) == [False, True]
+    assert (
+        await seed.fetchval("SELECT count(*) FROM persons WHERE joined_open_door") == 1
+    )
+
+
+async def test_existing_subject_cannot_bind_a_second_invitation(
+    monkeypatch, seed, household
+):
+    _open(monkeypatch)
+    await seed.execute(
+        "UPDATE persons SET subject = 'bound-sub' WHERE id = $1", household["wouter"].id
+    )
+    await seed.execute(
+        "INSERT INTO persons (id, email, display_name) VALUES (gen_random_uuid(), 'second@example.test', 'Second')"
+    )
+    assert await admit("second@example.test", "bound-sub", "Second") is None
+    assert (await _row(seed, "second@example.test"))["subject"] is None
+
+
+async def test_signup_measurement_and_audit_record_one_admission(
+    monkeypatch, door, seed
+):
+    from reef import audit
+
+    client, _ = door
+    _open(monkeypatch)
+    monkeypatch.setattr(get_settings().calls, "log", True)
+    monkeypatch.setattr(get_settings().calls, "onboarding", True)
+    events = []
+    monkeypatch.setattr(
+        audit, "record", lambda action, **data: events.append((action, data))
+    )
+    await _walk_to_the_wall(client, "/app?entry=home")
+    consent = client.cookies.get("__Host-reef_join")
+    assert (
+        await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    ).status_code == 200
+    row = await _row(seed, "stranger@example.test")
+    measured = await seed.fetch(
+        "SELECT person_id, verified FROM onboarding WHERE person_id = $1", row["id"]
+    )
+    assert len(measured) == 1 and measured[0]["verified"] is not None
+    assert [event for event in events if event[0] == audit.OPEN_DOOR_ADMITTED] == [
+        (audit.OPEN_DOOR_ADMITTED, {"actor": row["id"]})
+    ]
+    client.cookies.clear()
+    client.cookies.set("__Host-reef_join", consent)
+    assert (
+        await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    ).status_code == 403
+    assert len([event for event in events if event[0] == audit.OPEN_DOOR_ADMITTED]) == 1
+
+
+async def test_hourly_limit_also_applies_at_join(monkeypatch, door, seed):
+    client, _ = door
+    _open(monkeypatch)
+    monkeypatch.setattr(get_settings().door, "per_hour", 1)
+    await _walk_to_the_wall(client)
+    assert await admit("other@example.test", "sub_other", "Other") is not None
+    response = await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    assert response.status_code == 403
+    assert response.json()["error"] == "door_closed"
+    assert "__Host-reef_session" not in response.cookies
+    assert await _row(seed, "stranger@example.test") is None
+
+
+async def test_second_login_discards_consent_for_previous_address(
+    monkeypatch, door, seed
+):
+    client, fake = door
+    _open(monkeypatch)
+    await _walk_to_the_wall(client)
+    fake.claims["email_verified"] = False
+    login = await client.get("/api/auth/login")
+    assert not client.cookies.get("__Host-reef_join")
+    state = parse_qs(urlparse(login.headers["location"]).query)["state"][0]
+    assert (
+        await client.get("/api/auth/callback", params={"code": "c", "state": state})
+    ).status_code == 403
+    assert (
+        await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    ).status_code == 403
+    assert await _row(seed, "stranger@example.test") is None
+
+
+async def test_failed_personal_creation_rolls_back_admission_and_can_retry(
+    monkeypatch, door, seed
+):
+    from reef.web import routes_auth
+
+    client, _ = door
+    _open(monkeypatch, seats=1)
+    await _walk_to_the_wall(client)
+    create = routes_auth.ensure_personal_space
+
+    async def fail(*args):
+        raise RuntimeError("synthetic creation failure")
+
+    monkeypatch.setattr(routes_auth, "ensure_personal_space", fail)
+    with pytest.raises(RuntimeError, match="synthetic creation failure"):
+        await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    assert await _row(seed, "stranger@example.test") is None
+    monkeypatch.setattr(routes_auth, "ensure_personal_space", create)
+    assert (
+        await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
+    ).status_code == 200
+
+
+async def test_deleting_an_account_does_not_reset_hourly_admission(monkeypatch, seed):
+    _open(monkeypatch, seats=1)
+    monkeypatch.setattr(get_settings().door, "per_hour", 1)
+    first = await admit("first@example.test", "first", "First")
+    assert first is not None
+    await seed.execute("DELETE FROM persons WHERE id = $1", first.person_id)
+    assert await admit("first@example.test", "first", "First") is None
+    assert await seed.fetchval("SELECT count(*) FROM open_door_admissions") == 1
+
+
+async def test_members_cannot_read_or_reset_admission_budget(probe):
+    for query in (
+        "SELECT * FROM open_door_admissions",
+        "DELETE FROM open_door_admissions",
+    ):
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            await probe.fetch(query)
