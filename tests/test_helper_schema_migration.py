@@ -52,6 +52,9 @@ USE = importlib.import_module("reef.piccolo_migrations.reef_2026_12_25t14_00_00_
 STORAGE = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_29t22_00_00_000000"
 )
+ADMISSION = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_30t16_10_00_000000"
+)
 
 DATABASE = "reef_helper_schema_drill"
 PREVIOUS = "2026-12-13T10:00:00:000000"
@@ -196,7 +199,7 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         (current,) = forwards
         assert previous in deployed
         deployed = (deployed - {previous}) | {current}
-    for migration in (DATA, USE):
+    for migration in (DATA, USE, ADMISSION):
         previous_helpers, current_helpers = (
             {
                 statement
