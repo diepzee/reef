@@ -7,7 +7,8 @@ load asks for (:func:`request_backfill`, :func:`backfill`). With the switch
 off (``REEF_FILE_TEXT``) nothing is queued, read or kept.
 
 **How.** A ``read_file`` job reads one file. A text format is read whole, in
-one child process. A PDF or an image is read ``reading.pages_per_job`` pages
+one child process; only unsaved parts within the remaining daily allowance
+are kept, and a later job reparses the file to continue. A PDF or an image is read ``reading.pages_per_job`` pages
 at a time, at most ``reading.parallel_pages`` at once, and the job then
 queues itself for the rest. No job carries a page offset: what is left is
 whatever ``file_pages`` does not hold yet, so a retried or duplicate job
@@ -282,7 +283,7 @@ async def read_file(
         if kind is FileKind.OTHER:
             return await _finish(principal, attachment_id, TextStatus.NOT_READ)
         if kind in TEXT_FORMATS:
-            return await _read_whole(principal, attachment_id, data, kind, tally)
+            return await _read_whole(principal, attachment_id, data, kind, left, tally)
         return await _read_paged(principal, attachment_id, data, kind, left, tally)
     except NoMainPart:
         return await _finish(principal, attachment_id, TextStatus.NOT_READ)
@@ -300,27 +301,36 @@ async def _read_whole(
     attachment_id: UUID,
     data: bytes,
     kind: FileKind,
+    left: int,
     tally: Counter[str],
 ) -> TextStatus | None:
-    """Read a text format whole, keep its pages and end reading.
+    """Parse a text format whole and keep its next allowed parts.
 
     :param principal: the person the job runs as
     :param attachment_id: the file
     :param data: its bytes
     :param kind: one of :data:`reef.reading.TEXT_FORMATS`
+    :param left: how many pages the person may still read today
     :param tally: pages read, by reader, added to
-    :returns: ``read``, or ``partly_read`` when it has more pages than are read;
+    :returns: ``waiting`` while allowed parts remain; else ``read``, or
+        ``partly_read`` when the file exceeds the per-file ceiling;
         None if the file was removed during parsing
     :raises ReadFailed: when the file cannot be read
     """
     limit = get_settings().reading.pages_per_file
     parts, total = await local.read_parts(data, kind)
-    pages = [
+    have = await _numbers(attachment_id)
+    wanted = [
         _Page(number, part, kind.value)
         for number, part in enumerate(parts[:limit], start=1)
+        if number not in have
     ]
+    pages = wanted[:left]
     if not await _keep(principal, attachment_id, pages, tally):
         return None
+    if len(wanted) > len(pages):
+        await _mark(attachment_id, TextStatus.WAITING)
+        return TextStatus.WAITING
     status = TextStatus.PARTLY_READ if total > limit else TextStatus.READ
     return await _finish(principal, attachment_id, status, pages=total)
 

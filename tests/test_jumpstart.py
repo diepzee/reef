@@ -230,10 +230,10 @@ async def test_full_default_batch_fits_the_bonus(world, enabled, seed, monkeypat
         assert await filetext.spent_pages_today(principal) == 2000
 
 
-async def test_whole_reader_overshoot_is_preserved_and_charged(
+async def test_whole_reader_resumes_with_bonus_and_daily_allowance(
     world, enabled, seed, monkeypatch
 ):
-    """With one bonus page left, a three-page text read charges two daily pages."""
+    """One bonus and one daily page leave the third part for a later day."""
     principal = caller_for(world[0]).principal
     batch = await new_batch(principal)
     file = await jumpstart.upload(
@@ -245,13 +245,36 @@ async def test_whole_reader_overshoot_is_preserved_and_charged(
     monkeypatch.setattr(enabled.reading, "daily_pages", 1)
 
     async def parts(data, kind):
-        """Return three logical pages to exercise the existing whole-reader behaviour."""
+        """Return three logical pages to isolate combined allowance accounting."""
         return ["one", "two", "three"], 3
 
     monkeypatch.setattr(filetext.local, "read_parts", parts)
     async with transaction_scope():
+        assert await filetext.read_file(principal, file.id, MemoryStore()) == "waiting"
+        assert await filetext.spent_pages_today(principal) == 1
+    assert await seed.fetchval("SELECT count(*) FROM file_pages") == 2
+    assert (
+        await seed.fetchval(
+            "SELECT bonus_pages FROM jumpstart_batches WHERE id=$1", batch
+        )
+        == 10000
+    )
+    async with transaction_scope():
+        with pytest.raises(filetext.AllowanceSpent):
+            await filetext.read_file(principal, file.id, MemoryStore())
+    await seed.execute(
+        "UPDATE reading_spend SET day=day-1 WHERE person_id=$1", principal.person_id
+    )
+    async with transaction_scope():
         assert await filetext.read_file(principal, file.id, MemoryStore()) == "read"
-        assert await filetext.spent_pages_today(principal) == 2
+        assert await filetext.spent_pages_today(principal) == 1
+    rows = await seed.fetch("SELECT number, text FROM file_pages ORDER BY number")
+    assert [(row["number"], row["text"]) for row in rows] == [
+        (1, "one"),
+        (2, "two"),
+        (3, "three"),
+    ]
+    assert await seed.fetchval("SELECT SUM(pages) FROM reading_spend") == 2
     assert (
         await seed.fetchval(
             "SELECT bonus_pages FROM jumpstart_batches WHERE id=$1", batch
