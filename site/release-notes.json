@@ -1,6 +1,60 @@
 {
   "entries": [
     {
+      "version": "3.16.0",
+      "date": "2026-12-31",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Carry your chosen assistant or file goal through sign-in into the first-answer guide. Save a private fact or add a file, check the answer against its source, and connect another assistant when you are ready."
+        },
+        {
+          "kind": "added",
+          "text": "Invite a colleague from a useful note. Choose a shared space you own, the recipient and the exact material, then review what moves and who gets access before confirming. Reef gives you a private invitation link to pass on yourself."
+        },
+        {
+          "kind": "added",
+          "text": "The Claude plugin includes the Reef icon, setup instructions, a first-answer check and guidance on sharing and data access."
+        },
+        {
+          "kind": "added",
+          "text": "Find a guide to checking saved sources and a practical memory-tool comparison method in the searchable Guides and Comparisons pages, with verification limits and source links."
+        },
+        {
+          "kind": "added",
+          "text": "Note invitations now open the selected shared source after sign-in. Inspect it before connecting an assistant, use a suggested question with a source citation, and compare the answer with the note. Existing connections work too, and helpfulness feedback is optional."
+        },
+        {
+          "kind": "added",
+          "text": "Read a synthetic trip plan and its sample source without an assistant, then optionally preview and confirm a private copy in Personal. Signing in alone creates nothing, and retries keep the same copy without overwriting your edits."
+        },
+        {
+          "kind": "changed",
+          "text": "When signup measurement is enabled, your personal data export includes your signup entry label and later recall time. This measurement keeps your prompts, answers, filenames and email address out of its records."
+        },
+        {
+          "kind": "changed",
+          "text": "Expand folders in a space to see their subfolders and contents, and collapse them when you are done. Reef remembers which folders you left open on each device; search still looks through everything."
+        },
+        {
+          "kind": "changed",
+          "text": "Open a file from Home to see its preview and current reading status without leaving Reef. The preview keeps the original-file link and explains when a file is no longer available."
+        },
+        {
+          "kind": "changed",
+          "text": "When shared-use measurement is enabled, your private export includes your invitation and weekly shared-note milestones. Teammates cannot see your reading history, and optional helpfulness feedback is counted separately from opening a note."
+        },
+        {
+          "kind": "fixed",
+          "text": "When personal signup is available, creating your reef returns you to the page you started from. You can cancel or sign in again if the attempt expires; shared spaces still require an invitation to your address."
+        },
+        {
+          "kind": "fixed",
+          "text": "An older shared-note refresh no longer restores content after access is removed or replaces a newer edit while you copy a question."
+        }
+      ]
+    },
+    {
       "version": "3.15.0",
       "date": "2026-12-29",
       "changes": [
