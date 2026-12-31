@@ -56,6 +56,10 @@ ADMISSION = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_30t16_10_00_000000"
 )
 
+WORKLOAD = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_31t21_30_00_000000"
+)
+
 DATABASE = "reef_helper_schema_drill"
 PREVIOUS = "2026-12-13T10:00:00:000000"
 OLD_PATH = ["search_path=pg_catalog, public, pg_temp"]
@@ -219,6 +223,14 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         and " RETURNS trigger" not in statement
         and "reef_storage_backfill()" not in statement
     }
+    # Workload has its own later migration and shared statement factory.
+    workload_helpers = {
+        statement
+        for statement in WORKLOAD.workload_statements()
+        if statement.startswith("CREATE OR REPLACE FUNCTION")
+    }
+    assert len(workload_helpers) == 4
+    deployed |= workload_helpers
     assert deployed == declared
 
 
