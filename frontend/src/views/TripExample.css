@@ -1,0 +1,6 @@
+/* Extend the existing editor/guide reading surface, without a new visual system. */
+.trip-copy { max-width: 46rem; margin-inline: auto; overflow-wrap: anywhere; }
+.trip-copy > p { line-height: 1.65; }
+.trip-copy > h2 { margin-top: 2rem; }
+.trip-copy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block: 1.5rem; }
+.trip-copy-actions > a, .trip-copy-actions > button { min-height: 44px; display: inline-flex; align-items: center; }

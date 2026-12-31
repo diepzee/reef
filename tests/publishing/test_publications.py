@@ -137,6 +137,9 @@ class BuildTests(unittest.TestCase):
             )  # No invented review ratings.
 
     def test_entry_vocabulary_matches_activation_helper(self):
+        self.assertEqual(
+            builder.action_path("example-trip"), "/app/example-trip?entry=example-trip"
+        )
         source = (ROOT / "frontend/src/activationEntry.ts").read_text()
         tokens = re.search(
             r"ENTRY_TOKENS = \[(.*?)\] as const", source, re.DOTALL

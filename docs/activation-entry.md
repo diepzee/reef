@@ -14,10 +14,12 @@ Use a relative app URL with one `entry` parameter. `frontend/src/activationEntry
 | `directory-mcp` | `/app/connect` | Other MCP client |
 | `guide-pdf` | `/app/add` | Add a file, then check its answer |
 | `guide-shared-context`, `invitation` | `/app/connect` | Start privately; sharing stays explicit |
-| `example-trip` | `/app/connect` | Bring a trip detail of your own; no public template is promised |
+| `example-trip` | `/app/example-trip` | Preview the fixed synthetic trip; explicitly confirm a private copy |
 | `compare-native-memory`, `compare-alternative` | `/app/connect` | Save a private fact |
 
 Direct URLs to `/app/connect?entry=…` and `/app/add?entry=guide-pdf` also work. A real invitation must retain its existing `/app/invited/:spaceId` route: the `invitation` token alone grants and accepts nothing.
+
+The trip example enters through `/examples/trip` → `/app/example-trip?entry=example-trip`. Login/signup preserve that fixed destination but save nothing. The signed-in preview offers an explicit private copy of the reviewed plan and its included source, then optionally mounts the existing Connect component with that owned note as its source. Reload restores the copy from the authenticated API, including its current edits; the entry URL carries no note text or private reference. See [RUG-243 implementation and evidence](trip-example/README.md).
 
 An assistant entry still presents the named assistant's connection instructions when an existing account has already completed setup. A past call by another assistant is not proof that this one is connected. The person continues explicitly after checking the instructions.
 

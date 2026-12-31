@@ -40,7 +40,10 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 def action_path(entry: str) -> str:
     """Use the activation contract, without private or user-supplied URL data."""
-    return f"/app/{'add' if entry == 'guide-pdf' else 'connect'}?entry={entry}"
+    destination = {"guide-pdf": "add", "example-trip": "example-trip"}.get(
+        entry, "connect"
+    )
+    return f"/app/{destination}?entry={entry}"
 
 
 def public_link(value: str) -> bool:

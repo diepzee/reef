@@ -15,7 +15,7 @@ export function readEntry(search: string): Entry | "unknown" | null {
   return values.length === 1 && ENTRY_TOKENS.includes(values[0] as Entry) ? values[0] as Entry : "unknown";
 }
 
-export function entryPath(entry: ReturnType<typeof readEntry>, path = entry === "guide-pdf" ? "/add" : "/connect"): string {
+export function entryPath(entry: ReturnType<typeof readEntry>, path = entry === "guide-pdf" ? "/add" : entry === "example-trip" ? "/example-trip" : "/connect"): string {
   return path + (entry && entry !== "unknown" ? `?entry=${entry}` : "");
 }
 
@@ -29,7 +29,7 @@ export function entryAssistant(entry: ReturnType<typeof readEntry>) {
 export function entryMessage(entry: ReturnType<typeof readEntry>): string {
   if (entry === "unknown") return "This starting point is no longer available. Save a fact or choose a file to begin.";
   if (entry === "guide-pdf") return "Ask about a file you add to Reef. Check the answer against the original.";
-  if (entry === "example-trip") return "Start with a trip detail of your own. A public trip template is not available yet.";
+  if (entry === "example-trip") return "Use a trip source you can check. Connecting one assistant is optional.";
   if (entry === "guide-shared-context" || entry === "invitation") return "Start with one private fact. You can choose what to share later.";
   const assistant = entryAssistant(entry);
   return assistant ? `Start with ${assistant}. Save a fact, then check it in a fresh conversation.` : "Save something you know, then ask for it in a fresh conversation.";
@@ -37,7 +37,7 @@ export function entryMessage(entry: ReturnType<typeof readEntry>): string {
 
 /** Activation URLs carry only the token; fragments and arbitrary metadata stay out of auth URLs. */
 export function activationReturnPath(location: Pick<Location, "pathname" | "search">): string {
-  if (/^\/app\/?$|^\/app\/(connect|add)\/?$/.test(location.pathname)) {
+  if (/^\/app\/?$|^\/app\/(connect|add|example-trip)\/?$/.test(location.pathname)) {
     const entry = readEntry(location.search);
     // A fixed invalid marker preserves "unknown" attribution without forwarding
     // the visitor's arbitrary value. It is not a supported workflow token.
