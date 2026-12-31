@@ -23,7 +23,7 @@ to stand the service up again.
 | 1 — Prove the connection works | **Done** on desktop, 6 Aug 2026. Phones untested |
 | 2 — Who is allowed in | **Partly done** — one person seeded; invitation completion remains unverified |
 | 3 — Deploy the real service | **Done**, 6 Aug 2026 |
-| 4 — Storage and safety nets | **Partly verified** — R2 buckets, keys, locks and expiry verified 24 Nov 2026; the separate 7 Aug restore drill passed; Railway managed backups remain unverified |
+| 4 — Storage and safety nets | **Partly verified** — fresh isolated restore passed 31 Dec 2026; managed backup/PITR metadata read back; `files/` lock corrected after approval and verified at 16:22 UTC ([evidence](restore-readiness-2026-12-31.md)) |
 | 5 — Content: the import | **Done**, 6 Aug 2026 |
 | 6 — Protocol and personas | **Redesigned 9 Aug 2026** — the protocol ships with the product (`src/reef/protocol.md`), no longer an engram; `meta/persona.md` is still the smoke-test placeholder |
 | 7 — Measure the context ceiling | **Open** |
@@ -184,8 +184,11 @@ assumed: it has no command for cron schedules or start commands)
       Logs show one successful upload and byte-count check near 03:00 UTC each
       day through 10 Sep 2026; this is not a restore drill. The exact command
       and schedule below are prescribed settings, not reverified live state.
-- [ ] **Railway managed Postgres backups.** PITR state, volume-backup cadence,
-      retention, and latest success remain unverified. Phase 4, step 2.
+- [ ] **Railway managed Postgres recovery.** On 31 Dec 2026, read-only metadata
+      confirmed daily snapshots with six-day retention, PITR enabled, a successful
+      recent base backup and archiver activity. A managed restore and continuous
+      PITR window remain untested; these are additional defenses beyond the
+      exercised external dump. See [fresh evidence](restore-readiness-2026-12-31.md).
 - [x] **R2 bucket locks.** Verified 24 Nov 2026, after the move to two
       buckets: `reef-backups` locks `backups/` for 30 days, and `reef` (stored
       files) has no lock, so forgetting a file deletes it. Phase 4.
@@ -548,8 +551,10 @@ spike service and for recovering when a bad commit is already on `main`.
 > `backups/reef-20260824T150406Z.dump` (1,055,181 bytes), and logs show one
 > successful size-checked upload near 03:00 UTC each day through 10 Sep. The
 > separate `backups/rif-20260807T140148Z.dump` passed a restore drill. See also the
-> [December drill](#backup-alerts-and-recovery-drills). Railway PITR and volume backups, R2
-> locks, retention, and lifecycle settings remain unverified.
+> [December drills](#backup-alerts-and-recovery-drills). Those September checks
+> did not verify managed recovery or retention settings; the
+> [31 December readback](restore-readiness-2026-12-31.md) supersedes that evidence gap
+> and records the approved correction of the missing file-copy lock.
 
 **R2 (stored files and backups):**
 
@@ -568,7 +573,7 @@ All three buckets are in Cloudflare's EU jurisdiction. Commands need
 | Bucket | Holds | Rules |
 |---|---|---|
 | `reef` | Stored files, under `attachments/` | No lock, so forgetting a file deletes its object. |
-| `reef-backups` | Daily dumps, under `backups/`; recovery copies of stored files, under `files/`; markers for copies of forgotten files, under `pending-delete/` | `backups/` locked for 30 days and deleted after 45 days. `files/` locked for 30 days, with no lifecycle rule: the nightly job deletes a copy 30 days after its file is gone. `pending-delete/` has no rule. |
+| `reef-backups` | Daily dumps, under `backups/`; recovery copies of stored files, under `files/`; markers for copies of forgotten files, under `pending-delete/` | Live EU readback 31 Dec, 16:22 UTC: `backups/` and `files/` locked for 30 days; `backups/` expires after 45. The `files/` lock was added after explicit approval; no file lifecycle expiry. The job deletes a copy 30 days after first marking its file absent. `pending-delete/` has no lock/expiry rule. See [approved correction](restore-readiness-2026-12-31.md#approved-files-lock-correction). |
 | `rif` | Closed archive: files and dumps up to 24 Nov 2026 | `attachments/` locked indefinitely; `backups/` locked for 30 days and deleted after 45 days. No service uses it. |
 
 Each service has its own account API token, limited to one bucket:
@@ -937,12 +942,31 @@ since the previous dump at 03:00:08 UTC on 21 Dec was 24h 03m 31s. Changes
 after the last snapshot are at risk until the next successful dump, longer
 across missed nights. The bucket audit detected the missing 10 Dec run and
 passed for 22 Dec. A forced pg_dump failure reached the initial local HTTP receiver before the switch to Logfire.
-Logfire recorded one notification for each isolated drill. Inbox receipt was not confirmed.
+Logfire recorded one notification for each isolated drill. RUG-107 subsequently
+records Wouter confirming inbox receipt on **22 Dec**; its **23 Dec** completion
+confirms scheduled production `reef.backup.verified` telemetry at 03:03:24 UTC.
+This closes the historical delivery-evidence gap; no new notification was sent
+in the 31 Dec read-only checks.
 
 **24 Dec 2026 drill.** The first nightly dump after the login was renamed to
 `reef_app` (RUG-209), from 03:01:20 UTC (30,979,952 bytes), restored and passed
 all checks in 5.8 seconds. Counts were again 5 people, 12 memberships, 79
 engrams and 543 attachments.
+
+**31 Dec 2026 pre-opening drill.** The 03:00:58.727 UTC dump (31,422,763 bytes)
+restored through the canonical network-isolated pgvector 18/tmpfs drill in
+**5.5 seconds**, including download and cleanup, excluding operational cutover.
+Archive and restored counts matched: **5 people, 12 memberships, 78 engrams,
+558 attachments**. All three numeric isolation assertions passed; cleanup
+found zero scratch containers. At 15:18:53 UTC the backup was **12h 17m 55s**
+old; the previous interval was **23h 57m 47s** and today's scheduled window
+contained one plausible dump. One external **12,941-byte** file copy recovered
+into local memory in **0.361 seconds**, with size/key-hash/full-hash checks
+and idempotent retry; three synthetic local recovery tests also passed.
+No production objects or roles changed. This does not prove original-copy
+equality, recovery of all 558 files, or a live-row repair. See
+[methods, limits and remaining gates](restore-readiness-2026-12-31.md).
+Continue monthly, after-change and pre-opening drills; signup stays closed.
 
 **File recovery (RUG-203).** Original bytes are outside the dump. After each
 nightly dump, `scripts/backup.py` copies every ready file that has no copy yet
@@ -967,15 +991,16 @@ copies and still reports verified.
 Everything is still in one Cloudflare account. Loss of the account needs a
 copy at a second provider, which does not exist.
 
-**In use since 23 Dec 2026.** `files/` in `reef-backups` has a 30-day lock and no
-lifecycle rule, which would delete copies of live files. `reef-backup` reads
-`reef` with its own read-only key, in `REEF_FILES_S3_BUCKET`,
-`REEF_FILES_S3_ACCESS_KEY` and `REEF_FILES_S3_SECRET_KEY`. To put the lock back:
-
-```bash
-npx wrangler r2 bucket lock add reef-backups lock-files-30d files/ --retention-days 30 -J eu
-npx wrangler r2 bucket lock list reef-backups -J eu
-```
+**External copies in use since 23 Dec 2026; lock verified 31 Dec.** The
+15:23 UTC EU readback found no `files/` lock, correcting the earlier claim
+that it was already active. After explicit user approval, `lock-files-30d`
+was added for exactly `files/`, with 30-day age retention. Readback at
+**16:22:02 UTC** confirmed it enabled, the existing `backups/` lock preserved
+and lifecycle unchanged. The missing-lock blocker is cleared; signup stays
+closed. See the [observed rules, executed command and limits](restore-readiness-2026-12-31.md#approved-files-lock-correction).
+Do not add lifecycle expiry for live file copies or lock `pending-delete/`.
+`reef-backup` reads `reef` with its own read-only key, in
+`REEF_FILES_S3_BUCKET`, `REEF_FILES_S3_ACCESS_KEY` and `REEF_FILES_S3_SECRET_KEY`.
 
 The bucket sweep in RUG-116 must skip `files/` and `pending-delete/` in
 `reef-backups`.
