@@ -8,6 +8,7 @@ import os
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from pathlib import Path
+from runpy import run_path
 from uuid import uuid4
 from zipfile import ZipFile
 
@@ -430,7 +431,9 @@ async def test_week_boundary_counts_same_note_once_on_each_side(api, reuse, seed
 
 async def test_synthetic_report_denominators_and_privacy(api, reuse, seed, graph):
     """Reproducible real-SQL report; optional output contains synthetic aggregates only."""
-    from scripts.shared_reuse_report import write_report
+    write_report = run_path(
+        str(Path(__file__).parents[1] / "scripts/shared_reuse_report.py")
+    )["write_report"]
 
     alice, bob, team, note = reuse
     now = datetime.now(UTC).replace(tzinfo=None)

@@ -2842,6 +2842,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | usage | `REEF_USAGE_WINDOW` | `50` | How many of an engram's most recent uses count. |
 | usage | `REEF_USAGE_MIN_AGE_HOURS` | `0.01667` | The youngest a use is treated as, so none dominates. |
 | usage | `REEF_USAGE_REFRESH_DELAY_SECONDS` | `300` | How long after a use the refresh runs, once per busy session. |
+| calls | `REEF_CALL_SHARED_REUSE` | `0` | Measure explicit shared-note reuse when call log and onboarding measurement are enabled. |
 | calls | `REEF_CALL_ONBOARDING` | `0` | Measure signup milestones when the call log is enabled. |
 | calls | `REEF_CALL_LOG` | `0` | Log each call and the reason the assistant gave, for 90 days. Off unless switched on: the privacy page promises that people are told first. |
 | reading | `REEF_FILE_TEXT` | `0` | Read the text inside stored files and search it. Off unless switched on: with it off, files are found by name and description only. Same value on app and worker. |

@@ -67,3 +67,10 @@ python -m pytest tests/test_shared_reuse.py::test_synthetic_report_denominators_
 ```
 
 The fixture creates synthetic accounts and measurements and exercises the real aggregate SQL. Weeks are relative to the run's current UTC week. It produces two mature first-reuse pairs, one qualifying return (50%), a pending pair excluded from the return denominator, and separate confirmation/open counts. This is a reproducible synthetic example, not real customer adoption or retention evidence. The test suite also covers access, opt-out, automatic-read exclusion, repeated/concurrent opens, edits, week/28-day boundaries, failure isolation, account deletion, export, retention, test-account exclusion and reversible migration shape.
+
+The report test loads `scripts/shared_reuse_report.py` by its repository file
+path, matching the first-wave report tests. This supports both the `pytest`
+console entry point used in hosted CI and `python -m pytest`; it does not depend
+on the repository root being added to Python's import path. A hosted failure was
+reproduced locally with the console entry point before this fixture correction.
+No report calculation, denominator, privacy assertion or runtime behavior changed.
