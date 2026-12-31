@@ -172,6 +172,132 @@ class DoorSettings(BaseSettings):
     )
 
 
+class WorkloadSettings(BaseSettings):
+    """Optional shared budgets for database-identified public accounts."""
+
+    model_config = SettingsConfigDict(env_prefix="REEF_WORKLOAD_")
+    enabled: bool = Field(
+        default=False,
+        description="Enable shared foreground budgets for existing public-account principals; defaults off.",
+    )
+    person_minute: int = Field(
+        default=20,
+        ge=1,
+        le=10000,
+        description="Public requests per person per rolling minute.",
+    )
+    total_minute: int = Field(
+        default=120,
+        ge=1,
+        le=10000,
+        description="Public requests across all principals per rolling minute.",
+    )
+    person_day: int = Field(
+        default=500,
+        ge=1,
+        le=100000,
+        description="Public requests per person per UTC day.",
+    )
+    total_day: int = Field(
+        default=3000,
+        ge=1,
+        le=100000,
+        description="Public requests across all principals per UTC day.",
+    )
+    person_active: int = Field(
+        default=2,
+        ge=1,
+        le=100,
+        description="Active foreground operations per public principal.",
+    )
+    total_active: int = Field(
+        default=8,
+        ge=1,
+        le=100,
+        description="Active foreground operations across public principals.",
+    )
+    person_uploads: int = Field(
+        default=1,
+        ge=1,
+        le=100,
+        description="Active raw upload operations per public principal.",
+    )
+    total_uploads: int = Field(
+        default=2,
+        ge=1,
+        le=100,
+        description="Active raw upload operations across public principals.",
+    )
+    person_bytes: int = Field(
+        default=5000000000,
+        ge=1,
+        le=1000000000000,
+        description="Raw upload bytes per public principal per rolling 14 days; deletion does not refund.",
+    )
+    total_bytes: int = Field(
+        default=60000000000,
+        ge=1,
+        le=1000000000000,
+        description="Raw upload bytes across public principals per rolling 14 days, including deleted accounts.",
+    )
+    total_day_bytes: int = Field(
+        default=10000000000,
+        ge=1,
+        le=1000000000000,
+        description="Raw upload bytes across public principals per UTC day.",
+    )
+    seconds: int = Field(
+        default=120,
+        ge=1,
+        le=600,
+        description="Foreground deadline in seconds; lease expiry adds 30 seconds for cleanup.",
+    )
+
+    person_exports: int = Field(
+        default=2,
+        ge=1,
+        le=100,
+        description="Public export starts per person per UTC day, independent of ordinary work.",
+    )
+    total_exports: int = Field(
+        default=12,
+        ge=1,
+        le=1000,
+        description="Public aggregate export starts per UTC day.",
+    )
+    person_export_active: int = Field(
+        default=1, ge=1, le=10, description="Active exports per public principal."
+    )
+    total_export_active: int = Field(
+        default=2, ge=1, le=10, description="Active exports across public principals."
+    )
+
+    person_status_minute: int = Field(
+        default=120,
+        ge=1,
+        le=10000,
+        description="Bounded authenticated status/bootstrap requests per person per rolling minute.",
+    )
+    total_status_minute: int = Field(
+        default=600,
+        ge=1,
+        le=10000,
+        description="Bounded public status/bootstrap requests per rolling minute; no daily status counter.",
+    )
+    person_status_active: int = Field(
+        default=8,
+        ge=1,
+        le=100,
+        description="Active bounded status/bootstrap requests per public principal.",
+    )
+    total_status_active: int = Field(
+        default=32,
+        ge=1,
+        le=100,
+        description="Active bounded status/bootstrap requests across public principals.",
+    )
+
+
 class AuthSettings(BaseSettings):
     """Sign-in, and reef as an OAuth server for assistants.
 
@@ -778,6 +904,7 @@ class Settings(BaseModel):
     jumpstart: JumpstartSettings = Field(default_factory=JumpstartSettings)
     web: WebSettings = Field(default_factory=WebSettings)
     door: DoorSettings = Field(default_factory=DoorSettings)
+    workload: WorkloadSettings = Field(default_factory=WorkloadSettings)
     auth: AuthSettings = Field(default_factory=AuthSettings)
     dev: DevSettings = Field(default_factory=DevSettings)
     worker: WorkerSettings = Field(default_factory=WorkerSettings)

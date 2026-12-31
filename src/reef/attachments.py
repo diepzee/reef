@@ -113,6 +113,31 @@ class ObjectStore(Protocol):
         """Remove the bytes stored under a key."""
 
 
+async def _storage_thread(function, *args, **kwargs):
+    """Keep the public operation lease until uncancellable storage IO stops."""
+    from reef import workload
+
+    op = workload.current()
+    if op is None or op.id is None:
+        return await asyncio.to_thread(function, *args, **kwargs)
+    task = asyncio.create_task(asyncio.to_thread(function, *args, **kwargs))
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        # Cancelling to_thread only detaches its waiter. Do not let another
+        # export/upload start while the old storage request still runs.
+        while not task.done():
+            try:
+                await asyncio.shield(task)
+            except asyncio.CancelledError:
+                continue
+            except Exception:  # noqa: BLE001 — preserve the caller cancellation.
+                break
+        if not task.cancelled():
+            task.exception()
+        raise
+
+
 class S3ObjectStore:
     """R2 via the S3 API; blocking boto3 calls offloaded from the event loop."""
 
@@ -153,7 +178,7 @@ class S3ObjectStore:
                     self._delete(key)
                 raise
 
-        await asyncio.to_thread(write)
+        await _storage_thread(write)
 
     async def signed_url(
         self, key: str, expires_in: int, *, mime: str = "", filename: str = ""
@@ -175,7 +200,7 @@ class S3ObjectStore:
         :returns: the URL
         """
         content_type, disposition = _delivery(mime, filename)
-        return await asyncio.to_thread(
+        return await _storage_thread(
             self._client.generate_presigned_url,
             "get_object",
             Params={
@@ -202,7 +227,7 @@ class S3ObjectStore:
             finally:
                 body.close()
 
-        return await asyncio.to_thread(read)
+        return await _storage_thread(read)
 
     async def delete(self, key: str) -> None:
         """Remove the object stored under a key.
@@ -212,13 +237,24 @@ class S3ObjectStore:
 
         :param key: object key
         """
-        await asyncio.to_thread(self._delete, key)
+        await _storage_thread(self._delete, key)
 
     def _delete(self, key):
         self._client.delete_object(Bucket=self._bucket, Key=key)
 
 
 async def add_attachment(
+    principal: Principal, alias: str, data: bytes, mime: str, **kwargs
+) -> Attachment:
+    """Account once for every file path, including replaced Jumpstart uploads."""
+    from reef import workload
+
+    async with workload.operation(principal):
+        await workload.upload(principal, len(data))
+        return await _add_attachment(principal, alias, data, mime, **kwargs)
+
+
+async def _add_attachment(
     principal: Principal,
     alias: str,
     data: bytes,

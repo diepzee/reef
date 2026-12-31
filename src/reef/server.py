@@ -51,7 +51,7 @@ if TYPE_CHECKING:
     from fastmcp.server.auth.auth import AuthProvider
     from fastmcp.server.http import StarletteWithLifespan
 
-from reef import calllog, telemetry
+from reef import calllog, telemetry, workload
 from reef.auth import current_principal
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -262,6 +262,14 @@ class ReefMCP(FastMCP):
         :param kwargs: FastMCP's HTTP app options
         :returns: the HTTP app with the viewer boundary installed
         """
+        from starlette.middleware import Middleware as HTTPMiddleware
+
+        from reef.web.workload import MCPWorkload
+
+        kwargs["middleware"] = [
+            *(kwargs.get("middleware") or []),
+            HTTPMiddleware(MCPWorkload),
+        ]
         app = super().http_app(*args, **kwargs)
         app.add_middleware(PublicShares)
         app.add_middleware(ViewHost)
@@ -502,7 +510,15 @@ async def _run[**P, R: dict | list](
         async with transaction_scope():
             principal = await current_principal()
         caller = Caller(principal, "assistant", current_session_id())
-        return await method(caller, reason, *args, **kwargs)
+        async with workload.operation(principal):
+            return await method(caller, reason, *args, **kwargs)
+    except (workload.WorkloadLimited, workload.WorkloadUnavailable) as refused:
+        code = (
+            "rate_limited"
+            if isinstance(refused, workload.WorkloadLimited)
+            else "workload_unavailable"
+        )
+        return _error(f"{refused} [{code}]")
     except MethodError as refused:
         return _error(f"{refused.message} [{refused.code}]")
     except Exception as error:  # noqa: BLE001

@@ -2812,6 +2812,27 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | door | `REEF_OPEN_UNTIL` | (none) | When the door closes, as an ISO date. |
 | door | `REEF_OPEN_COHORT` | (none) | Exact verified emails, comma-separated; * explicitly allows all. |
 | door | `REEF_OPEN_PER_HOUR` | `0` | Maximum new personal accounts in a rolling hour; 0 closes. |
+| workload | `REEF_WORKLOAD_ENABLED` | `0` | Enable shared foreground budgets for existing public-account principals; defaults off. |
+| workload | `REEF_WORKLOAD_PERSON_MINUTE` | `20` | Public requests per person per rolling minute. |
+| workload | `REEF_WORKLOAD_TOTAL_MINUTE` | `120` | Public requests across all principals per rolling minute. |
+| workload | `REEF_WORKLOAD_PERSON_DAY` | `500` | Public requests per person per UTC day. |
+| workload | `REEF_WORKLOAD_TOTAL_DAY` | `3000` | Public requests across all principals per UTC day. |
+| workload | `REEF_WORKLOAD_PERSON_ACTIVE` | `2` | Active foreground operations per public principal. |
+| workload | `REEF_WORKLOAD_TOTAL_ACTIVE` | `8` | Active foreground operations across public principals. |
+| workload | `REEF_WORKLOAD_PERSON_UPLOADS` | `1` | Active raw upload operations per public principal. |
+| workload | `REEF_WORKLOAD_TOTAL_UPLOADS` | `2` | Active raw upload operations across public principals. |
+| workload | `REEF_WORKLOAD_PERSON_BYTES` | `5000000000` | Raw upload bytes per public principal per rolling 14 days; deletion does not refund. |
+| workload | `REEF_WORKLOAD_TOTAL_BYTES` | `60000000000` | Raw upload bytes across public principals per rolling 14 days, including deleted accounts. |
+| workload | `REEF_WORKLOAD_TOTAL_DAY_BYTES` | `10000000000` | Raw upload bytes across public principals per UTC day. |
+| workload | `REEF_WORKLOAD_SECONDS` | `120` | Foreground deadline in seconds; lease expiry adds 30 seconds for cleanup. |
+| workload | `REEF_WORKLOAD_PERSON_EXPORTS` | `2` | Public export starts per person per UTC day, independent of ordinary work. |
+| workload | `REEF_WORKLOAD_TOTAL_EXPORTS` | `12` | Public aggregate export starts per UTC day. |
+| workload | `REEF_WORKLOAD_PERSON_EXPORT_ACTIVE` | `1` | Active exports per public principal. |
+| workload | `REEF_WORKLOAD_TOTAL_EXPORT_ACTIVE` | `2` | Active exports across public principals. |
+| workload | `REEF_WORKLOAD_PERSON_STATUS_MINUTE` | `120` | Bounded authenticated status/bootstrap requests per person per rolling minute. |
+| workload | `REEF_WORKLOAD_TOTAL_STATUS_MINUTE` | `600` | Bounded public status/bootstrap requests per rolling minute; no daily status counter. |
+| workload | `REEF_WORKLOAD_PERSON_STATUS_ACTIVE` | `8` | Active bounded status/bootstrap requests per public principal. |
+| workload | `REEF_WORKLOAD_TOTAL_STATUS_ACTIVE` | `32` | Active bounded status/bootstrap requests across public principals. |
 | auth | `WORKOS_CLIENT_ID` | (none) | WorkOS sign-in. |
 | auth | `WORKOS_AUTHKIT_DOMAIN` | (none) | The WorkOS AuthKit domain. |
 | auth | `WORKOS_MCP_CLIENT_ID` | (none) | The WorkOS client assistants sign in through. |

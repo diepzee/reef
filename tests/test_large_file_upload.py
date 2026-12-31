@@ -158,11 +158,18 @@ async def test_binary_upload_cannot_write_a_viewers_shared_space(
     assert not stored
 
 
+@pytest.mark.parametrize("bounded", [False, True])
 @pytest.mark.parametrize("language", ["python", "node"])
 async def test_real_cli_uploads_a_hundred_mb_over_http(
-    upload_api, stored, tmp_path, language
+    upload_api, stored, tmp_path, language, bounded, seed, monkeypatch
 ):
     """Both executable clients keep all bytes over real HTTP and verified auth."""
+    from reef.config import get_settings
+
+    monkeypatch.setattr(get_settings().workload, "enabled", bounded)
+    await seed.execute(
+        "UPDATE persons SET joined_open_door=true WHERE id=$1", upload_api[1].id
+    )
     root = Path(__file__).resolve().parents[1]
     if language == "node":
         node = shutil.which("node")
@@ -218,6 +225,14 @@ async def test_real_cli_uploads_a_hundred_mb_over_http(
         assert process.returncode == 0, stderr.decode()
         result = json.loads(stdout)["data"]
         assert result["size"] == 100_000_000
+        assert await seed.fetchval("SELECT count(*) FROM workload_events") == (
+            1 if bounded else 0
+        )
+        if bounded:
+            assert (
+                await seed.fetchval("SELECT sum(upload_bytes) FROM workload_events")
+                == 100_000_000
+            )
         assert result["folder"] == "Work/Originals"
         assert result["tags"] == ["original"]
         assert hashlib.sha256(stored[result["key"]]).hexdigest() == expected
