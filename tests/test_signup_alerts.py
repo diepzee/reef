@@ -263,6 +263,7 @@ async def test_invited_browser_signup_waits_for_device_commit(
     else:
         assert (await _walk_to_the_wall(client)).status_code == 303
         assert len(events(monitoring)) == 1
+        client.cookies.clear()  # A fresh browser repeats the provider login.
         assert (await _walk_to_the_wall(client)).status_code == 303
         assert len(events(monitoring)) == 1
 
