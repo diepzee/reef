@@ -1,5 +1,44 @@
 # RUG-242 completion description
 
+## Publication update — 1 January 2027
+
+The desktop-scoped article **“Upload a PDF once and ask your assistant about it later”** is now selected for publication at `/guides/pdf-later-answer`. The existing builder generates the article, searchable Guides card, route allowlist and sitemap entry. It retains the existing template, author/reviewer/date fields, source links and one `/app/add?entry=guide-pdf` action. This describes the committed publication output; it is not a claim that the branch has been merged or deployed.
+
+The article explains Personal-first upload, one assistant, fresh retrieval, source/page checking, readable versus scanned PDFs and indexing delay. A downloadable two-page synthetic Lantern PDF provides a repeatable demonstration without distributing private content. Its recovery table covers refusal, waiting, partial reading, encryption, disabled reading, missing results and inaccessible sources. The pinned home hero and all product behavior are unchanged. Other practical provider/cross-assistant drafts and archived evidence assets remain unserved.
+
+### Evidence used and its boundaries
+
+- Root's 31 December 2026 desktop browser evidence covers readable and scanned uploads using an existing authorized synthetic account, ready status and readable-original byte verification.
+- The 18:47 UTC fresh Codex CLI session opened the supplied synthetic readable file reference and returned the correct shelf, time, weekday and page. The 18:51 UTC fresh session instead used recall without a filename, file reference or expected answer. It returned the correct scanned-manual answer. The OCR result's structured page field was null; the model inferred page 1 from printed page labels. No provider citation click-through or page-granular OCR indexing is claimed.
+- Read-only installed app/worker settings were checked at 21:14 UTC on 1 January 2027, at deployed commit `0c6b898af17cab50312f3ee0b47e45ed3b1dbb46`. Reading was enabled; raw transport was 100,000,000 bytes; reading limits were 200 pages/file, 20,000 characters/page, 60 seconds/page and 2,000 pages/person/day. Enabled public upload allowances were 5 GB/person and 60 GB aggregate per rolling 14 days, plus 10 GB aggregate per UTC day. The 5 GB storage value is the shipped default and was observed in the earlier synthetic account; it is not a fresh measurement of every account allowance. No settings were changed.
+- Official Codex MCP documentation was re-read on 1 January 2027. The article links that reference and existing Reef connection documentation without inventing Claude/ChatGPT UI instructions.
+- Earlier local real OCR/permission/recovery evidence below remains valid for those cases. New publication tests cover the generated page/action/sitemap, canonical route behavior and evidence-asset exclusion. Browser checks cover 1280/390 CSS pixels in light/dark, keyboard navigation, search discovery and overflow. Built-app synthetic auth tests cover cancellation/retry preserving `/app/add?entry=guide-pdf`; these do not constitute a new real signup/OIDC trial.
+
+Operator-only source reports: `/private/tmp/reef-plg-plan/lantern-live-assistant-proof-2026-12-31.md`, `/private/tmp/reef-plg-plan/lantern-discovery-proof-2026-12-31.md`, `/private/tmp/reef-next-wave/content-runtime.json` and `/private/tmp/reef-next-wave/content-completion.md`. None is served by the publication routes. The public article contains only summarized synthetic results and no private account/source references.
+
+### Reviewed sample and serving boundary
+
+The existing readable fixture is copied byte-for-byte to `site/publications/samples/lantern-practice.pdf` and explicitly served only at `/guides/samples/lantern-practice.pdf`. It is 2,667 bytes with SHA-256 `5bc18d84fab886ea32917d2c8d046d96dfa1e51eb6028ed6d7398e5e269da9ad`. Metadata is synthetic: author `Reef documentation synthetic fixture`, title `Lantern practice manual - synthetic`, anonymous creator and invariant year-2000 timestamps. Both pages say invented/synthetic; the checkout code is an invented exercise value. Review found no private names, paths, account references, links, annotations, attachments or document actions. No scanned fixture, evidence report or capture directory is made public.
+
+The existing publication handler adds one fixed route/file pair, gated on the PDF article remaining published. The response is `application/pdf`, attachment `reef-lantern-practice.pdf`, `Cache-Control: no-cache` and `X-Robots-Tag: noindex`; the raw static alias redirects to that route. It is not in the sitemap. Actual registered-static-route tests verify the exact bytes/metadata/headers, withdrawal, unlisted file denial, traversal and symlink escape. The builder refuses a missing sample. Browser tests verify the download action and filename. This is a fixed, deliberately public example, never a gateway to stored user files.
+
+### Publication validation
+
+`python scripts/build_publications.py --check` passes; all 18 publishing unit/real-ASGI route tests pass. The production frontend builds, and all 69 selected publishing/activation Playwright cases pass across Chromium, Firefox and WebKit. New PDF screenshots at 390/1280 widths in light/dark were inspected, including the recovery table; no horizontal overflow was observed. Ruff and the repository release-fragment reader pass. CI selects backend, frontend, viewer/browser, image and release-dry-run for the content diff; no selection rule was changed.
+
+Hosted integration initially found one stale exact sitemap assertion in `tests/test_web_static.py`: it still expected the nine earlier canonical URLs. The assertion now includes the intended PDF article while retaining exact-set equality, so samples/private routes remain excluded. All 77 adjacent static/publication tests and 92 subtests pass on the dedicated synthetic `reef_plg_entry_test` database. The failed hosted run had 5,657 other tests passing; no gate or runtime behavior was changed to address it. Final exact-head CI must pass before merge.
+
+### Deviations and remaining work
+
+Publication is intentionally narrower than the original all-surface guide: desktop browser upload and the observed Codex workflow are supported by evidence; physical phone file pickers/PWA, consumer provider interfaces, a new-account live signup and uncoached human usefulness/retention are not asserted. The assistant upload-link path is described as locally tested, not a second live delivery path. One reviewed readable sample download replaces a new video capture so no old stubbed recording is presented as a live provider success. A second source-checking article was omitted because the existing `/guides/check-an-answer` already serves that purpose. This avoids delaying the useful PDF article or padding the site with overlapping content. Current user limits are dated and should be rechecked when configuration changes. Root review requested a practical article instead of an internal validation narrative: detailed local/live matrices, structured OCR fields, indexing internals and aggregate infrastructure budgets were retained in this evidence record rather than repeated in the public body. The public page has a single short desktop/Codex scope note, actionable recovery and the relevant storage/upload limits.
+
+Root owns merge, automatic deployment verification and final live-status reconciliation. No production config/billing/account/source changes were made by this content task.
+
+## Historical local draft completion — 30 December 2026
+
+The record below describes the earlier draft stage; its then-missing live evidence is superseded only by the specific later checks above.
+
+
 Prepared **“Upload a PDF once and ask your assistant about it later” as an unserved draft**, using a reproducible invented two-page Lantern manual. The generator produces byte-deterministic readable and image-only scanned PDFs; extraction checks confirm the latter has no hidden text layer. Rendered pages were visually inspected. The draft uses the existing Add files/assistant upload-link paths, Personal-first source checking, the shared-space warning, `guide-pdf` return hint and canonical connection guidance. It separates upload, processing and useful retrieval.
 
 Five new real local pipeline cases pass: readable PDF and scanned PDF each become `read` with two pages; PDFium and local Tesseract respectively recover the expected page-1 passage; a one-page cap yields `partly_read`; a locked PDF becomes `unreadable`/`Encrypted`; disabled reading stores the original without claiming text success. Actual recall/open methods return the passage and page. Original bytes are preserved, and browser delivery through a synthetic object-store endpoint is byte-identical. No real cloud bucket or model answer is substituted as proof.

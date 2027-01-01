@@ -308,6 +308,10 @@ def validate_links(root: Path, generated: dict[Path, str], routes: dict[str, str
             if path.startswith("/app"):
                 if href not in {"/app", *(action_path(entry) for entry in ENTRIES)}:
                     raise ValueError(f"Unrecognized activation link: {href}")
+            elif path == "/guides/samples/lantern-practice.pdf":
+                sample = root / "site/publications/samples/lantern-practice.pdf"
+                if "/guides/pdf-later-answer" not in routes or not sample.is_file():
+                    raise ValueError(f"Unavailable public sample: {href}")
             elif path in documents:
                 if target.fragment and target.fragment not in documents[path].ids:
                     raise ValueError(f"Missing anchor: {href}")
