@@ -590,6 +590,7 @@ class Onboarding(Table, tablename="onboarding", db=DB):
     id = UUID(primary_key=True, default=uuid4)
     person_id = ForeignKey(Person, null=True, default=None, unique=True)
     started = Timestamp(default=utc_now)
+    entry = Varchar(default="unknown")
     verified = Timestamp(null=True, default=None)
     connected = Timestamp(null=True, default=None)
     saved = Timestamp(null=True, default=None)
@@ -597,6 +598,7 @@ class Onboarding(Table, tablename="onboarding", db=DB):
     declined = Timestamp(null=True, default=None)
     confirmed = Timestamp(null=True, default=None)
     returned = Timestamp(null=True, default=None)
+    returned_recall = Timestamp(null=True, default=None)
     second_client = Timestamp(null=True, default=None)
     first_client = Varchar(null=True, default=None)
 
@@ -1045,8 +1047,60 @@ class ArtifactDataRate(Table, tablename="artifact_data_rates", db=DB):
     calls = Integer(default=0)
 
 
+class SharedInvitation(Table, tablename="shared_invitations", db=DB):
+    """Private recipient milestones; not a delivery or teammate-read receipt."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person, null=False, on_delete=OnDelete.cascade)
+    inviter_id = ForeignKey(Person, null=False, on_delete=OnDelete.cascade)
+    contributor_id = ForeignKey(Person, null=False, on_delete=OnDelete.cascade)
+    space_id = ForeignKey(Space, null=False, on_delete=OnDelete.cascade)
+    note_id = ForeignKey(Engram, null=False, on_delete=OnDelete.cascade)
+    offered = Timestamp(default=utc_now)
+    accepted = Timestamp(null=True, default=None)
+    first_reuse = Timestamp(null=True, default=None)
+    returned = Timestamp(null=True, default=None)
+
+
+class SharedNoteWeek(Table, tablename="shared_note_weeks", db=DB):
+    """One deliberate reader-note-week, not a browsing event stream."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person, null=False, on_delete=OnDelete.cascade)
+    contributor_id = ForeignKey(Person, null=False, on_delete=OnDelete.cascade)
+    space_id = ForeignKey(Space, null=False, on_delete=OnDelete.cascade)
+    note_id = ForeignKey(Engram, null=False, on_delete=OnDelete.cascade)
+    week = Timestamp(default=utc_now)
+    opened = Timestamp(default=utc_now)
+    version = Integer()
+    confirmed = Timestamp(null=True, default=None)
+    declined = Timestamp(null=True, default=None)
+
+
+class WorkloadEvent(Table, tablename="workload_events", db=DB):
+    """Bounded operational counters; deleting a person keeps anonymous totals."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person, null=True, on_delete=OnDelete.set_null)
+    kind = Varchar(length=16, default="work")
+    created_at = Timestamp(default=TimestampNow())
+    upload_at = Timestamp(null=True, default=None)
+    upload_bytes = BigInt(default=0)
+
+
+class WorkloadLease(Table, tablename="workload_leases", db=DB):
+    """Short operation leases, never a transport connection lifetime."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    event_id = ForeignKey(WorkloadEvent, null=False, on_delete=OnDelete.cascade)
+    expires_at = Timestamp()
+    uploading = Boolean(default=False)
+
+
 TABLES = [
     Person,
+    WorkloadEvent,
+    WorkloadLease,
     BrowserSession,
     AccountStorage,
     Space,
@@ -1086,4 +1140,6 @@ TABLES = [
     ArtifactData,
     ArtifactDataConsent,
     ArtifactDataRate,
+    SharedInvitation,
+    SharedNoteWeek,
 ]

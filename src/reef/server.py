@@ -51,7 +51,7 @@ if TYPE_CHECKING:
     from fastmcp.server.auth.auth import AuthProvider
     from fastmcp.server.http import StarletteWithLifespan
 
-from reef import calllog, telemetry
+from reef import calllog, telemetry, workload
 from reef.auth import current_principal
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -78,6 +78,7 @@ from reef.web.routes_artifact_data import register_data_routes
 from reef.web.routes_artifact_exports import register_artifact_export_routes
 from reef.web.routes_auth import register_auth_routes
 from reef.web.routes_comments import register_comment_routes
+from reef.web.routes_examples import register_example_routes
 from reef.web.routes_native import register_native_routes
 from reef.web.routes_shares import register_share_routes
 from reef.web.routes_test_account import register_test_account_routes
@@ -262,6 +263,14 @@ class ReefMCP(FastMCP):
         :param kwargs: FastMCP's HTTP app options
         :returns: the HTTP app with the viewer boundary installed
         """
+        from starlette.middleware import Middleware as HTTPMiddleware
+
+        from reef.web.workload import MCPWorkload
+
+        kwargs["middleware"] = [
+            *(kwargs.get("middleware") or []),
+            HTTPMiddleware(MCPWorkload),
+        ]
         app = super().http_app(*args, **kwargs)
         app.add_middleware(PublicShares)
         app.add_middleware(ViewHost)
@@ -309,6 +318,7 @@ register_api_routes(mcp)
 register_native_routes(mcp)
 register_share_routes(mcp)
 register_comment_routes(mcp)
+register_example_routes(mcp)
 register_data_routes(mcp)
 register_artifact_export_routes(mcp)
 register_test_account_routes(mcp)
@@ -502,7 +512,15 @@ async def _run[**P, R: dict | list](
         async with transaction_scope():
             principal = await current_principal()
         caller = Caller(principal, "assistant", current_session_id())
-        return await method(caller, reason, *args, **kwargs)
+        async with workload.operation(principal):
+            return await method(caller, reason, *args, **kwargs)
+    except (workload.WorkloadLimited, workload.WorkloadUnavailable) as refused:
+        code = (
+            "rate_limited"
+            if isinstance(refused, workload.WorkloadLimited)
+            else "workload_unavailable"
+        )
+        return _error(f"{refused} [{code}]")
     except MethodError as refused:
         return _error(f"{refused.message} [{refused.code}]")
     except Exception as error:  # noqa: BLE001

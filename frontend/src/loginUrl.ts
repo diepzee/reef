@@ -5,6 +5,8 @@
  * view test replaces `api.ts` for the whole `bun test` run.
  */
 
+import { activationReturnPath } from "./activationEntry";
+
 /**
  * Build the sign-in address for somebody who was on `location`.
  *
@@ -17,7 +19,7 @@
  * :returns: the login route, with the return path when there is one
  */
 export function loginUrl(location: Pick<Location, "pathname" | "search">): string {
-  const path = location.pathname + location.search;
+  const path = activationReturnPath(location);
   if (path === "/app" || path === "/app/") return "/api/auth/login";
   return `/api/auth/login?${new URLSearchParams({ return_to: path })}`;
 }

@@ -68,6 +68,14 @@ inaccessible content both return 404. Collection filters for a missing or
 inaccessible space return an empty collection. The server remains authoritative for folder
 membership, read-only access and storage charged to the space owner.
 
+Native requests share the existing public-account workload budget and lease
+lifetime, including uploads that own their storage transactions. A refused
+request returns `429 rate_limited` with `Retry-After`, or
+`503 workload_unavailable` when admission cannot be checked. Identity and
+storage status retain their separate bounded allowance; changing clients does
+not create a fresh public budget. Existing upload size and account storage limits
+still apply.
+
 Native note saves require `expected_version`, including `0` for initial creation.
 A stale save returns `409 version_conflict`; preserve the local draft and read the
 current version. `409 storage_limit` means the owner's account allowance is full.

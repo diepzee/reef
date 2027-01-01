@@ -39,6 +39,7 @@ from starlette.responses import (
 
 from reef.config import get_settings
 from reef.opendoor import door_policy
+from reef.web.publications import publication_asset, register_publication_routes
 
 # Servers this module has registered routes on, so repeated calls (as in
 # tests that re-import the server module) don't append duplicate Starlette
@@ -83,16 +84,21 @@ _DOOR_SLOT = "__DOOR__"
 
 #: Shown while the door is shut, which is reef's steady state.
 _DOOR_SHUT = (
-    '<p class="sub">There is no sign-up. Someone already on reef invites you '
-    "&mdash;\n      that is the only door, and it is deliberate.</p>"
+    '<p class="sub">Personal signup is currently limited. '
+    "If you already have an account or invitation, sign in.</p>"
 )
 
-#: Shown while the door is open. It names the exception as an exception:
-#: somebody who arrives after it closes should find the refusal unsurprising,
-#: rather than feeling a promise was withdrawn.
+#: A cohort is an eligibility check, not a promise to every visitor.
 _DOOR_OPEN = (
-    '<p class="sub">reef is free for now. Sign in to start &mdash; '
-    "you do not need\n      an invitation.</p>"
+    '<p class="sub">Personal signup is available to a limited group, free for now. '
+    "Sign in to check whether you can join.</p>"
+)
+
+
+#: Public eligibility still says nothing about remaining seats or hourly capacity.
+_DOOR_PUBLIC = (
+    '<p class="sub">Personal signup is open to verified email addresses, free for now. '
+    "Places and hourly signups are limited. Sign in to check availability.</p>"
 )
 
 
@@ -129,7 +135,9 @@ def _door_rendered(index: Path) -> Response:
     :param index: the marketing ``index.html``, already known to be a file
     :returns: the rendered page, revalidated on every use
     """
-    copy = _DOOR_OPEN if door_policy().is_open else _DOOR_SHUT
+    copy = _DOOR_SHUT
+    if door_policy().is_open:
+        copy = _DOOR_PUBLIC if get_settings().door.cohort.strip() == "*" else _DOOR_OPEN
     try:
         page = index.read_text(encoding="utf-8")
     except OSError:
@@ -205,6 +213,9 @@ def _serve_site_asset(path: str) -> Response:
     :returns: a :class:`FileResponse` for a real file, or a 404 plain-text
         response
     """
+    published = publication_asset(path)
+    if published is not None:
+        return published
     canonical = _CANONICAL_PAGES.get(path)
     if canonical is not None:
         return RedirectResponse(canonical, status_code=301)
@@ -215,6 +226,9 @@ def _serve_site_asset(path: str) -> Response:
     except (ValueError, OSError):
         valid = False
     if valid:
+        published = publication_asset(candidate.relative_to(base).as_posix())
+        if published is not None:
+            return published
         return _cached(candidate)
     return PlainTextResponse("not found", status_code=404)
 
@@ -228,6 +242,7 @@ _CANONICAL_PAGES = {
     "terms.html": "/terms",
     "changelog.html": "/changelog",
     "docs.html": "/docs",
+    "example-trip.html": "/examples/trip",
 }
 
 
@@ -467,6 +482,7 @@ def register_static_routes(mcp) -> None:
     mcp.custom_route("/terms", methods=["GET"])(terms)
     mcp.custom_route("/changelog", methods=["GET"])(changelog)
     mcp.custom_route("/docs", methods=["GET"])(docs)
+    register_publication_routes(mcp)
     mcp.custom_route("/robots.txt", methods=["GET"])(robots)
     mcp.custom_route("/sitemap.xml", methods=["GET"])(sitemap)
     mcp.custom_route("/llms.txt", methods=["GET"])(llms)

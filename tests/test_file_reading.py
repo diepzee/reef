@@ -37,6 +37,7 @@ from reef.db import transaction_scope
 from reef.jobs import BACKFILL_FILES, EMBED_FILE, READ_FILE, enqueue
 from reef.models import Attachment, FilePage, Job, TextStatus
 from reef.reading import (
+    FileKind,
     OutOfProcesses,
     Reading,
     SandboxUnavailable,
@@ -764,6 +765,60 @@ async def test_a_spent_allowance_requeues_the_file_for_later(
         spend = await Job.raw("SELECT reader, pages FROM reading_spend")
     assert [(row["reader"], row["pages"]) for row in spend] == [("pdf-text", 2)]
     assert await _status(me.principal, file.id) == ("waiting", None, None)
+
+
+@pytest.mark.parametrize("file_limit", [2, 200])
+async def test_whole_text_resumes_after_spending_the_remaining_allowance(
+    household, reading, monkeypatch, file_limit
+):
+    """One remaining page must not complete or discard a multi-part Word file."""
+    me = caller_for(household["wouter"])
+    monkeypatch.setattr(reading, "daily_pages", 2)
+    monkeypatch.setattr(reading, "pages_per_file", file_limit)
+    monkeypatch.setattr(reading, "page_chars", 600)
+    data = docx_bytes(paragraphs(5, 400))
+    parts, total = await local.read_parts(data, FileKind.DOCX)
+    assert len(parts) > 1
+    await store_as(me, "personal", "first.pdf", _pdf(1), PDF, DESCRIPTION)
+    assert await drain("test") == 1
+    word = await store_as(me, "personal", "notes.docx", data, DOCX, DESCRIPTION)
+    await drain("test")
+    assert [row["number"] for row in await _pages(me.principal, word.id)] == [1]
+    assert await _status(me.principal, word.id) == ("waiting", None, None)
+    async with transaction_scope():
+        assert await filetext.spent_pages_today(me.principal) == 2
+    jobs = await _jobs(me.principal, READ_FILE)
+    assert jobs[-1]["status"] == "queued"
+    assert jobs[-1]["wait"] >= reading.retry_seconds - 60
+
+    # Advance only this synthetic person's spend and queued retry to simulate
+    # renewed daily allowance, using the real worker continuation each time.
+    for _ in range(len(parts)):
+        async with transaction_scope():
+            await arm(me.principal)
+            await Job.raw(
+                "UPDATE reading_spend SET day = day - 1 WHERE person_id = {}",
+                me.principal.person_id,
+            )
+            await Job.raw(
+                "UPDATE jobs SET run_after = LOCALTIMESTAMP "
+                "WHERE kind = {} AND status = 'queued'",
+                READ_FILE,
+            )
+        await drain("test")
+        async with transaction_scope():
+            assert await filetext.spent_pages_today(me.principal) <= 2
+        if (await _status(me.principal, word.id))[0] != "waiting":
+            break
+    rows = await _pages(me.principal, word.id)
+    assert [row["number"] for row in rows] == list(range(1, len(parts) + 1))
+    assert [row["text"] for row in rows] == parts
+    expected = "partly_read" if total > file_limit else "read"
+    assert await _status(me.principal, word.id) == (expected, total, None)
+    async with transaction_scope():
+        await arm(me.principal)
+        (spend,) = await Job.raw("SELECT SUM(pages) AS pages FROM reading_spend")
+    assert spend["pages"] == 1 + len(parts)
 
 
 async def test_a_job_for_a_deleted_file_ends_quietly(household):

@@ -1,25 +1,12 @@
-"""The launch exception: letting strangers in, briefly and countably.
+"""Bounded self-serve admission into a personal account.
 
-reef is invitation-only (:mod:`reef.auth`), and that is the steady state. This
-module is the deliberate, time-boxed hole in it: for a launch, somebody who
-arrives cold can admit themselves rather than meeting a 403 they have no way
-past.
+The existing seat count and closing date remain the emergency brakes. An
+explicit exact-email cohort (or deliberate ``*``) and rolling-hour ceiling
+bound the rollout further. Defaults admit nobody; existing accounts and
+invitations continue through the ordinary subject-binding flow.
 
-Two things are worth being blunt about.
-
-**This is open signup with a button in front of it.** The person proves their
-address to AuthKit before the button is reachable, so no code, token, or link
-adds anything on top of that. Naming it an invite would be theatre, and the
-version that can be reasoned about at three in the morning is the one named
-for what it does.
-
-**It is built to close itself.** A launch spike peaks while the person who
-could flip a switch is asleep, so the limits are the kind that hold without
-supervision: a seat count that stops selling, and a date that passes. Neither
-needs anybody to be awake, and neither survives being forgotten.
-
-The whole exception lives in this file and one column, so that removing it is
-a deletion rather than an excavation.
+The database serializes seat/rate checks with identity creation. Admission
+never grants shared-space membership; that still requires an invitation.
 """
 
 from dataclasses import dataclass
@@ -48,7 +35,7 @@ class DoorPolicy:
 def door_policy(today: date | None = None) -> DoorPolicy:
     """Return whether the open door is admitting, from the environment.
 
-    Both settings must be present. Requiring both is the fail-closed choice:
+    Every bound must be present. Requiring each is the fail-closed choice:
     a missing one means the door never opens, which is loud and gets noticed
     on launch day, where the opposite failure -- a door left open because a
     boolean was never flipped back -- is silent and gets noticed in December.
@@ -75,7 +62,19 @@ def door_policy(today: date | None = None) -> DoorPolicy:
     # today's date gets today, which is what naming a day means.
     if (today or date.today()) > closes:  # noqa: DTZ011
         return DoorPolicy(False, 0, f"the open door closed after {closes.isoformat()}")
+    if settings.door.per_hour <= 0:
+        return DoorPolicy(False, 0, "REEF_OPEN_PER_HOUR is unset or zero")
+    if not settings.door.cohort.strip():
+        return DoorPolicy(False, 0, "REEF_OPEN_COHORT is unset")
     return DoorPolicy(True, seats, "")
+
+
+def in_cohort(email: str) -> bool:
+    """Match exact verified addresses; a domain match never grants anything."""
+    cohort = get_settings().door.cohort.strip().lower()
+    return cohort == "*" or email.strip().lower() in {
+        value.strip() for value in cohort.split(",") if "@" in value
+    }
 
 
 async def admit(email: str, subject: str, display_name: str) -> IdentityRow | None:
@@ -96,14 +95,15 @@ async def admit(email: str, subject: str, display_name: str) -> IdentityRow | No
     :returns: the admitted identity, or None if the door is shut or full
     """
     policy = door_policy()
-    if not policy.is_open:
+    if not policy.is_open or not in_cohort(email):
         return None
     return _one(
         await Person.raw(
-            "SELECT * FROM reef_open_door_admit({}, {}, {}, {})",
+            "SELECT * FROM reef_open_door_admit({}, {}, {}, {}, {})",
             email.strip().lower(),
             subject,
             display_name,
             policy.seats,
+            get_settings().door.per_hour,
         )
     )

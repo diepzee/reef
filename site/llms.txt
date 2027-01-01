@@ -32,6 +32,10 @@ someone already inside invites them to a space.
 
 ## Pages
 
+- [Guides](https://reefwith.me/guides): practical source checks with explicit
+  verification scope, supported-client limits and an action into Reef.
+- [Comparisons](https://reefwith.me/comparisons): a task-based evaluation
+  method; no untested product rankings.
 - [Home](https://reefwith.me/): what reef is, how spaces work, and how to
   connect Claude, ChatGPT, Codex or the CLI to it.
 - [Documentation](https://reefwith.me/docs): spaces, engrams and artifacts, how an

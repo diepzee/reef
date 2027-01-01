@@ -44,6 +44,15 @@ from reef.models import TABLES, Attachment, Engram, Person, Space, SpaceKind
 from reef.piccolo_migrations.reef_2026_12_19t20_00_00_000000 import (
     STATEMENTS as ONBOARDING_STATEMENTS,
 )
+from reef.piccolo_migrations.reef_2026_12_30t16_00_00_000000 import (
+    STATEMENTS as ACQUISITION_STATEMENTS,
+)
+from reef.piccolo_migrations.reef_2026_12_30t17_00_00_000000 import (
+    FUNCTIONS as SHARED_REUSE_FUNCTIONS,
+)
+from reef.piccolo_migrations.reef_2026_12_30t17_00_00_000000 import (
+    POLICIES as SHARED_REUSE_POLICIES,
+)
 from reef.rls import (
     AUTHZ_ROLE,
     alias_statements,
@@ -70,6 +79,7 @@ from reef.rls import (
 from reef.search import search_statements
 from reef.share_schema import drop_share_functions, report_statements, share_statements
 from reef.storage_schema import drop_storage_functions, storage_statements
+from reef.workload_schema import drop_workload_functions, workload_statements
 
 
 @pytest.fixture
@@ -386,12 +396,19 @@ async def schema():
         + data_statements()
         + item_statements()
         + storage_statements()
+        + workload_statements()
         + ONBOARDING_STATEMENTS[2:]
+        + ACQUISITION_STATEMENTS[1:]
+        + SHARED_REUSE_FUNCTIONS
+        + SHARED_REUSE_POLICIES
     ):
         await DB._run_in_new_connection(statement)
     try:
         yield
     finally:
+        await DB._run_in_new_connection(
+            "DROP TABLE IF EXISTS workload_leases, workload_events CASCADE"
+        )
         # The suite deliberately rebuilds its test schema, so it cannot restore
         # pre-run data. Do remove these branch-only tables: older worktrees cannot
         # know to drop them and compare their schema against their migration chain.
@@ -400,7 +417,8 @@ async def schema():
             "DROP TABLE IF EXISTS account_storage, items, engram_access, artifact_data_rates, artifact_data_consents, artifact_data, artifact_comments, artifact_shares, artifact_sources, artifact_versions, artifacts"
         )
         for statement in (
-            drop_storage_functions()
+            drop_workload_functions()
+            + drop_storage_functions()
             + drop_item_triggers()
             + drop_data_functions()
             + drop_comment_functions()

@@ -10,19 +10,22 @@
  */
 
 import { loginUrl } from "./loginUrl";
+import { activationReturnPath } from "./activationEntry";
 
 /** An error response from the API, carrying the parsed `{error, detail}` body. */
 export class ApiError extends Error {
   status: number;
   code: string;
   detail?: string;
+  retryAfter?: number;
 
-  constructor(status: number, code: string, detail?: string) {
+  constructor(status: number, code: string, detail?: string, retryAfter?: number) {
     super(detail ? `${code}: ${detail}` : code);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.detail = detail;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -36,7 +39,7 @@ export class ApiError extends Error {
 async function handleError(response: Response): Promise<never> {
   if (response.status === 401) {
     window.location.href = response.headers.get("x-reef-session-ended") === "1"
-      ? `/app/signed-out?${new URLSearchParams({ return_to: window.location.pathname + window.location.search })}`
+      ? `/app/signed-out?${new URLSearchParams({ return_to: activationReturnPath(window.location) })}`
       : loginUrl(window.location);
     // Redirect is async from the caller's perspective; throw so nothing
     // downstream runs on an unauthenticated response while it happens.
@@ -53,7 +56,9 @@ async function handleError(response: Response): Promise<never> {
   } catch {
     // Non-JSON error body: fall back to the generic code above.
   }
-  throw new ApiError(response.status, code, detail);
+  const wait = Number(response.headers.get("Retry-After"));
+  throw new ApiError(response.status, code, detail,
+    Number.isFinite(wait) && wait > 0 ? Math.ceil(wait) : undefined);
 }
 
 /**
@@ -62,10 +67,24 @@ async function handleError(response: Response): Promise<never> {
  * :param path: the API path, e.g. ``"/api/index"``
  * :returns: the parsed JSON body
  */
+const readCooldowns = new Map<string, { until: number; error: ApiError }>();
+
 export async function apiGet<T>(path: string): Promise<T> {
+  const cooling = readCooldowns.get(path);
+  if (cooling && Date.now() < cooling.until) throw cooling.error;
+  readCooldowns.delete(path);
   const response = await fetch(path, { credentials: "same-origin" });
   if (!response.ok) {
-    return handleError(response);
+    try { return await handleError(response); }
+    catch (error) {
+      // Pollers may ask again, but Retry-After prevents a network retry storm.
+      // No automatic replay, especially of mutations/uploads, is introduced.
+      if (error instanceof ApiError && error.status === 429 && error.retryAfter) {
+        if (readCooldowns.size >= 64) readCooldowns.delete(readCooldowns.keys().next().value!);
+        readCooldowns.set(path, { until: Date.now() + error.retryAfter * 1000, error });
+      }
+      throw error;
+    }
   }
   if (response.status === 204) {
     return undefined as T;

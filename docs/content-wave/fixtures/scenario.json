@@ -1,0 +1,13 @@
+{
+  "notice": "Invented data; use only in an authorized synthetic Reef space.",
+  "fact": "The synthetic Lantern rehearsal starts on 8 May at 14:00.",
+  "question": "When does the synthetic Lantern rehearsal start?",
+  "decision_path": "lantern-decision.md",
+  "decision_title": "Lantern project delivery decision",
+  "initial": "The synthetic Lantern project uses the violet crate for Friday delivery. Decision recorded by the practice team.",
+  "updated": "The synthetic Lantern project now uses the amber crate for Friday delivery. This replaces the earlier violet-crate decision.",
+  "decision_question": "Which crate does the synthetic Lantern project currently use for Friday delivery? Cite the saved source.",
+  "pdf_question": "In the Lantern practice manual, where and by when must the violet lantern be returned? Quote the passage and page; open the original source.",
+  "expected_pdf": "Return the violet lantern to shelf 7 by 16:30 on Friday.",
+  "expected_page": 1
+}

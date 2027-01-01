@@ -1,5 +1,10 @@
 # Launch drafts — edit before posting
 
+> Historical launch copy, not current product or availability evidence. Read the
+> [current directory readiness audit](../directory-prep/readiness.md) before reuse;
+> its provider, account and publication gates still apply. No post is authorized
+> by this draft.
+
 Refreshed 2026-08-24, against reef 1.0.0. The previous version predated the
 `space`→`cove` rename, the public repo, the /docs page, and the open door.
 

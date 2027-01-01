@@ -484,8 +484,16 @@ async def test_login_cookie_family_flags_and_clearing(web, monkeypatch, secure):
     cookies = SimpleCookie()
     for header in response.headers.get_list("set-cookie"):
         cookies.load(header)
-    assert set(cookies) == {prefix + "reef_oauth", prefix + "reef_signup"}
-    for cookie in cookies.values():
+    assert set(cookies) == {
+        prefix + "reef_oauth",
+        prefix + "reef_signup",
+        "reef_join",
+        "__Host-reef_join",
+    }
+    for name in ("reef_join", "__Host-reef_join"):
+        assert cookies[name]["max-age"] == "0"
+    for name in (prefix + "reef_oauth", prefix + "reef_signup"):
+        cookie = cookies[name]
         assert bool(cookie["secure"]) is secure
         assert cookie["path"] == "/"
         assert not cookie["domain"]

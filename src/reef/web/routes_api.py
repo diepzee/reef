@@ -16,6 +16,7 @@ import json
 import time
 from collections import Counter
 from collections.abc import AsyncIterator, Callable
+from contextlib import AsyncExitStack, nullcontext
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
@@ -39,6 +40,7 @@ from reef import (
     onboarding,
     thumbnails,
     usage,
+    workload,
 )
 from reef.access import (
     AccessDenied,
@@ -260,6 +262,22 @@ def _optional_int(payload: dict, key: str) -> int | None:
     return value
 
 
+def _work_scope(request: Request, principal: Principal, handler: Callable):
+    """Keep recovery separate and classify polling without trusting caller hints."""
+    from reef.web.workload import status_request
+
+    if handler.__name__ == "_delete_account":
+        return nullcontext()
+    kind = (
+        "export"
+        if handler.__name__ in {"_export", "_dump"}
+        else "status"
+        if status_request(request, handler.__name__)
+        else "work"
+    )
+    return workload.operation(principal, kind=kind)
+
+
 def api(
     handler: Callable,
     *,
@@ -312,63 +330,74 @@ def api(
             :returns: the principal, session epoch and handler result
             """
             epoch = 0
-            async with transaction_scope():
-                try:
-                    if native_kind:
-                        if session is None:
-                            raise Unauthenticated
-                        principal = Principal(
-                            person_id=session.person_id, email=session.email
-                        )
-                    else:
-                        principal = bearer or principal_from_request(request)
-                except _DevFallback as fallback:
-                    identity = await person_by_email(fallback.email)
-                    if identity is None:
-                        raise Unauthenticated from None
-                    principal = Principal(
-                        person_id=identity.person_id, email=identity.email
-                    )
-                    # The cookie set below must carry the person's current
-                    # epoch. Zero would be refused on the next request once
-                    # the dev person has signed out, which bumps the epoch.
-                    epoch = await person_session_epoch(principal.person_id) or 0
-                else:
-                    # A validly-signed cookie can outlive both the person it
-                    # names (deleted since sealing) and its own authority
-                    # (revoked since sealing). One lookup answers both: None
-                    # means the row is gone, and a moved-on epoch means every
-                    # token sealed before the bump is finished.
-                    if not bearer_only:
-                        current = await person_session_epoch(principal.person_id)
-                        if (
-                            current is None
-                            or session is None
-                            or current != session.epoch
-                        ):
+            async with AsyncExitStack() as reservations:
+                async with transaction_scope():
+                    try:
+                        if native_kind:
+                            if session is None:
+                                raise Unauthenticated
+                            principal = Principal(
+                                person_id=session.person_id, email=session.email
+                            )
+                        else:
+                            principal = bearer or principal_from_request(request)
+                    except _DevFallback as fallback:
+                        identity = await person_by_email(fallback.email)
+                        if identity is None:
                             raise Unauthenticated from None
-                        epoch = current
-                # Armed before the handler rather than inside it, so a handler
-                # that reads an identity table sees the same principal every
-                # other query does. Handlers that call resolve_space re-arm
-                # with the identical value, which is a no-op.
-                await arm(principal)
-                if not bearer_only:
-                    request.state.device = (
-                        await devices.resolve_device(principal, request, session)
-                        if session
-                        else await devices.create_device(principal, request, epoch)
+                        principal = Principal(
+                            person_id=identity.person_id, email=identity.email
+                        )
+                        # The cookie set below must carry the person's current
+                        # epoch. Zero would be refused on the next request once
+                        # the dev person has signed out, which bumps the epoch.
+                        epoch = await person_session_epoch(principal.person_id) or 0
+                    else:
+                        # A validly-signed cookie can outlive both the person it
+                        # names (deleted since sealing) and its own authority
+                        # (revoked since sealing). One lookup answers both: None
+                        # means the row is gone, and a moved-on epoch means every
+                        # token sealed before the bump is finished.
+                        if not bearer_only:
+                            current = await person_session_epoch(principal.person_id)
+                            if (
+                                current is None
+                                or session is None
+                                or current != session.epoch
+                            ):
+                                raise Unauthenticated from None
+                            epoch = current
+                    # Armed before the handler rather than inside it, so a handler
+                    # that reads an identity table sees the same principal every
+                    # other query does. Handlers that call resolve_space re-arm
+                    # with the identical value, which is a no-op.
+                    await arm(principal)
+                    if not bearer_only:
+                        request.state.device = (
+                            await devices.resolve_device(principal, request, session)
+                            if session
+                            else await devices.create_device(principal, request, epoch)
+                        )
+                    if not own_transactions:
+                        await reservations.enter_async_context(
+                            _work_scope(request, principal, handler)
+                        )
+                        result = await handler(request, principal)
+                if own_transactions:
+                    await reservations.enter_async_context(
+                        _work_scope(request, principal, handler)
                     )
-                if not own_transactions:
                     result = await handler(request, principal)
-            if own_transactions:
-                result = await handler(request, principal)
             return principal, epoch, result
 
         try:
             principal, epoch, result = (
                 await retry_deadlock(run) if retry_on_deadlock else await run()
             )
+        except (workload.WorkloadLimited, workload.WorkloadUnavailable) as error:
+            from reef.web.workload import refusal
+
+            return refusal(error)
         except TransactionBusy as error:
             return JSONResponse(
                 {"error": "busy", "detail": str(error)}, status_code=409
@@ -1350,6 +1379,32 @@ async def _get_file(
     return RedirectResponse(url, status_code=302)
 
 
+async def _file_metadata(request: Request, principal: Principal) -> Response:
+    """Describe one currently accessible file without recording an open.
+
+    Resolve the exact space/key, using the same metadata as the list. Missing
+    files and missing access have the same response, including cache policy.
+    """
+    params = request.query_params
+    headers = {"Cache-Control": "no-store"}
+    try:
+        attachment = await get_attachment(
+            principal, params.get("space", ""), params.get("key", "")
+        )
+    except AccessDenied:
+        attachment = None
+    if attachment is None:
+        return JSONResponse({"error": "not_found"}, status_code=404, headers=headers)
+    described = await library.describe_files(
+        [attachment.id],
+        {attachment.space_id: params["space"]},
+        await folders.folder_paths([attachment.space_id]),
+    )
+    if attachment.id not in described:
+        return JSONResponse({"error": "not_found"}, status_code=404, headers=headers)
+    return JSONResponse(described[attachment.id], headers=headers)
+
+
 async def _file_text(request: Request, principal: Principal) -> dict | Response:
     """Give one page of the text read from a file, for the preview panel.
 
@@ -1545,7 +1600,13 @@ async def _list_items(request: Request, principal: Principal) -> dict:
     if scope not in ("subtree", "direct"):
         raise BadRequest("'scope' must be 'subtree' or 'direct'")
     # People who open the website may never load the assistant's index.
-    if not offset and await thumbnails.lacking(principal, limit=1):
+    from reef import workload
+
+    active = workload.current()
+    status_poll = (
+        active is not None and active.id is not None and active.kind == "status"
+    )
+    if not status_poll and not offset and await thumbnails.lacking(principal, limit=1):
         await filetext.request_backfill(principal)
     return await items.list_items(
         principal,
@@ -1725,6 +1786,11 @@ async def _add_file(request: Request, principal: Principal) -> dict:
     # Before the bytes: who may not write here need not send them.
     async with transaction_scope():
         await resolve_writable_space(principal, space)
+    maximum = get_settings().files.max_bytes
+    declared = request.headers.get("content-length", "")
+    if declared.isdecimal():
+        maximum = min(maximum, int(declared))
+    await workload.upload(principal, maximum)
     body = _bounded(request, get_settings().files.max_bytes + _FORM_ROOM)
     try:
         form = await MultiPartParser(
@@ -1963,6 +2029,9 @@ def register_api_routes(mcp) -> None:
     from reef.web.routes_jumpstart import register_jumpstart_routes
 
     register_jumpstart_routes(mcp)
+    from reef.web.routes_note_invitations import register_note_invitation_routes
+
+    register_note_invitation_routes(mcp)
 
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
     mcp.custom_route("/api/me/storage", methods=["GET"])(api(_storage))
@@ -2036,6 +2105,7 @@ def register_api_routes(mcp) -> None:
         api(_change_tags, retry_on_deadlock=True)
     )
     mcp.custom_route("/api/items", methods=["GET"])(api(_list_items))
+    mcp.custom_route("/api/files/metadata", methods=["GET"])(api(_file_metadata))
     mcp.custom_route("/api/files/text", methods=["GET"])(api(_file_text))
     mcp.custom_route("/api/files/thumbnail", methods=["GET"])(api(_file_thumbnail))
     mcp.custom_route("/api/files/move", methods=["POST"])(

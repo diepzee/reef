@@ -273,15 +273,19 @@ async def test_native_upload_refuses_unsupported_idempotency(api, world):
     assert response.json()["error"] == "unsupported_idempotency"
 
 
-async def test_browser_oidc_flow_returns_to_native_consent(api, world, monkeypatch):
+async def test_browser_oidc_flow_returns_to_native_consent(
+    api, world, monkeypatch, captured
+):
     from urllib.parse import parse_qs, urlsplit
 
     from test_web_auth_routes import FakeOIDC
 
+    from reef import signup_alerts
     from reef.config import get_settings
     from reef.server import mcp
     from reef.web.routes_auth import register_auth_routes
 
+    monkeypatch.setattr(signup_alerts, "is_configured", lambda: True)
     settings = get_settings()
     monkeypatch.setattr(settings.auth, "workos_authkit_domain", "fake.authkit.app")
     monkeypatch.setattr(settings.auth, "workos_client_id", "client_synthetic")
@@ -308,6 +312,8 @@ async def test_browser_oidc_flow_returns_to_native_consent(api, world, monkeypat
         "/api/auth/callback", params={"code": "synthetic-code", "state": state}
     )
     assert callback.status_code == 303 and callback.headers["location"] == consent
+    # First invited identity binding commits through the shared browser path.
+    assert len([s for s in captured.spans if s.name == signup_alerts.EVENT]) == 1
     page = await api.get(callback.headers["location"])
     assert page.status_code == 200 and world[0].email in page.text
     assert page.headers["referrer-policy"] == "no-referrer"
@@ -323,6 +329,13 @@ async def test_browser_oidc_flow_returns_to_native_consent(api, world, monkeypat
     assert (
         await api.get(ROOT + "/me", headers=authorization(token.json()["access_token"]))
     ).status_code == 200
+    renewed = await api.post(
+        ROOT + "/refresh", headers=authorization(token.json()["refresh_token"])
+    )
+    assert renewed.status_code == 200
+    await sign_in(api, world[0])
+    # Device approvals, token exchange, renewal and later native sign-in are not signups.
+    assert len([s for s in captured.spans if s.name == signup_alerts.EVENT]) == 1
 
 
 async def test_grant_cannot_switch_accounts_or_restore_revoked_device(api, world):
@@ -442,3 +455,45 @@ async def test_native_sign_in_refuses_missing_secure_configuration(api, monkeypa
     monkeypatch.setattr(get_settings().web, "base_url", "https://reef.example")
     monkeypatch.setattr(get_settings().web, "session_secret", "")
     assert (await api.post(ROOT + "/sign-in", json={})).status_code == 503
+
+
+async def test_public_native_requests_share_workload_and_keep_status_available(
+    api, world, seed, monkeypatch
+):
+    """Native authority cannot bypass public budgets or charge status as work."""
+    from reef.config import get_settings
+
+    creds, _ = await sign_in(api, world[0])
+    await seed.execute(
+        "UPDATE persons SET joined_open_door=true WHERE id=$1", world[0].id
+    )
+    monkeypatch.setattr(get_settings().workload, "enabled", True)
+    monkeypatch.setattr(get_settings().workload, "person_minute", 1)
+    headers = authorization(creds["access_token"])
+    assert (await api.get(ROOT + "/index", headers=headers)).status_code == 200
+    refused = await api.get(ROOT + "/index", headers=headers)
+    assert refused.status_code == 429
+    assert refused.json()["error"] == "rate_limited"
+    assert int(refused.headers["retry-after"]) > 0
+    attachments_before = await seed.fetchval("SELECT count(*) FROM attachments")
+    upload_refused = await api.post(
+        ROOT + "/spaces/personal/files",
+        headers=headers,
+        files={"file": ("synthetic.txt", b"public native fixture", "text/plain")},
+    )
+    assert upload_refused.status_code == 429
+    assert upload_refused.json()["error"] == "rate_limited"
+    assert await seed.fetchval("SELECT count(*) FROM attachments") == attachments_before
+    assert (await api.get(ROOT + "/me", headers=headers)).status_code == 200
+    assert (
+        await seed.fetchval("SELECT count(*) FROM workload_events WHERE kind='work'")
+        == 1
+    )
+    assert (
+        await seed.fetchval("SELECT count(*) FROM workload_events WHERE kind='status'")
+        == 1
+    )
+    assert await seed.fetchval("SELECT count(*) FROM workload_leases") == 0
+    # Invalid native authority is rejected before any workload reservation.
+    assert (await api.get(ROOT + "/index")).status_code == 401
+    assert await seed.fetchval("SELECT count(*) FROM workload_events") == 2

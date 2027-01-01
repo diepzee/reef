@@ -29,6 +29,22 @@ class SelectionTests(unittest.TestCase):
     def test_contract_selects_server_and_all_consumers(self):
         self.assertEqual(self.chosen(["contracts/http/openapi.yaml"]), ALL)
 
+    def test_publishing_sources_outputs_and_assets_select_routes_and_browser(self):
+        for path in [
+            "content/publications/pages.json",
+            "content/publications/new-guide.md",
+            "content/templates/publication.html",
+            "scripts/build_publications.py",
+            "site/publications.css",
+            "site/publications.js",
+            "site/publications/guides/check-an-answer.html",
+            "site/publications/routes.json",
+        ]:
+            with self.subTest(path=path):
+                self.assertEqual(
+                    self.chosen([path]), {"backend", "frontend", "viewer", "image"}
+                )
+
     def test_cli_changes_select_parity_tests(self):
         self.assertIn("backend", self.chosen(["clients/ts/src/cli.ts"]))
         self.assertEqual(
@@ -148,8 +164,11 @@ class WiringTests(unittest.TestCase):
     def test_gate_is_unconditional_and_depends_on_every_job(self):
         root = Path(__file__).resolve().parents[2]
         workflow = (root / ".github/workflows/ci.yml").read_text()
-        gate_job = workflow.split("\n  required:\n", 1)[1].split("\n  # Tag", 1)[0]
-        self.assertIn("if: ${{ always() }}", gate_job)
+        gate_job = workflow.split("\n  required:\n", 1)[1].split("\n  recovery:", 1)[0]
+        self.assertIn(
+            "if: ${{ always() && github.event_name != 'workflow_dispatch' }}",
+            gate_job,
+        )
         self.assertIn(
             "needs: [changes, backend, frontend, viewer, image, ios, release-dry-run]",
             gate_job,
@@ -167,7 +186,7 @@ class WiringTests(unittest.TestCase):
             self.assertIn("needs: changes", block)
             self.assertIn(f"if: needs.changes.outputs.{job} == 'true'", block)
         self.assertIn(
-            "needs: required",
+            "needs: [required, recovery]",
             workflow.split("\n  tag:\n", 1)[1].split("\n  publish:\n", 1)[0],
         )
         self.assertFalse((root / ".github/workflows/ios.yml").exists())

@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { entryPath, readEntry } from "./activationEntry";
 
 import { AppShell } from "./components/AppShell";
 import { IndexProvider } from "./IndexProvider";
@@ -10,6 +11,7 @@ import GraphView from "./views/GraphView";
 import Home from "./views/Home";
 import { ConnectPage as Connect } from "./views/Connect";
 import Invited from "./views/Invited";
+import InvitedNote from "./views/InvitedNote";
 import InviteToReef from "./views/InviteToReef";
 import NewEngram from "./views/NewEngram";
 import NewSpace from "./views/NewSpace";
@@ -22,14 +24,21 @@ import DreamJournal from "./views/DreamJournal";
 import SharedArtifactView from "./views/SharedArtifactView";
 import SignedOut from "./views/SignedOut";
 import SpaceView from "./views/SpaceView";
+import TripExample from "./views/TripExample";
 
 /** Everything that requires a session: shell chrome plus the inner routes. */
+function EntryHome() {
+  const { search } = useLocation();
+  const entry = readEntry(search);
+  return entry ? <Navigate replace to={entry === "unknown" ? "/connect?entry=unknown" : entryPath(entry)} /> : <Home />;
+}
+
 function AuthedApp() {
   return (
     <IndexProvider>
       <AppShell>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<EntryHome />} />
           <Route path="/graph" element={<GraphView />} />
           <Route path="/shared/:shareId" element={<SharedArtifactView />} />
           <Route path="/export" element={<ExportView />} />
@@ -39,9 +48,11 @@ function AuthedApp() {
           <Route path="/dreams" element={<DreamJournal />} />
           <Route path="/spaces/new" element={<NewSpace />} />
           <Route path="/invite" element={<InviteToReef />} />
+          <Route path="/invited/:spaceId/note/:noteId" element={<InvitedNote />} />
           <Route path="/invited/:spaceId" element={<Invited />} />
           <Route path="/connect" element={<Connect />} />
           <Route path="/add" element={<AddFile />} />
+          <Route path="/example-trip" element={<TripExample />} />
           <Route path="/new" element={<NewEngram />} />
           <Route path="/s/:space" element={<SpaceView />} />
           <Route path="/s/:space/new" element={<NewEngram />} />

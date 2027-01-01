@@ -82,6 +82,13 @@ async def upload(request: Request, principal: Principal) -> dict:
         # Check ownership before accepting a potentially large stream.
         async with transaction_scope():
             await jumpstart.prepare(principal, identifier, item)
+        from reef import workload
+
+        maximum = get_settings().files.max_bytes
+        declared = request.headers.get("content-length", "")
+        if declared.isdecimal():
+            maximum = min(maximum, int(declared))
+        await workload.upload(principal, maximum)
         data = await bounded_body(request, get_settings().files.max_bytes)
         await jumpstart.upload(principal, identifier, item, data, S3ObjectStore())
     except jumpstart.JumpstartRefused as error:

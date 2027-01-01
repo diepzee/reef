@@ -1,0 +1,20 @@
+{
+  "assistant_instruction_selection": "ChatGPT",
+  "width": 390,
+  "auth": "synthetic seeded session, no OIDC",
+  "backend": "actual local Reef API, PostgreSQL and reader",
+  "storage": "in-memory substitute",
+  "provider": "not connected or exercised",
+  "screenshots": [
+    "chatgpt-390-save-fact.png",
+    "chatgpt-390-connection-instructions.png",
+    "chatgpt-390-source-check.png",
+    "chatgpt-390-retry.png",
+    "chatgpt-390-shared-warning.png",
+    "chatgpt-390-upload-ready.png",
+    "chatgpt-390-file-read.png",
+    "chatgpt-390-later-question.png"
+  ],
+  "original_bytes_match": true,
+  "page_errors": []
+}

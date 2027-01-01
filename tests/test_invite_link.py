@@ -71,7 +71,7 @@ class SwitchableOIDC:
 
 
 @pytest_asyncio.fixture
-async def site(monkeypatch, graph):
+async def site(monkeypatch, graph, seed):
     """Stand up the auth and API routes against a fake OIDC upstream.
 
     :returns: the HTTP client and the fake upstream
@@ -84,6 +84,7 @@ async def site(monkeypatch, graph):
     monkeypatch.setattr(get_settings().web, "session_secret", "test-secret")
     monkeypatch.setattr(get_settings().door, "seats", 0)
     monkeypatch.setattr(get_settings().door, "until", "")
+    await seed.execute("TRUNCATE open_door_admissions")
     fake = SwitchableOIDC()
     register_auth_routes(mcp, client_factory=lambda: fake)
     register_api_routes(mcp)
@@ -258,6 +259,8 @@ async def test_through_the_open_door_a_stranger_still_gets_no_space(
     client, fake = site
     alice, _, team = world
     link = (await _invite_to_team(client, alice))["link"]
+    monkeypatch.setattr(get_settings().door, "cohort", "*")
+    monkeypatch.setattr(get_settings().door, "per_hour", 500)
     monkeypatch.setattr(get_settings().door, "seats", 500)
     monkeypatch.setattr(get_settings().door, "until", "2099-01-01")
 
@@ -278,6 +281,8 @@ async def test_the_invited_person_gets_in_while_the_door_is_open(
     client, fake = site
     alice, _, team = world
     link = (await _invite_to_team(client, alice))["link"]
+    monkeypatch.setattr(get_settings().door, "cohort", "*")
+    monkeypatch.setattr(get_settings().door, "per_hour", 500)
     monkeypatch.setattr(get_settings().door, "seats", 500)
     monkeypatch.setattr(get_settings().door, "until", "2099-01-01")
 
@@ -439,3 +444,26 @@ async def test_a_login_hint_in_the_query_is_ignored_and_not_forwarded(site):
         "code_challenge_method",
         "scope",
     }
+
+
+async def test_revoked_invitation_does_not_return_with_personal_signup(
+    monkeypatch, site, world
+):
+    client, fake = site
+    alice, _, team = world
+    link = (await _invite_to_team(client, alice))["link"]
+    _login(client, alice)
+    removed = await client.delete(f"/api/spaces/team/members/{INVITED}", headers=CSRF)
+    assert removed.status_code == 200
+    client.cookies.clear()
+    monkeypatch.setattr(get_settings().door, "cohort", "*")
+    monkeypatch.setattr(get_settings().door, "per_hour", 1)
+    monkeypatch.setattr(get_settings().door, "seats", 1)
+    monkeypatch.setattr(get_settings().door, "until", "2099-01-01")
+    callback = await _open_link(client, fake, link, INVITED)
+    assert callback.status_code == 200
+    joined = await client.post("/api/auth/join", headers=CSRF)
+    assert joined.status_code == 200
+    assert joined.json()["return_to"] == f"/app/invited/{team.id}"
+    assert (await client.get(f"/api/invited/{team.id}")).status_code == 404
+    assert (await client.get("/api/spaces/team/members")).status_code == 404

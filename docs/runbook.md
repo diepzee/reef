@@ -23,7 +23,7 @@ to stand the service up again.
 | 1 — Prove the connection works | **Done** on desktop, 6 Aug 2026. Phones untested |
 | 2 — Who is allowed in | **Partly done** — one person seeded; invitation completion remains unverified |
 | 3 — Deploy the real service | **Done**, 6 Aug 2026 |
-| 4 — Storage and safety nets | **Partly verified** — R2 buckets, keys, locks and expiry verified 24 Nov 2026; the separate 7 Aug restore drill passed; Railway managed backups remain unverified |
+| 4 — Storage and safety nets | **Partly verified** — fresh isolated restore passed 31 Dec 2026; managed backup/PITR metadata read back; `files/` lock corrected after approval and verified at 16:22 UTC ([evidence](restore-readiness-2026-12-31.md)) |
 | 5 — Content: the import | **Done**, 6 Aug 2026 |
 | 6 — Protocol and personas | **Redesigned 9 Aug 2026** — the protocol ships with the product (`src/reef/protocol.md`), no longer an engram; `meta/persona.md` is still the smoke-test placeholder |
 | 7 — Measure the context ceiling | **Open** |
@@ -184,8 +184,11 @@ assumed: it has no command for cron schedules or start commands)
       Logs show one successful upload and byte-count check near 03:00 UTC each
       day through 10 Sep 2026; this is not a restore drill. The exact command
       and schedule below are prescribed settings, not reverified live state.
-- [ ] **Railway managed Postgres backups.** PITR state, volume-backup cadence,
-      retention, and latest success remain unverified. Phase 4, step 2.
+- [ ] **Railway managed Postgres recovery.** On 31 Dec 2026, read-only metadata
+      confirmed daily snapshots with six-day retention, PITR enabled, a successful
+      recent base backup and archiver activity. A managed restore and continuous
+      PITR window remain untested; these are additional defenses beyond the
+      exercised external dump. See [fresh evidence](restore-readiness-2026-12-31.md).
 - [x] **R2 bucket locks.** Verified 24 Nov 2026, after the move to two
       buckets: `reef-backups` locks `backups/` for 30 days, and `reef` (stored
       files) has no lock, so forgetting a file deletes it. Phase 4.
@@ -548,8 +551,10 @@ spike service and for recovering when a bad commit is already on `main`.
 > `backups/reef-20260824T150406Z.dump` (1,055,181 bytes), and logs show one
 > successful size-checked upload near 03:00 UTC each day through 10 Sep. The
 > separate `backups/rif-20260807T140148Z.dump` passed a restore drill. See also the
-> [December drill](#backup-alerts-and-recovery-drills). Railway PITR and volume backups, R2
-> locks, retention, and lifecycle settings remain unverified.
+> [December drills](#backup-alerts-and-recovery-drills). Those September checks
+> did not verify managed recovery or retention settings; the
+> [31 December readback](restore-readiness-2026-12-31.md) supersedes that evidence gap
+> and records the approved correction of the missing file-copy lock.
 
 **R2 (stored files and backups):**
 
@@ -568,7 +573,7 @@ All three buckets are in Cloudflare's EU jurisdiction. Commands need
 | Bucket | Holds | Rules |
 |---|---|---|
 | `reef` | Stored files, under `attachments/` | No lock, so forgetting a file deletes its object. |
-| `reef-backups` | Daily dumps, under `backups/`; recovery copies of stored files, under `files/`; markers for copies of forgotten files, under `pending-delete/` | `backups/` locked for 30 days and deleted after 45 days. `files/` locked for 30 days, with no lifecycle rule: the nightly job deletes a copy 30 days after its file is gone. `pending-delete/` has no rule. |
+| `reef-backups` | Daily dumps, under `backups/`; recovery copies of stored files, under `files/`; markers for copies of forgotten files, under `pending-delete/` | Live EU readback 31 Dec, 16:22 UTC: `backups/` and `files/` locked for 30 days; `backups/` expires after 45. The `files/` lock was added after explicit approval; no file lifecycle expiry. The job deletes a copy 30 days after first marking its file absent. `pending-delete/` has no lock/expiry rule. See [approved correction](restore-readiness-2026-12-31.md#approved-files-lock-correction). |
 | `rif` | Closed archive: files and dumps up to 24 Nov 2026 | `attachments/` locked indefinitely; `backups/` locked for 30 days and deleted after 45 days. No service uses it. |
 
 Each service has its own account API token, limited to one bucket:
@@ -869,6 +874,86 @@ On an alert:
    version in Railway. First check that its code works with the migrated
    database.
 
+### Owner signup alerts (RUG-251)
+
+**Deployment/configuration status:** the code adds `reef.signup.completed`;
+the new alert and delivery drill still need to be configured and verified in
+Logfire after merge/deployment. No signup alert is enabled by this PR. Existing
+backup and tool-failure alerts are unchanged.
+
+One anonymous event is queued for a successful public admission or an invited
+person's first identity binding. It is emitted only after the enclosing
+transaction commits, including personal-space and browser-device setup where
+applicable. Pending invitations, subsequent sign-ins, membership additions,
+refusals, flagged test accounts and rolled-back attempts do not emit it.
+Deadlock retries discard the failed attempt's callback. The event carries no
+custom fields: only its timestamp and normal service metadata. It is independent
+of optional onboarding/call analytics and does not change their switches.
+
+In EU project `wouterdurnez/reef`, create only this new alert:
+
+- Name: **Reef completed signups · owner**.
+- Check every **10 minutes**, look back **10 minutes**.
+- Notify **on every check with rows**, not only when rows first match.
+- Send to the existing **Reef backups · Wouter** email channel.
+- Description: **Completed signups in the last 10 minutes. Grouped count and
+  signup times only; no names or emails. Best-effort telemetry, not exactly once.**
+
+```sql
+SELECT count(*) AS completed_signups,
+  min(start_timestamp) AS first_signup_at,
+  max(start_timestamp) AS latest_signup_at
+FROM records
+WHERE service_name = 'reef' AND message = 'reef.signup.completed'
+  AND deployment_environment = 'production'
+HAVING count(*) > 0
+```
+
+The aggregate counts every matching event, including multiple signups in the
+same check. Every-check mode keeps notifying while more people join; a
+first-match incident alert would hide later arrivals until it cleared. Expect
+grouped emails, not one email per person. With timely ingestion and normal
+scheduling, a signup appears at the next check without deliberately overlapping
+windows. This is **best effort, not exactly once or durable delivery**:
+late ingestion, gaps between actual check windows, telemetry loss, a process
+crash between commit and export, or an alert/channel outage can lose a
+notification. Scheduler jitter or provider retries can still duplicate one.
+The ten-minute lookback avoids intentionally repeating an ordinary signup in
+four emails; it does not provide delayed-event catch-up. Export failure never
+rolls back a successful signup. If
+the test-account exclusion check fails, signup continues but notification is
+skipped; `reef.signup.notification_skipped` records that without identity or
+exception content. Accounts must be flagged as tests before first sign-in;
+later reclassification cannot retract an already exported event.
+
+**Isolated delivery verification, still pending:** first read back all existing
+alert settings. Create a temporary, clearly labelled **TEST — Reef signup
+notification drill** alert using the same cadence, window and existing owner
+channel, with this isolated query:
+
+```sql
+SELECT count(*) AS test_events,
+  min(start_timestamp) AS first_test_at,
+  max(start_timestamp) AS latest_test_at
+FROM records
+WHERE service_name = 'reef' AND message = 'reef.signup.alert_drill'
+  AND deployment_environment = 'signup-alert-drill'
+HAVING count(*) > 0
+```
+
+Emit two fixed `reef.signup.alert_drill` records a few seconds apart using the
+existing project telemetry configuration, overridden to the
+`signup-alert-drill` environment; never manufacture a production account or
+`reef.signup.completed` record. After the first scheduled check, verify the
+run has `test_events = 2`, a delivery to **Reef backups · Wouter**, and inbox
+receipt. Read back the every-check notification mode, which keeps future
+nonempty checks notifying instead of suppressing them as one continuing
+incident. Disable only this temporary test alert after the first observed
+delivery, read it back, and confirm the
+production and pre-existing alerts are unchanged. Record the new alert URL,
+query, mode, cadence, channel, readback and evidence in RUG-251. Until then,
+report configuration and delivery as pending, not completed.
+
 ### Backup alerts and recovery drills
 
 **Logfire alerts (RUG-107).** In the EU project `wouterdurnez/reef`, set up a
@@ -937,12 +1022,31 @@ since the previous dump at 03:00:08 UTC on 21 Dec was 24h 03m 31s. Changes
 after the last snapshot are at risk until the next successful dump, longer
 across missed nights. The bucket audit detected the missing 10 Dec run and
 passed for 22 Dec. A forced pg_dump failure reached the initial local HTTP receiver before the switch to Logfire.
-Logfire recorded one notification for each isolated drill. Inbox receipt was not confirmed.
+Logfire recorded one notification for each isolated drill. RUG-107 subsequently
+records Wouter confirming inbox receipt on **22 Dec**; its **23 Dec** completion
+confirms scheduled production `reef.backup.verified` telemetry at 03:03:24 UTC.
+This closes the historical delivery-evidence gap; no new notification was sent
+in the 31 Dec read-only checks.
 
 **24 Dec 2026 drill.** The first nightly dump after the login was renamed to
 `reef_app` (RUG-209), from 03:01:20 UTC (30,979,952 bytes), restored and passed
 all checks in 5.8 seconds. Counts were again 5 people, 12 memberships, 79
 engrams and 543 attachments.
+
+**31 Dec 2026 pre-opening drill.** The 03:00:58.727 UTC dump (31,422,763 bytes)
+restored through the canonical network-isolated pgvector 18/tmpfs drill in
+**5.5 seconds**, including download and cleanup, excluding operational cutover.
+Archive and restored counts matched: **5 people, 12 memberships, 78 engrams,
+558 attachments**. All three numeric isolation assertions passed; cleanup
+found zero scratch containers. At 15:18:53 UTC the backup was **12h 17m 55s**
+old; the previous interval was **23h 57m 47s** and today's scheduled window
+contained one plausible dump. One external **12,941-byte** file copy recovered
+into local memory in **0.361 seconds**, with size/key-hash/full-hash checks
+and idempotent retry; three synthetic local recovery tests also passed.
+No production objects or roles changed. This does not prove original-copy
+equality, recovery of all 558 files, or a live-row repair. See
+[methods, limits and remaining gates](restore-readiness-2026-12-31.md).
+Continue monthly, after-change and pre-opening drills; signup stays closed.
 
 **File recovery (RUG-203).** Original bytes are outside the dump. After each
 nightly dump, `scripts/backup.py` copies every ready file that has no copy yet
@@ -967,15 +1071,16 @@ copies and still reports verified.
 Everything is still in one Cloudflare account. Loss of the account needs a
 copy at a second provider, which does not exist.
 
-**In use since 23 Dec 2026.** `files/` in `reef-backups` has a 30-day lock and no
-lifecycle rule, which would delete copies of live files. `reef-backup` reads
-`reef` with its own read-only key, in `REEF_FILES_S3_BUCKET`,
-`REEF_FILES_S3_ACCESS_KEY` and `REEF_FILES_S3_SECRET_KEY`. To put the lock back:
-
-```bash
-npx wrangler r2 bucket lock add reef-backups lock-files-30d files/ --retention-days 30 -J eu
-npx wrangler r2 bucket lock list reef-backups -J eu
-```
+**External copies in use since 23 Dec 2026; lock verified 31 Dec.** The
+15:23 UTC EU readback found no `files/` lock, correcting the earlier claim
+that it was already active. After explicit user approval, `lock-files-30d`
+was added for exactly `files/`, with 30-day age retention. Readback at
+**16:22:02 UTC** confirmed it enabled, the existing `backups/` lock preserved
+and lifecycle unchanged. The missing-lock blocker is cleared; signup stays
+closed. See the [observed rules, executed command and limits](restore-readiness-2026-12-31.md#approved-files-lock-correction).
+Do not add lifecycle expiry for live file copies or lock `pending-delete/`.
+`reef-backup` reads `reef` with its own read-only key, in
+`REEF_FILES_S3_BUCKET`, `REEF_FILES_S3_ACCESS_KEY` and `REEF_FILES_S3_SECRET_KEY`.
 
 The bucket sweep in RUG-116 must skip `files/` and `pending-delete/` in
 `reef-backups`.
@@ -1849,44 +1954,33 @@ curl -sSI https://reefwith.me/mcp | grep -i www-authenticate
 
 ## Opening the door for the launch
 
-reef is invite-only. `REEF_OPEN_SEATS` + `REEF_OPEN_UNTIL` are the deliberate,
-time-boxed exception: anyone who proves an address to AuthKit sees a page
-naming that address and a button that admits them. There is no code, token,
-or link on top of that — it is open signup with a button in front of it, so
-treat the seat count as the thing actually protecting you.
+Public signup remains **off**. Before opening it, complete RUG-185's remaining
+review and the required pre-opening backup check, then approve a cohort and
+explicit seat, hourly and date limits. Merging or deploying the signup code
+does not authorize rollout or select those limits.
 
-**Open it:**
+Follow [Bounded personal signup](self-serve-signup.md), the canonical procedure
+for admission controls, rollout evidence and rollback. Admission requires all
+four settings: `REEF_OPEN_SEATS`, `REEF_OPEN_UNTIL`, `REEF_OPEN_COHORT` and
+`REEF_OPEN_PER_HOUR`. Defaults remain closed. The cohort contains approved exact
+verified addresses unless a broader rollout is explicitly approved; seat and
+date settings alone do not open admission.
 
-```bash
-railway variables --set REEF_OPEN_SEATS=50 --set REEF_OPEN_UNTIL=2026-12-31
-```
+**Apply configuration on every instance.** These settings are process
+configuration. Use the normal configuration/restart procedure for every running
+instance when opening or closing admission; changing a Railway variable is not
+an immediate, next-request switch in an already running process.
 
-Both, or it stays shut — a missing one fails closed on purpose, because a
-door left open by a forgotten boolean is the silent failure and a door that
-never opened is the loud one.
+**Close early** by zeroing the seat limit or clearing the closing date, then
+applying that configuration to every instance. These legacy controls also close
+older builds that do not read cohort or hourly settings. Confirm admission is
+closed after the configuration/restart completes. Existing accounts remain
+available. Before a coordinated schema rollback, follow the canonical
+procedure's requirement to close legacy admission on all instances first.
 
-**Check what's left**, against the same ceiling the admission function reads:
-
-```sql
-SELECT count(*) FROM persons WHERE joined_open_door;
-```
-
-**Close it early** — takes effect on the next request, no deploy needed:
-
-```bash
-railway variables --unset REEF_OPEN_UNTIL
-```
-
-Closing does not evict anybody already admitted; those rows stay, flagged,
-and the flag is what keeps them countable and distinguishable from the
-founding person, who also has no inviter.
-
-**What the visitor sees.** The landing page renders its own copy from this
-state (`_door_rendered` in `reef/web/static.py`), so the promise on the page
-and the door itself cannot drift: open, it offers a place; shut, it says
-there is no sign-up. Sign-in itself is unchanged either way — the AuthKit
-screen still carries its own "Sign up" link, which lands on the same door
-and is bound by the same ceiling.
+The landing page renders admission copy from its instance's configuration.
+AuthKit's own "Sign up" link does not grant Reef access: verified identity,
+consent, cohort and capacity checks still apply at admission.
 
 ## The tool set (RUG-40)
 
@@ -2748,7 +2842,7 @@ that step, do not merge it.
 | `DATABASE_URL` | The **constrained** `reef_app` role — no DDL, subject to RLS. Do not point this back at Railway's injected `${{Postgres.DATABASE_URL}}`: that is the superuser, and it turns every policy off |
 | `REEF_MIGRATION_DATABASE_URL` | The admin role. Used by `scripts/migrate.py` for DDL on boot, and by the backup cron for `pg_dump`. Never read by the server — and since the `env -u` scrub in the Dockerfile CMD, not even *present* in the server's environment: the boot shell execs the server through `env -u`, so after migration finishes no process in the container holds this credential (`/proc/*/environ` included). The variable still lives on the Railway service — that is what re-arms the next boot and what the restore runbook reads via the control plane |
 | `REEF_S3_ENDPOINT` / `REEF_S3_BUCKET` / `REEF_S3_ACCESS_KEY` / `REEF_S3_SECRET_KEY` | R2 for images + backups |
-| `REEF_OPEN_SEATS` / `REEF_OPEN_UNTIL` | The launch door (see "Opening the door for the launch"). **Both** must be set or it stays shut; seats is an integer, until is `YYYY-MM-DD` and inclusive. Unset either one to close it immediately. Default (unset) = invite-only, which is the steady state |
+| `REEF_OPEN_SEATS` / `REEF_OPEN_UNTIL` / `REEF_OPEN_COHORT` / `REEF_OPEN_PER_HOUR` | All four admission controls must be explicitly approved and configured; defaults remain closed. Apply opening or closing configuration through restart on every instance. See [Bounded personal signup](self-serve-signup.md) and "Opening the door for the launch". |
 | `LOGFIRE_TOKEN` | Write token for the `wouterdurnez/reef` Logfire project (EU instance). **Optional** — unset means telemetry is inert, and a missing token can never fail a request or stop the server booting |
 | `LOGFIRE_BASE_URL` | Only if the Logfire instance moves. Defaults to `https://logfire-eu.pydantic.dev`; the SDK's own default is the US instance, which is the wrong one for this project |
 | `REEF_GLAMA_MAINTAINER_EMAIL` | Email on the Glama account that owns the directory listing, served at `/.well-known/glama.json`. **Optional** — unset means that route 404s and the listing stays unclaimed. See "Why Glama says unhealthy" below |
@@ -2796,6 +2890,29 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | web | `REEF_GLAMA_MAINTAINER_EMAIL` | (none) | Claims this deployment's Glama listing at /.well-known/glama.json. Unset: the route answers 404, the honest answer for a deployment nobody has claimed. |
 | door | `REEF_OPEN_SEATS` | `0` | How many people may still come in. |
 | door | `REEF_OPEN_UNTIL` | (none) | When the door closes, as an ISO date. |
+| door | `REEF_OPEN_COHORT` | (none) | Exact verified emails, comma-separated; * explicitly allows all. |
+| door | `REEF_OPEN_PER_HOUR` | `0` | Maximum new personal accounts in a rolling hour; 0 closes. |
+| workload | `REEF_WORKLOAD_ENABLED` | `0` | Enable shared foreground budgets for existing public-account principals; defaults off. |
+| workload | `REEF_WORKLOAD_PERSON_MINUTE` | `20` | Public requests per person per rolling minute. |
+| workload | `REEF_WORKLOAD_TOTAL_MINUTE` | `120` | Public requests across all principals per rolling minute. |
+| workload | `REEF_WORKLOAD_PERSON_DAY` | `500` | Public requests per person per UTC day. |
+| workload | `REEF_WORKLOAD_TOTAL_DAY` | `3000` | Public requests across all principals per UTC day. |
+| workload | `REEF_WORKLOAD_PERSON_ACTIVE` | `2` | Active foreground operations per public principal. |
+| workload | `REEF_WORKLOAD_TOTAL_ACTIVE` | `8` | Active foreground operations across public principals. |
+| workload | `REEF_WORKLOAD_PERSON_UPLOADS` | `1` | Active raw upload operations per public principal. |
+| workload | `REEF_WORKLOAD_TOTAL_UPLOADS` | `2` | Active raw upload operations across public principals. |
+| workload | `REEF_WORKLOAD_PERSON_BYTES` | `5000000000` | Raw upload bytes per public principal per rolling 14 days; deletion does not refund. |
+| workload | `REEF_WORKLOAD_TOTAL_BYTES` | `60000000000` | Raw upload bytes across public principals per rolling 14 days, including deleted accounts. |
+| workload | `REEF_WORKLOAD_TOTAL_DAY_BYTES` | `10000000000` | Raw upload bytes across public principals per UTC day. |
+| workload | `REEF_WORKLOAD_SECONDS` | `120` | Foreground deadline in seconds; lease expiry adds 30 seconds for cleanup. |
+| workload | `REEF_WORKLOAD_PERSON_EXPORTS` | `2` | Public export starts per person per UTC day, independent of ordinary work. |
+| workload | `REEF_WORKLOAD_TOTAL_EXPORTS` | `12` | Public aggregate export starts per UTC day. |
+| workload | `REEF_WORKLOAD_PERSON_EXPORT_ACTIVE` | `1` | Active exports per public principal. |
+| workload | `REEF_WORKLOAD_TOTAL_EXPORT_ACTIVE` | `2` | Active exports across public principals. |
+| workload | `REEF_WORKLOAD_PERSON_STATUS_MINUTE` | `120` | Bounded authenticated status/bootstrap requests per person per rolling minute. |
+| workload | `REEF_WORKLOAD_TOTAL_STATUS_MINUTE` | `600` | Bounded public status/bootstrap requests per rolling minute; no daily status counter. |
+| workload | `REEF_WORKLOAD_PERSON_STATUS_ACTIVE` | `8` | Active bounded status/bootstrap requests per public principal. |
+| workload | `REEF_WORKLOAD_TOTAL_STATUS_ACTIVE` | `32` | Active bounded status/bootstrap requests across public principals. |
 | auth | `WORKOS_CLIENT_ID` | (none) | WorkOS sign-in. |
 | auth | `WORKOS_AUTHKIT_DOMAIN` | (none) | The WorkOS AuthKit domain. |
 | auth | `WORKOS_MCP_CLIENT_ID` | (none) | The WorkOS client assistants sign in through. |
@@ -2851,6 +2968,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | usage | `REEF_USAGE_WINDOW` | `50` | How many of an engram's most recent uses count. |
 | usage | `REEF_USAGE_MIN_AGE_HOURS` | `0.01667` | The youngest a use is treated as, so none dominates. |
 | usage | `REEF_USAGE_REFRESH_DELAY_SECONDS` | `300` | How long after a use the refresh runs, once per busy session. |
+| calls | `REEF_CALL_SHARED_REUSE` | `0` | Measure explicit shared-note reuse when call log and onboarding measurement are enabled. |
 | calls | `REEF_CALL_ONBOARDING` | `0` | Measure signup milestones when the call log is enabled. |
 | calls | `REEF_CALL_LOG` | `0` | Log each call and the reason the assistant gave, for 90 days. Off unless switched on: the privacy page promises that people are told first. |
 | reading | `REEF_FILE_TEXT` | `0` | Read the text inside stored files and search it. Off unless switched on: with it off, files are found by name and description only. Same value on app and worker. |

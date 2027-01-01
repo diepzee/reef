@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import httpx
+import pytest
 import pytest_asyncio
 
 from reef.config import get_settings
@@ -97,8 +98,71 @@ async def test_root_names_the_open_door_while_it_is_open(
     _door(monkeypatch, is_open=True)
     response = await static_client.get("/")
     assert response.status_code == 200
-    assert "you do not need" in response.text
+    assert "Sign in to check whether you can join." in response.text
     assert "__DOOR__" not in response.text
+
+
+@pytest.mark.parametrize("cohort", ["*", "  *  ", "tester@example.test"])
+async def test_root_distinguishes_public_and_allowlisted_eligibility(
+    static_client, tmp_path, monkeypatch, cohort
+):
+    """Use real policy settings; eligibility must never promise available seats."""
+    _site_with_slot(tmp_path)
+    settings = get_settings().door
+    for name, value in {
+        "seats": 12,
+        "per_hour": 2,
+        "until": "2099-01-01",
+        "cohort": cohort,
+    }.items():
+        monkeypatch.setattr(settings, name, value)
+    response = await static_client.get("/")
+    assert response.status_code == 200
+    if cohort.strip() == "*":
+        assert "open to verified email addresses" in response.text
+        assert "Places and hourly signups are limited" in response.text
+        assert "check availability" in response.text
+        assert "available to a limited group" not in response.text
+    else:
+        assert "available to a limited group" in response.text
+        assert "open to verified email addresses" not in response.text
+    assert "12 places" not in response.text
+    assert "__DOOR__" not in response.text
+    assert response.headers["cache-control"] == "no-cache"
+
+
+@pytest.mark.parametrize(
+    "closed_setting",
+    [
+        ("cohort", ""),
+        ("seats", 0),
+        ("per_hour", 0),
+        ("until", ""),
+        ("until", "2000-01-01"),
+    ],
+)
+async def test_public_eligibility_never_overrides_closed_policy(
+    static_client, tmp_path, monkeypatch, closed_setting
+):
+    """Wildcard copy obeys every missing bound and the inclusive-date policy."""
+    _site_with_slot(tmp_path)
+    settings = get_settings().door
+    for name, value in {
+        "seats": 12,
+        "per_hour": 2,
+        "until": "2099-01-01",
+        "cohort": "*",
+    }.items():
+        monkeypatch.setattr(settings, name, value)
+    monkeypatch.setattr(settings, *closed_setting)
+    response = await static_client.get("/")
+    assert "Personal signup is currently limited." in response.text
+    assert "open to verified email addresses" not in response.text
+
+
+def test_public_signup_preserves_the_product_led_home_destination():
+    page = (Path(__file__).parents[1] / "site" / "index.html").read_text()
+    assert 'href="/app/connect?entry=home"' in page
 
 
 async def test_root_keeps_the_invite_only_line_once_the_door_shuts(
@@ -108,7 +172,7 @@ async def test_root_keeps_the_invite_only_line_once_the_door_shuts(
     _site_with_slot(tmp_path)
     _door(monkeypatch, is_open=False)
     response = await static_client.get("/")
-    assert "There is no sign-up." in response.text
+    assert "Personal signup is currently limited." in response.text
     assert "__DOOR__" not in response.text
 
 
@@ -563,6 +627,10 @@ def test_the_sitemap_lists_exactly_the_canonical_pages():
         "https://reefwith.me/changelog",
         "https://reefwith.me/privacy",
         "https://reefwith.me/terms",
+        "https://reefwith.me/guides",
+        "https://reefwith.me/guides/check-an-answer",
+        "https://reefwith.me/comparisons",
+        "https://reefwith.me/comparisons/evaluate-memory-tools",
     }
 
 

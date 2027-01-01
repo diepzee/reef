@@ -109,7 +109,8 @@ test("the sidebar hears that files were added", async () => {
 });
 
 test("files dropped anywhere on the page are uploaded", async () => {
-  render(<Jumpstart />);
+  // Finish the progress load and install the page listeners before dragging.
+  await act(async () => { render(<Jumpstart />); });
   await screen.findByText("Choose files");
   const transfer = { types: ["Files"], files: [new File(["a"], "a.txt")], items: [] };
   fireEvent.dragEnter(window, { dataTransfer: transfer });
@@ -120,7 +121,7 @@ test("files dropped anywhere on the page are uploaded", async () => {
 });
 
 test("dragged text does not open the drop overlay", async () => {
-  render(<Jumpstart />);
+  await act(async () => { render(<Jumpstart />); });
   await screen.findByText("Choose files");
   fireEvent.dragEnter(window, { dataTransfer: { types: ["text/plain"], files: [], items: [] } });
   expect(screen.queryByText(/Drop to add your files/)).toBeNull();

@@ -1,0 +1,96 @@
+{
+  "baseline": "a2d322d688e303a8d76a312bac1109a26be2c057",
+  "captured_on": "2026-12-30",
+  "source": "Actual local Reef app with PostgreSQL and reader; synthetic seeded session and in-memory object store",
+  "public_release": "Not authorized; development evidence only",
+  "assets": [
+    {
+      "file": "claude-1280-save-fact.png",
+      "caption_and_alt": "Synthetic Lantern fact before saving in the real local Reef app at desktop width.",
+      "sha256": "84eea9b0a81bfef0985a5fd2b83e79b9def679a1b470f5cf8a6880e32cd124e0",
+      "bytes": 56733
+    },
+    {
+      "file": "claude-1280-connection-instructions.png",
+      "caption_and_alt": "Reef instruction screen with Claude selected and the loopback test endpoint; no Claude authorization occurred.",
+      "sha256": "82e740c7296b3d411109f9ab672911287b4f1ca54c7155427e192886af1d7cac",
+      "bytes": 69493
+    },
+    {
+      "file": "chatgpt-390-connection-instructions.png",
+      "caption_and_alt": "Reef instruction screen with ChatGPT selected at 390px; this is not a verified ChatGPT provider screen.",
+      "sha256": "05c867febde1adeb687399daa416652c20f16ebde8ff8662379ebcca3cf82d31",
+      "bytes": 76494
+    },
+    {
+      "file": "claude-390-source-check.png",
+      "caption_and_alt": "Saved synthetic fact and original-source link in Reef; no assistant answer has been confirmed.",
+      "sha256": "1d58b8a0f73370af11bc92190cc3f612e81b449345bdecd3cae1924eb2bfc530",
+      "bytes": 52785
+    },
+    {
+      "file": "claude-390-retry.png",
+      "caption_and_alt": "Reef recovery after choosing No, because no assistant answer was obtained.",
+      "sha256": "b7935451b9252a40b287873934d11db84342ece6e340a1a674c9a8628bc75b56",
+      "bytes": 53248
+    },
+    {
+      "file": "claude-390-shared-warning.png",
+      "caption_and_alt": "Real shared-space visibility warning before any synthetic upload.",
+      "sha256": "2ee331ca0a468a9e82ec3bf67ad9c71a13e0dbd4d371d27713edb1734970521e",
+      "bytes": 31133
+    },
+    {
+      "file": "claude-390-upload-ready.png",
+      "caption_and_alt": "Synthetic readable PDF ready to upload to Personal, with the local account allowance visible.",
+      "sha256": "55760b1c063aae687b612f4ae0ddd061a5e04dfcf362318e9881083d5843c63f",
+      "bytes": 42288
+    },
+    {
+      "file": "claude-1280-file-read.png",
+      "caption_and_alt": "Real local processed PDF offered as the Personal source.",
+      "sha256": "e9dfacc8ed61b1fbeed43602320442b06e6702f32d5d39ce41e73641d3f73a1a",
+      "bytes": 51854
+    },
+    {
+      "file": "chatgpt-390-later-question.png",
+      "caption_and_alt": "Reef supplies a question for the selected assistant after local PDF processing; no provider result is shown.",
+      "sha256": "569141754d6bef0d8de0f6c614f4aa02aec3d86b3ceef98167b96ab42695025b",
+      "bytes": 48731
+    },
+    {
+      "file": "upload-link-1280-assistant-upload-link.png",
+      "caption_and_alt": "Existing Add a file form opened by the real store_file-generated synthetic fragment link.",
+      "sha256": "894795b4984bf69d59308d8643145310732b7f2dc524d1089fa7a1a4c62be5ab",
+      "bytes": 35095
+    },
+    {
+      "file": "upload-link-390-scan-read.png",
+      "caption_and_alt": "Image-only scanned PDF offered after actual local Tesseract processing at phone width.",
+      "sha256": "76b1977c9a443ca90566fdaa8b30a1f03350836598f9073c1c2a53f2bfbdda64",
+      "bytes": 34582
+    },
+    {
+      "file": "claude-1280-local-reef.webm",
+      "caption_and_alt": "Silent local desktop rehearsal: save, instructions, comparison, retry and PDF handoff; no provider connection or answer.",
+      "sha256": "b5d8b0038d1136567b8366529942d4f8ea8e1a1153c04ab6676c218fe87e9d82",
+      "bytes": 884472,
+      "duration_seconds": 13.12
+    },
+    {
+      "file": "chatgpt-390-local-reef.webm",
+      "caption_and_alt": "Silent local 390px rehearsal with ChatGPT selected; responsive Chromium only, not a physical phone.",
+      "sha256": "34476b1c136597536a19ac8f7bad9ffbeae2a6b74b741c01b00ebfda1838e44b",
+      "bytes": 850387,
+      "duration_seconds": 13.04
+    },
+    {
+      "file": "upload-link-390-local-reef.webm",
+      "caption_and_alt": "Silent local assistant-upload-link rehearsal and real scanned-PDF processing at 390px; no live assistant or physical phone.",
+      "sha256": "e951c538822d9fb1e5bc17daa6ae6cc8face271b9e2dffc3e314765f916bbcd1",
+      "bytes": 203942,
+      "duration_seconds": 6.64
+    }
+  ],
+  "browser": "Playwright 1.66.1 Chromium, macOS arm64; responsive viewport, not physical phone"
+}

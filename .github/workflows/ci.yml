@@ -26,6 +26,13 @@ on:
   # passing -- silently turning a red PR green. See changelog.yml, which
   # now owns that job and its own label-triggered runs.
   pull_request:
+  workflow_dispatch:
+    inputs:
+      recover_release:
+        description: Recover the reviewed 3.16.0 tag/release (unchanged clients only)
+        required: true
+        type: choice
+        options: ['3.16.0']
   push:
     branches: [main]
 
@@ -45,6 +52,7 @@ permissions:
 jobs:
   changes:
     name: Select affected checks
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     outputs:
       backend: ${{ steps.select.outputs.backend }}
@@ -370,7 +378,7 @@ jobs:
     name: Required checks
     needs: [changes, backend, frontend, viewer, image, ios, release-dry-run]
     # Without always(), a failed/cancelled dependency would skip this gate.
-    if: ${{ always() }}
+    if: ${{ always() && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -379,28 +387,44 @@ jobs:
           CI_NEEDS: ${{ toJSON(needs) }}
         run: python3 scripts/ci/policy.py gate
 
-  # Tag the release the moment its PR merges. release-pr.yml prepares
-  # every release as a squash-merged "chore(release): X.Y.Z" commit; this
-  # job recognises that commit on main, pushes the vX.Y.Z tag, and turns
-  # the commit body (the release notes, carried through the squash) into
-  # the GitHub release. Gated on backend, frontend and image so a broken
-  # build never gets a tag -- the same run that tests the merge does the
-  # tagging. `image` is in that list because a version tagged and published
-  # from a commit whose container will not build is a release nobody can
-  # run, and the tag is the part that cannot be taken back.
-  #
-  # The tag is pushed with the bot's app token. No bypass is involved:
-  # rulesets on main govern refs/heads/main, and this pushes only a tag.
+  # Read-only validation uses the trusted workflow source, not historical code.
+  recovery:
+    name: Verify bounded release recovery
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.recover_release == '3.16.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      commit: ${{ steps.verify.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Verify exact release and its successful CI (no writes)
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVER_RELEASE: ${{ inputs.recover_release }}
+        run: python3 scripts/ci/release.py recover
+
+  # A status function overrides implicit success() across skipped ancestors;
+  # explicit successful gates still veto failure/skips, and cancellation wins.
   tag:
     name: 🔖 Release
-    needs: required
+    needs: [required, recovery]
     if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      startsWith(github.event.head_commit.message, 'chore(release): ')
+      ${{ !cancelled() && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'push' && needs.required.result == 'success' &&
+        startsWith(github.event.head_commit.message, 'chore(release): ')) ||
+       (github.event_name == 'workflow_dispatch' && needs.recovery.result == 'success' &&
+        inputs.recover_release == '3.16.0')) }}
     runs-on: ubuntu-latest
     outputs:
       published: ${{ steps.cut.outputs.published }}
       version: ${{ steps.cut.outputs.version }}
+      commit: ${{ steps.cut.outputs.commit }}
     steps:
       - uses: actions/create-github-app-token@v2
         id: bot
@@ -409,71 +433,23 @@ jobs:
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
+          path: automation
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.recovery.outputs.commit || github.sha }}
+          path: release
           fetch-depth: 0
           token: ${{ steps.bot.outputs.token }}
       - name: 🔖 Tag and create the GitHub release
         id: cut
+        working-directory: release
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
-        run: |
-          set -euo pipefail
-          subject=$(git log -1 --format=%s)
-          version=$(printf '%s' "$subject" | sed -nE 's/^chore\(release\): ([0-9]+\.[0-9]+\.[0-9]+).*$/\1/p')
-          if [ -z "$version" ]; then
-            echo "::error::Could not parse a full semver out of '$subject'."
-            exit 1
-          fi
-
-          # The subject alone is not proof this is a real release commit --
-          # any write-access user can self-merge "chore(release): 9.9.9" and
-          # otherwise mint a tag, a release, and a publish attempt. Cross-
-          # check it against the version release-pr.yml actually stamped
-          # into the manifest. (An author-identity check was considered and
-          # rejected: it would break legitimate manual recovery commits.)
-          stamped=$(sed -nE 's/^version = "([^"]+)"$/\1/p' pyproject.toml | head -1)
-          if [ "$version" != "$stamped" ]; then
-            echo "::error::Subject says $version but pyproject.toml is stamped $stamped -- this is not a release commit built by release-pr.yml. Refusing to tag."
-            exit 1
-          fi
-
-          # The trailer proves which base commit-analysis actually ran
-          # against. If main moved between release-pr.yml's build and this
-          # merge, the squash commit's parent will not match it -- commits
-          # in that window were never analysed for this release, and their
-          # notes silently would not appear. Refuse rather than tag a release
-          # that dropped commits.
-          release_base=$(git log -1 --format=%b | sed -nE 's/^Release-base: ([0-9a-f]{40})$/\1/p')
-          parent=$(git rev-parse HEAD^)
-          if [ -z "$release_base" ]; then
-            echo "::error::The release commit carries no Release-base trailer -- it was not built by release-pr.yml. Refusing to tag."
-            exit 1
-          fi
-          if [ "$release_base" != "$parent" ]; then
-            echo "::error::Stale release merge: the release PR was built on $release_base but merged onto $parent. Commits between them were never analysed. Do not re-run; close nothing -- the bot will refresh a corrected release PR on the next push to main (or trigger the Release PR workflow manually), then squash-merge that."
-            exit 1
-          fi
-
-          # Idempotency is keyed on the GitHub release, not the tag: a
-          # re-run after a tag-only partial failure (tag pushed, release
-          # creation failed) must finish the job, not no-op green while
-          # never actually publishing a release.
-          if gh release view "v$version" >/dev/null 2>&1; then
-            echo "v$version release already exists; nothing to do."
-            echo "published=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if ! git ls-remote --tags origin "refs/tags/v$version" | grep -q .; then
-            git tag "v$version"
-            git push origin "v$version"
-          else
-            echo "Tag v$version exists but the release does not -- completing the release."
-          fi
-          # Trailers are for machines, not readers of a GitHub release --
-          # strip them before they land in the release body.
-          git log -1 --format=%b | sed -E '/^(Co-authored-by|Release-base):/d' > /tmp/notes.md
-          gh release create "v$version" --title "v$version" --notes-file /tmp/notes.md
-          echo "published=true" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          RELEASE_TARGET: ${{ needs.recovery.outputs.commit || github.sha }}
+          RECOVER_RELEASE: ${{ inputs.recover_release }}
+        run: python3 ../automation/scripts/ci/release.py cut --target "$RELEASE_TARGET"
 
   # Publish only what actually changed. Both clients carry the repo-wide
   # version, so a server-only release would otherwise push two byte-identical
@@ -494,7 +470,7 @@ jobs:
   publish:
     name: 📦 Publish changed clients
     needs: tag
-    if: needs.tag.outputs.published == 'true'
+    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.tag.outputs.published == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -502,20 +478,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The tag itself, not main. Checking out main here would race any
-          # merge that lands between the tag job finishing and this step
-          # running: a moved main puts the next release commit's manifest
-          # stamps inside HEAD~1's range too, and the assertion below can't
-          # catch it since it only counts chore(release) subjects, not
-          # which commit HEAD actually is. The tag is immutable the moment
-          # it's pushed, so pinning to it makes this checkout race-free.
-          ref: v${{ needs.tag.outputs.version }}
+          # Verified immutable commit, never moving main or a moved tag.
+          ref: ${{ needs.tag.outputs.commit }}
           fetch-depth: 0
 
       - name: 🔎 Decide what changed
         id: changed
+        env:
+          RELEASE_EVENT: ${{ github.event_name }}
         run: |
-          previous=$(git describe --tags --abbrev=0 "v${{ needs.tag.outputs.version }}^" 2>/dev/null || true)
+          # The bounded recovery already proved both clients unchanged. It
+          # cannot become a registry retry if a tag is added concurrently.
+          if [ "$RELEASE_EVENT" = workflow_dispatch ]; then
+            echo "Reviewed 3.16.0 recovery: previous=v3.15.0; both clients unchanged."
+            echo "python=false" >> "$GITHUB_OUTPUT"
+            echo "ts=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          previous=$(git describe --tags --abbrev=0 "HEAD^" 2>/dev/null || true)
           if [ -z "$previous" ]; then
             echo "No previous tag: first release, publishing both clients."
             echo "python=true" >> "$GITHUB_OUTPUT"

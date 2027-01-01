@@ -6,5 +6,10 @@
       "maxChars": 8000
     }
   },
-  "buildPath": "comp"
+  "buildPath": "comp",
+  "projectRoots": [
+    "site",
+    "frontend",
+    "apps/ios"
+  ]
 }

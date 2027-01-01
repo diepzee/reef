@@ -1,36 +1,60 @@
-"""Print weekly signup cohorts in UTC. No personal data leaves Postgres."""
+"""Print 12 UTC signup cohorts and entry hints; only aggregates leave Postgres."""
 
+import argparse
 import asyncio
 import csv
 import sys
-from datetime import UTC, datetime, timedelta
+from collections.abc import Iterable, Mapping
+from typing import TextIO
 
-from reef.models import Onboarding
+COLUMNS = (
+    "week_utc",
+    "entry",
+    "complete",
+    "stage",
+    "starts",
+    "verified_users",
+    "matured_starts",
+    "pending_starts",
+    "reached",
+    "denominator",
+    "pct",
+    "median_seconds",
+    "evidence",
+    "availability",
+)
 
 
-async def report() -> None:
-    """Mark cohorts provisional until the last start has had two weeks."""
-    rows = await Onboarding.raw("SELECT * FROM reef_onboarding_weeks()")
-    writer = csv.writer(sys.stdout)
-    writer.writerow(
-        ("week_utc", "complete", "stage", "starts", "reached", "pct", "median_seconds")
-    )
-    today = datetime.now(UTC).date()
+def write_report(rows: Iterable[Mapping], output: TextIO) -> None:
+    """Keep unavailable counts blank, distinct from observed zeroes."""
+    writer = csv.writer(output)
+    writer.writerow(COLUMNS)
     for row in rows:
-        week = row["week"]
-        complete = today >= week + timedelta(weeks=3)
         writer.writerow(
-            (
-                week,
-                complete,
-                row["stage"],
-                row["starts"],
-                row["reached"],
-                row["pct"],
-                row["median_seconds"],
-            )
+            [row.get("week" if key == "week_utc" else key) for key in COLUMNS]
         )
 
 
+async def report(*, by_entry: bool = True) -> None:
+    """Show incomplete windows and explicit evidence separately from proxies."""
+    from reef.models import Onboarding
+
+    rows = await Onboarding.raw("SELECT * FROM reef_onboarding_weeks({})", by_entry)
+    write_report(rows, sys.stdout)
+
+
 if __name__ == "__main__":
-    asyncio.run(report())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--all-only", action="store_true", help="Omit entry breakdown")
+    parser.add_argument(
+        "--shared",
+        action="store_true",
+        help="Report the separate shared-space pilot units and 28-day recipient windows",
+    )
+    args = parser.parse_args()
+    if args.shared:
+        from shared_reuse_report import report as shared_report
+
+        asyncio.run(shared_report())
+    else:
+        asyncio.run(report(by_entry=not args.all_only))

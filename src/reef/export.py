@@ -807,6 +807,7 @@ async def build_full_dump(
         milestones = (
             await Onboarding.select(
                 Onboarding.started,
+                Onboarding.entry,
                 Onboarding.verified,
                 Onboarding.connected,
                 Onboarding.saved,
@@ -816,12 +817,18 @@ async def build_full_dump(
                 Onboarding.first_client,
                 Onboarding.second_client,
                 Onboarding.returned,
+                Onboarding.returned_recall,
             )
             .where(Onboarding.person_id == principal.person_id)
             .first()
         )
         if milestones:
             archive.writestr("data/onboarding.json", _json_bytes(milestones))
+        from reef import shared_reuse
+
+        shared = await shared_reuse.export(principal)
+        if shared["invitations"] or shared["note_weeks"]:
+            archive.writestr("data/shared-reuse.json", _json_bytes(shared))
         archive.writestr("data/current.json", await build_json_export(principal))
         archive.writestr("data/revisions.json", _json_bytes(revision_payload))
         archive.writestr("data/files.json", _json_bytes(file_metadata))
