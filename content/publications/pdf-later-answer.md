@@ -1,56 +1,83 @@
-## Start with a harmless document
+## Keep the document, not just the conversation
 
-**Unserved draft.** Local extraction and browser evidence is recorded separately from live assistant retrieval. This article is not ready to claim the complete provider flow until an authorized supported assistant returns and cites the source.
+A useful answer should survive the chat where you first uploaded a document. Save the PDF in Reef, then ask a connected assistant to retrieve it in a fresh conversation. The important check is whether the answer matches the saved source—not whether the upload finished.
 
-Use the invented two-page **Lantern practice manual** from the development fixture package. Page 1 says to return the violet lantern to shelf 7 by 16:30 on Friday; page 2 describes a separate spare-lantern request. The readable PDF and image-only scanned PDF contain the same invented content. Neither is a real policy or safety instruction.
+This walkthrough uses an invented **Lantern practice manual**, never a customer document. In a desktop test on 31 December 2026, a readable PDF and an image-only scan were uploaded through Reef. A fresh Codex CLI session later found the scanned manual without being given a filename or file reference and answered correctly. That is one observed workflow, not a guarantee for every document or assistant.
 
-You need Reef access and one connected assistant. Follow the [Claude](/guides/connect-claude) or [ChatGPT](/guides/connect-chatgpt) setup draft once those pages are verified; use the [canonical connection reference](/docs#connect-claude) meanwhile. Do not require a second assistant.
+## Save your first PDF in Personal
 
-## Choose where the file belongs
+1. Use **Add a PDF to Reef** at the end of this guide. Sign in, or complete signup if a place is available. The destination remains the existing Add files workflow.
+2. Choose **Personal** for your first check. Before uploading, confirm the destination. Shared-space files are visible to that space's members and their connected assistants; storage is charged to the space owner.
+3. Choose your PDF, review the selection and select **Add 1 file**. Cancel before submitting if the destination or document is wrong.
+4. After a Personal upload, choose **Ask about your file**. Wait for reading to finish; use **Check files again** if the readable source has not appeared. Check that the selected source is your intended file, especially after refreshing.
 
-Open [Add files](/app/add?entry=guide-pdf). Sign in if needed; the fixed `guide-pdf` hint identifies the workflow, not a document or permission.
+An assistant can also offer Reef's existing upload-link form. Review its destination before selecting a file. That form was exercised with synthetic local tests; the live example here used the browser Add files path.
 
-Choose **Personal** for this first-answer exercise. Check the destination before selecting **Add 1 file**. A shared-space upload is visible to that space's members and their connected assistants; the app warns before upload. Its storage is charged to that space's owner. Choosing a shared space does not turn it into Personal, and the Personal first-answer step will not pretend that another file is your shared upload.
+You need only one connected assistant. Use [Reef's connection reference](/docs) or the connection instructions in the app. The observed answer used Codex CLI; other assistants' plans, administrator permissions and interfaces vary. OpenAI documents [Codex MCP connections](https://developers.openai.com/codex/mcp/); this guide does not certify Claude or ChatGPT consumer screens.
 
-The web form is also the phone-browser path. An installed PWA and its operating-system file picker require their own device test; a narrow desktop browser capture does not prove installation or native mobile behavior.
+## A repeatable two-page example
 
-## Upload, then wait for reading
+To rehearse without private information, make a two-page PDF in your usual document editor using this invented text. It is a practice exercise, not a real equipment or safety policy.
 
-Select the readable manual. Keep the synthetic filename and description out of entry links and analytics parameters. You can cancel before submitting. If upload fails, inspect the error and retry only after the size, storage or permission issue is resolved.
-
-After a Personal upload, choose **Ask about your file**. Upload success means the original was stored; it does not mean every page was read. If Reef has no readable Personal file yet, choose **Check files again** after processing. Select the intended file and inspect its original before continuing. A refresh reconstructs the list and initially selects the newest readable source; recheck your selection.
-
-## Ask later and check the page
-
-In a fresh conversation with your connected assistant, request a new Reef retrieval:
-
-> In the Lantern practice manual, where and by when must the violet lantern be returned? Quote the passage and page; open the original source.
-
-Do not paste the expected answer into that conversation. Inspect the passage and page number, then open the original in Reef. The expected answer is shelf 7, by 16:30 on Friday, on page 1. Confirm a useful answer only after this comparison. If it guesses, cites another file or cannot find the passage, record that failure and investigate; uploading is not useful retrieval.
-
-## Limits to check in your account
-
-The source defaults reviewed at the integrated PR baseline are **100,000,000 bytes per file** and **5,000,000,000 bytes per account**. These are decimal bytes, not a public plan guarantee: deployments and individual account allowances can differ. The app reads the current per-file limit and remaining account storage from its API. Stored originals and other owned content share the account allowance; extracted text and thumbnails are not an extra original-file charge.
-
-When text reading is enabled, source defaults cap a file at 200 read pages, keep at most 20,000 characters per page, allow 60 seconds per page and 2,000 pages per person per day. A job handles up to 10 pages at a time; hitting the daily budget waits for a retry, with a default six-hour delay. Reading is off by default in source configuration; do not infer production settings from these numbers.
-
-Readable text layers use the PDF reader. Image-only pages can use Reef's local Tesseract OCR when the worker and required languages are available. OCR exists, but it does not guarantee every scan is legible or accurate. Inspect extracted passages against the original. Password-locked or damaged PDFs can fail; oversized/slow pages and configured caps can leave partial results. A missing OCR installation is an infrastructure retry problem, not evidence that the file itself is unreadable.
-
-## Recovery
-
-| State | What to do |
+| Page | Text to save |
 | --- | --- |
-| Sign-in cancelled/expired | Reopen the same upload entry and sign in to the intended identity; reselect the local file if the browser lost it |
-| Too large or no storage left | Read the displayed limit/allowance; use a smaller relevant document or free space you own; do not repeatedly retry unchanged bytes |
-| Shared destination or permission changed | Recheck the intended space and its visibility; choose an authorized writable destination |
-| Waiting/reading | Let processing run, then check files again; do not mark it as a useful answer |
-| Partly read | Ask only about pages/passages actually returned and compare them with the original |
-| Unreadable/locked/no text | Open the original; use an authorized readable copy or the private-fact fallback, without claiming OCR success |
-| Original link expired | Open the source again through Reef to obtain a fresh authorized link; do not share a signed download URL as a guide action |
-| Later answer missing/wrong | Inspect the chosen file, identity, source and read status; request a fresh retrieval in a new conversation |
+| 1 — Equipment checkout | Return the violet lantern to shelf 7 by 16:30 on Friday. |
+| 2 — Spare equipment | Ask the practice coordinator for a spare lantern before the next rehearsal. |
 
-## Assistant upload links and release evidence
+Keep the page labels visible, especially if you create an image-only scan. Open the saved file in Reef and inspect the original before testing the assistant. In our live desktop check, the readable original downloaded correctly and its bytes matched the uploaded fixture. This does not establish that every provider citation will open the right page automatically.
 
-An assistant can give the existing **Add files** link when it needs you to select a local file; it does not gain access to your device's filesystem. Verify that link's destination and sign-in return separately. Do not replace it with a private filename in the `entry` query.
+## Ask in a fresh conversation
 
-The development package records actual local text/OCR results, page caps, status and byte-preserving original retrieval with a synthetic object store. Its screenshots and clip are Reef-side evidence only. Before publication, complete the same upload-to-later-answer sequence in an authorized supported provider, record current deployment/account limits, test a real phone/PWA where claimed and inspect the original source there.
+Once the file is readable, start a new conversation with your connected assistant. Ask it to retrieve from Reef, rather than rely on the current chat:
+
+> In the Lantern practice manual I saved to Reef, where and by when must the violet lantern be returned? Find the saved file and cite its source and page.
+
+Do not include the expected shelf or deadline in your question. In the observed fresh Codex session, Reef recall found the saved scan and the answer identified **shelf 7, by 16:30 on Friday, page 1**. A separate source-directed session also read the readable PDF and returned that answer.
+
+Now check three things yourself:
+
+- **Source:** Is it the document you intended, rather than a similarly named file?
+- **Passage:** Does the original actually contain the shelf, time and weekday?
+- **Page:** Can you locate that passage in the original? A citation alone is not proof.
+
+Only confirm a useful answer after comparing it with the source. If the answer is wrong or missing, keep that result visible and try the recovery steps below. For a smaller exercise before uploading, [check one saved fact](/guides/check-an-answer).
+
+## What readable and scanned PDFs mean
+
+A PDF with a usable text layer can be read directly. Reef can also use OCR for image-only scans when reading is enabled. Both versions of the clean two-page Lantern fixture were successfully processed, including a live scanned upload. Handwriting, low-quality images, unusual layouts and languages can produce different results.
+
+The scanned recall result in our test contained OCR for both pages and printed page labels, but its structured page field was empty. The assistant inferred page 1 from those labels. We did not test clicking that citation in a provider interface. **Do not assume OCR search is always indexed page by page.** Open the original and locate the passage yourself.
+
+Readable status is also different from search readiness. During the live exercise, the interface showed the scan ready while account-wide indexing still had a pending job; indexing cleared before the successful recall. If a freshly readable file is not found yet, wait and retry a new retrieval before drawing a conclusion.
+
+## Storage and upload allowances are different
+
+Limits below were checked against deployed app/worker settings on **1 January 2027**. The app shows your account's actual storage allowance and remaining space; individual allowances can differ.
+
+| Limit | What it means |
+| --- | --- |
+| 100 MB per raw file | 100,000,000 bytes for the uploaded original. A small PDF can still contain many pages. |
+| 5 GB default account storage | 5,000,000,000 bytes for current owned content, including stored originals. This is the default, also observed on the synthetic test account—not a separate allowance for each file or space. |
+| 5 GB public-account upload turnover per rolling 14 days | Counts accepted raw uploads over time, independently of storage. Deleting a file frees current storage but does not refund this allowance. |
+| Shared public upload limits | 60 GB accepted uploads per rolling 14 days and 10 GB per UTC day across public accounts. Other accounts can use shared capacity; these are not extra personal allowances. |
+| Reading limits | Up to 200 pages per file and 20,000 characters per page; a 60-second per-page timeout and 2,000 read pages per person per day. Processing is asynchronous and may pause or stop before the full document is usable. |
+
+Request, concurrent-work and provider limits also apply. When Reef supplies a retry time, wait for it; repeatedly submitting the same file is not a way around a limit. None of these values promises a completion time or unlimited model use.
+
+## Recover without trusting an incomplete answer
+
+| What you see | What to do |
+| --- | --- |
+| Upload refused: size, storage or allowance | Read the displayed reason. Check your account allowance, use a smaller source if appropriate, or wait for the stated retry time. Removing content does not reset rolling upload turnover. |
+| Waiting or still processing | Leave the original stored and check again later. A daily reading allowance can pause work; do not keep uploading duplicates. |
+| Partly read | Check which pages are available. Do not rely on an answer about pages that were not read; split a long document into useful smaller parts if needed and within your allowance. |
+| Unreadable or encrypted | Keep the original as the reference. If you have permission, export an unlocked readable PDF or a clearer scan and upload it again. A timeout is a failed attempt, not proof that the content was read. |
+| Stored but no readable text | Upload success only proves storage. Reading may be unavailable or disabled; inspect the original and do not claim a retrieval test succeeded. |
+| Wrong answer or no result | Check the selected file, indexing delay and exact source passage. Ask for a new Reef retrieval; compare the response again instead of coaching the expected answer into it. |
+| Removed file, revoked access or expired download link | Reopen the source through Reef for a current authorized link. If access is no longer available, ask the owner or use another source you may access; an old citation does not grant permission. |
+
+## What this demonstration establishes
+
+The live evidence covers an existing authorized synthetic account, desktop browser uploads, readable/scanned processing, readable-original verification, and fresh Codex retrieval with a correct source-cited answer. Local tests additionally cover upload-link forms, partial reading, encrypted files, disabled reading, quotas and recovery. Phone-width layouts were tested; physical phone file pickers and installed PWA behavior were not.
+
+The example does not establish a new-account signup trial, every provider, perfect scan accuracy, human usefulness votes or return visits. Start with one harmless file and one assistant, then decide whether the answer is useful by checking the source.

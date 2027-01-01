@@ -56,26 +56,29 @@ for (const width of [1280, 390]) {
     await page.screenshot({ path: testInfo.outputPath(`reef-entry-answer-${width}.png`) });
   });
 
-  test(`signed-out entry survives a cancelled sign-in and retry, ${width}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await setup(page);
-    let signedIn = false;
-    let attempts = 0;
-    await page.route("**/api/me", route => signedIn ? route.fallback() : route.fulfill({ status: 401, headers: { "x-reef-session-ended": "1" }, json: { error: "unauthenticated" } }));
-    await page.route("**/api/auth/login?*", route => {
-      const back = new URL(route.request().url()).searchParams.get("return_to")!;
-      expect(back).toBe("/app/connect?entry=directory-claude");
-      const next = ++attempts === 1 ? `/app/signed-out?${new URLSearchParams({ return_to: back })}` : back;
-      signedIn = attempts > 1;
-      return route.fulfill({ contentType: "text/html", body: `<script>location.replace(${JSON.stringify(next)})</script>` });
+  for (const destination of ["/app/connect?entry=directory-claude", "/app/add?entry=guide-pdf"]) {
+    test(`signed-out entry survives a cancelled sign-in and retry, ${destination}, ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await setup(page);
+      let signedIn = false;
+      let attempts = 0;
+      await page.route("**/api/me", route => signedIn ? route.fallback() : route.fulfill({ status: 401, headers: { "x-reef-session-ended": "1" }, json: { error: "unauthenticated" } }));
+      await page.route("**/api/auth/login?*", route => {
+        const back = new URL(route.request().url()).searchParams.get("return_to")!;
+        expect(back).toBe(destination);
+        const next = ++attempts === 1 ? `/app/signed-out?${new URLSearchParams({ return_to: back })}` : back;
+        signedIn = attempts > 1;
+        return route.fulfill({ contentType: "text/html", body: `<script>location.replace(${JSON.stringify(next)})</script>` });
+      });
+      await page.goto(`${harness.appOrigin}${destination}`);
+      await page.getByRole("link", { name: "Sign in", exact: true }).click();
+      await page.getByRole("link", { name: "Sign in", exact: true }).click();
+      await expect(page).toHaveURL(`${harness.appOrigin}${destination}`);
+      if (destination.includes("guide-pdf")) await expect(page.getByRole("button", { name: "Choose files", exact: true })).toBeVisible();
+      else await expect(page.getByLabel("One fact to remember")).toBeVisible();
+      expect(attempts).toBe(2);
     });
-    await page.goto(`${harness.appOrigin}/app/connect?entry=directory-claude`);
-    await page.getByRole("link", { name: "Sign in", exact: true }).click();
-    await page.getByRole("link", { name: "Sign in", exact: true }).click();
-    await expect(page).toHaveURL(/\/app\/connect\?entry=directory-claude$/);
-    await expect(page.getByLabel("One fact to remember")).toBeVisible();
-    expect(attempts).toBe(2);
-  });
+  }
 
   test(`file entry keeps the goal through cancel, upload, reading and refresh, ${width}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });

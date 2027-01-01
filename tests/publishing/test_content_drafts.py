@@ -1,4 +1,4 @@
-"""Draft wave stays private and can use the existing template once verified."""
+"""Publish the verified PDF scope while other practical drafts stay private."""
 
 import importlib.util
 import json
@@ -19,7 +19,6 @@ DRAFTS = {
     "connect-claude",
     "connect-chatgpt",
     "share-context-claude-chatgpt",
-    "pdf-later-answer",
 }
 
 
@@ -53,6 +52,25 @@ class ContentDraftTests(unittest.TestCase):
             (root / "content/publications/pages.json").write_text(json.dumps(records))
             builder.build(root)
             self.assertEqual(builder.build(root, check=True), [])
+
+    def test_pdf_guide_ships_with_safe_action_but_not_its_archived_evidence(self):
+        records = json.loads((ROOT / "content/publications/pages.json").read_text())
+        page = next(p for p in records if p["slug"] == "pdf-later-answer")
+        self.assertEqual(page["status"], "published")
+        output = (ROOT / "site/publications/guides/pdf-later-answer.html").read_text()
+        for value in (
+            'href="/app/add?entry=guide-pdf"',
+            'href="https://reefwith.me/guides/pdf-later-answer"',
+            "100,000,000 bytes",
+            "rolling 14 days",
+            "structured page field was empty",
+        ):
+            self.assertIn(value, output)
+        self.assertNotIn("/docs/content-wave/", output)
+        self.assertNotIn("/private/tmp/", output)
+        self.assertIn(
+            "/guides/pdf-later-answer", (ROOT / "site/sitemap.xml").read_text()
+        )
 
     def test_readable_and_scan_are_two_pages_but_only_one_has_a_text_layer(self):
         fixture = ROOT / "docs/content-wave/fixtures"

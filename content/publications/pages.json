@@ -148,23 +148,24 @@
   {
     "slug": "pdf-later-answer",
     "section": "guides",
-    "status": "draft",
+    "status": "published",
     "ticket": "RUG-242",
     "title": "Upload a PDF once and ask your assistant about it later",
-    "description": "People keeping a document in Personal and checking a later answer against its original.",
+    "description": "Save a PDF in Reef, ask about it in a fresh conversation, and check the answer against the original—with a tested synthetic example and clear limits.",
     "audience": "People keeping a document in Personal and checking a later answer against its original.",
     "result": "A saved source and an answer that can be checked against it.",
     "author": "Reef documentation · AI-assisted",
-    "reviewer": "Codex · source and local synthetic review only",
-    "verified_on": "2026-12-30",
-    "updated_on": "2026-12-30",
-    "verification": "Unserved draft: official sources and local Reef behavior are reviewed separately; real provider authorization and retrieval remain unverified.",
+    "reviewer": "Codex · source, deployed-limit and recorded-evidence review",
+    "verified_on": "2027-01-01",
+    "updated_on": "2027-01-01",
+    "verification": "Desktop browser uploads and fresh Codex CLI retrieval were observed with synthetic readable/scanned Lantern PDFs on 31 December 2026. Deployed limits were rechecked on 1 January 2027. Phone-width layout checks are not physical-device trials.",
     "limits": [
-      "No live provider success, supported mobile/PWA claim or uncoached real-user trial is established.",
-      "Deployment and account limits require an authorized test; source defaults are not plan promises."
+      "Requires Reef access and one connected assistant; signup depends on current availability.",
+      "Live answer evidence uses Codex CLI with an existing synthetic account, not every provider or a new signup.",
+      "OCR accuracy and page citations need source checking; physical phone/PWA and consumer-provider interfaces were not validated."
     ],
     "entry": "guide-pdf",
-    "action": "Add a file",
+    "action": "Add a PDF to Reef",
     "body": "pdf-later-answer.md",
     "sources": [
       {
@@ -178,6 +179,10 @@
       {
         "title": "Reef file reference",
         "url": "/docs#memory-files"
+      },
+      {
+        "title": "Official Codex MCP connection reference",
+        "url": "https://developers.openai.com/codex/mcp/"
       }
     ]
   }

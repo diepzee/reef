@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload a PDF once and ask your assistant about it later · Reef</title>
+<meta name="description" content="Save a PDF in Reef, ask about it in a fresh conversation, and check the answer against the original—with a tested synthetic example and clear limits.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://reefwith.me/guides/pdf-later-answer">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Reef">
+<meta property="og:title" content="Upload a PDF once and ask your assistant about it later">
+<meta property="og:description" content="Save a PDF in Reef, ask about it in a fresh conversation, and check the answer against the original—with a tested synthetic example and clear limits.">
+<meta property="og:url" content="https://reefwith.me/guides/pdf-later-answer">
+<meta property="og:image" content="https://reefwith.me/site/og-card.png">
+<meta property="og:image:alt" content="Reef: shared memory for you and your AI">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site/publications.css">
+<script src="/site/publications.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Reef home"><img src="/favicon.svg" width="24" height="24" alt="">reef</a>
+  <nav aria-label="Site"><a href="/guides" aria-current="page">Guides</a><a href="/comparisons">Comparisons</a><a href="/docs">Docs</a><a href="/app">Sign in</a></nav>
+</header>
+<main id="content" tabindex="-1">
+<header class="page-head"><h1>Upload a PDF once and ask your assistant about it later</h1><p class="lead">Save a PDF in Reef, ask about it in a fresh conversation, and check the answer against the original—with a tested synthetic example and clear limits.</p><p><strong>For:</strong> People keeping a document in Personal and checking a later answer against its original.</p><p><strong>What you can check:</strong> A saved source and an answer that can be checked against it.</p><p class="meta">By Reef documentation · AI-assisted<br>Reviewed by Codex · source, deployed-limit and recorded-evidence review<br>Last verified <time datetime="2027-01-01">2027-01-01</time></p><p class="scope">Desktop browser uploads and fresh Codex CLI retrieval were observed with synthetic readable/scanned Lantern PDFs on 31 December 2026. Deployed limits were rechecked on 1 January 2027. Phone-width layout checks are not physical-device trials.</p></header>
+<div class="article-layout"><aside><details open><summary>On this page</summary><nav aria-label="On this page"><ol><li><a href="#keep-the-document-not-just-the-conversation">Keep the document, not just the conversation</a></li><li><a href="#save-your-first-pdf-in-personal">Save your first PDF in Personal</a></li><li><a href="#a-repeatable-two-page-example">A repeatable two-page example</a></li><li><a href="#ask-in-a-fresh-conversation">Ask in a fresh conversation</a></li><li><a href="#what-readable-and-scanned-pdfs-mean">What readable and scanned PDFs mean</a></li><li><a href="#storage-and-upload-allowances-are-different">Storage and upload allowances are different</a></li><li><a href="#recover-without-trusting-an-incomplete-answer">Recover without trusting an incomplete answer</a></li><li><a href="#what-this-demonstration-establishes">What this demonstration establishes</a></li><li><a href="#limits">Client and plan limits</a></li><li><a href="#sources">Sources</a></li></ol></nav></details></aside><article class="article-body"><h2 id="keep-the-document-not-just-the-conversation">Keep the document, not just the conversation</h2>
+<p>A useful answer should survive the chat where you first uploaded a document. Save the PDF in Reef, then ask a connected assistant to retrieve it in a fresh conversation. The important check is whether the answer matches the saved source—not whether the upload finished.</p>
+<p>This walkthrough uses an invented <strong>Lantern practice manual</strong>, never a customer document. In a desktop test on 31 December 2026, a readable PDF and an image-only scan were uploaded through Reef. A fresh Codex CLI session later found the scanned manual without being given a filename or file reference and answered correctly. That is one observed workflow, not a guarantee for every document or assistant.</p>
+<h2 id="save-your-first-pdf-in-personal">Save your first PDF in Personal</h2>
+<ol>
+<li>Use <strong>Add a PDF to Reef</strong> at the end of this guide. Sign in, or complete signup if a place is available. The destination remains the existing Add files workflow.</li>
+<li>Choose <strong>Personal</strong> for your first check. Before uploading, confirm the destination. Shared-space files are visible to that space's members and their connected assistants; storage is charged to the space owner.</li>
+<li>Choose your PDF, review the selection and select <strong>Add 1 file</strong>. Cancel before submitting if the destination or document is wrong.</li>
+<li>After a Personal upload, choose <strong>Ask about your file</strong>. Wait for reading to finish; use <strong>Check files again</strong> if the readable source has not appeared. Check that the selected source is your intended file, especially after refreshing.</li>
+</ol>
+<p>An assistant can also offer Reef's existing upload-link form. Review its destination before selecting a file. That form was exercised with synthetic local tests; the live example here used the browser Add files path.</p>
+<p>You need only one connected assistant. Use <a href="/docs">Reef's connection reference</a> or the connection instructions in the app. The observed answer used Codex CLI; other assistants' plans, administrator permissions and interfaces vary. OpenAI documents <a href="https://developers.openai.com/codex/mcp/">Codex MCP connections</a>; this guide does not certify Claude or ChatGPT consumer screens.</p>
+<h2 id="a-repeatable-two-page-example">A repeatable two-page example</h2>
+<p>To rehearse without private information, make a two-page PDF in your usual document editor using this invented text. It is a practice exercise, not a real equipment or safety policy.</p>
+<div class="table-scroll" role="region" aria-label="Comparison checklist" tabindex="0"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Text to save</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 — Equipment checkout</td>
+<td>Return the violet lantern to shelf 7 by 16:30 on Friday.</td>
+</tr>
+<tr>
+<td>2 — Spare equipment</td>
+<td>Ask the practice coordinator for a spare lantern before the next rehearsal.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keep the page labels visible, especially if you create an image-only scan. Open the saved file in Reef and inspect the original before testing the assistant. In our live desktop check, the readable original downloaded correctly and its bytes matched the uploaded fixture. This does not establish that every provider citation will open the right page automatically.</p>
+<h2 id="ask-in-a-fresh-conversation">Ask in a fresh conversation</h2>
+<p>Once the file is readable, start a new conversation with your connected assistant. Ask it to retrieve from Reef, rather than rely on the current chat:</p>
+<blockquote>
+<p>In the Lantern practice manual I saved to Reef, where and by when must the violet lantern be returned? Find the saved file and cite its source and page.</p>
+</blockquote>
+<p>Do not include the expected shelf or deadline in your question. In the observed fresh Codex session, Reef recall found the saved scan and the answer identified <strong>shelf 7, by 16:30 on Friday, page 1</strong>. A separate source-directed session also read the readable PDF and returned that answer.</p>
+<p>Now check three things yourself:</p>
+<ul>
+<li><strong>Source:</strong> Is it the document you intended, rather than a similarly named file?</li>
+<li><strong>Passage:</strong> Does the original actually contain the shelf, time and weekday?</li>
+<li><strong>Page:</strong> Can you locate that passage in the original? A citation alone is not proof.</li>
+</ul>
+<p>Only confirm a useful answer after comparing it with the source. If the answer is wrong or missing, keep that result visible and try the recovery steps below. For a smaller exercise before uploading, <a href="/guides/check-an-answer">check one saved fact</a>.</p>
+<h2 id="what-readable-and-scanned-pdfs-mean">What readable and scanned PDFs mean</h2>
+<p>A PDF with a usable text layer can be read directly. Reef can also use OCR for image-only scans when reading is enabled. Both versions of the clean two-page Lantern fixture were successfully processed, including a live scanned upload. Handwriting, low-quality images, unusual layouts and languages can produce different results.</p>
+<p>The scanned recall result in our test contained OCR for both pages and printed page labels, but its structured page field was empty. The assistant inferred page 1 from those labels. We did not test clicking that citation in a provider interface. <strong>Do not assume OCR search is always indexed page by page.</strong> Open the original and locate the passage yourself.</p>
+<p>Readable status is also different from search readiness. During the live exercise, the interface showed the scan ready while account-wide indexing still had a pending job; indexing cleared before the successful recall. If a freshly readable file is not found yet, wait and retry a new retrieval before drawing a conclusion.</p>
+<h2 id="storage-and-upload-allowances-are-different">Storage and upload allowances are different</h2>
+<p>Limits below were checked against deployed app/worker settings on <strong>1 January 2027</strong>. The app shows your account's actual storage allowance and remaining space; individual allowances can differ.</p>
+<div class="table-scroll" role="region" aria-label="Comparison checklist" tabindex="0"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 MB per raw file</td>
+<td>100,000,000 bytes for the uploaded original. A small PDF can still contain many pages.</td>
+</tr>
+<tr>
+<td>5 GB default account storage</td>
+<td>5,000,000,000 bytes for current owned content, including stored originals. This is the default, also observed on the synthetic test account—not a separate allowance for each file or space.</td>
+</tr>
+<tr>
+<td>5 GB public-account upload turnover per rolling 14 days</td>
+<td>Counts accepted raw uploads over time, independently of storage. Deleting a file frees current storage but does not refund this allowance.</td>
+</tr>
+<tr>
+<td>Shared public upload limits</td>
+<td>60 GB accepted uploads per rolling 14 days and 10 GB per UTC day across public accounts. Other accounts can use shared capacity; these are not extra personal allowances.</td>
+</tr>
+<tr>
+<td>Reading limits</td>
+<td>Up to 200 pages per file and 20,000 characters per page; a 60-second per-page timeout and 2,000 read pages per person per day. Processing is asynchronous and may pause or stop before the full document is usable.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Request, concurrent-work and provider limits also apply. When Reef supplies a retry time, wait for it; repeatedly submitting the same file is not a way around a limit. None of these values promises a completion time or unlimited model use.</p>
+<h2 id="recover-without-trusting-an-incomplete-answer">Recover without trusting an incomplete answer</h2>
+<div class="table-scroll" role="region" aria-label="Comparison checklist" tabindex="0"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upload refused: size, storage or allowance</td>
+<td>Read the displayed reason. Check your account allowance, use a smaller source if appropriate, or wait for the stated retry time. Removing content does not reset rolling upload turnover.</td>
+</tr>
+<tr>
+<td>Waiting or still processing</td>
+<td>Leave the original stored and check again later. A daily reading allowance can pause work; do not keep uploading duplicates.</td>
+</tr>
+<tr>
+<td>Partly read</td>
+<td>Check which pages are available. Do not rely on an answer about pages that were not read; split a long document into useful smaller parts if needed and within your allowance.</td>
+</tr>
+<tr>
+<td>Unreadable or encrypted</td>
+<td>Keep the original as the reference. If you have permission, export an unlocked readable PDF or a clearer scan and upload it again. A timeout is a failed attempt, not proof that the content was read.</td>
+</tr>
+<tr>
+<td>Stored but no readable text</td>
+<td>Upload success only proves storage. Reading may be unavailable or disabled; inspect the original and do not claim a retrieval test succeeded.</td>
+</tr>
+<tr>
+<td>Wrong answer or no result</td>
+<td>Check the selected file, indexing delay and exact source passage. Ask for a new Reef retrieval; compare the response again instead of coaching the expected answer into it.</td>
+</tr>
+<tr>
+<td>Removed file, revoked access or expired download link</td>
+<td>Reopen the source through Reef for a current authorized link. If access is no longer available, ask the owner or use another source you may access; an old citation does not grant permission.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-this-demonstration-establishes">What this demonstration establishes</h2>
+<p>The live evidence covers an existing authorized synthetic account, desktop browser uploads, readable/scanned processing, readable-original verification, and fresh Codex retrieval with a correct source-cited answer. Local tests additionally cover upload-link forms, partial reading, encrypted files, disabled reading, quotas and recovery. Phone-width layouts were tested; physical phone file pickers and installed PWA behavior were not.</p>
+<p>The example does not establish a new-account signup trial, every provider, perfect scan accuracy, human usefulness votes or return visits. Start with one harmless file and one assistant, then decide whether the answer is useful by checking the source.</p>
+<h2 id="limits">Client and plan limits</h2><ul><li>Requires Reef access and one connected assistant; signup depends on current availability.</li><li>Live answer evidence uses Codex CLI with an existing synthetic account, not every provider or a new signup.</li><li>OCR accuracy and page citations need source checking; physical phone/PWA and consumer-provider interfaces were not validated.</li></ul><h2 id="sources">Sources</h2><ul><li><a href="/docs">Canonical Reef connection reference</a></li><li><a href="/privacy">Evidence scope and privacy</a></li><li><a href="/docs#memory-files">Reef file reference</a></li><li><a href="https://developers.openai.com/codex/mcp/">Official Codex MCP connection reference</a></li></ul><section class="next" aria-label="Next step"><a class="button" href="/app/add?entry=guide-pdf">Add a PDF to Reef</a><p class="muted">Sign in to continue. New accounts depend on current access availability; an invitation may be needed.</p></section></article></div>
+</main>
+<footer><a href="/">Reef</a><a href="/guides" aria-current="page">Guides</a><a href="/comparisons">Comparisons</a><a href="/changelog">Changelog</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+</body>
+</html>

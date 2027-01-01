@@ -108,3 +108,32 @@ test("home and docs expose crawlable guide navigation", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
+
+for (const width of [1280, 390]) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`PDF guide preserves readable evidence and action at ${width} ${theme}`, async ({ page, browserName }, testInfo) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.goto(`${origin}/guides`);
+      await page.getByRole("searchbox").fill("PDF");
+      await page.getByRole("link", { name: "Upload a PDF once and ask your assistant about it later" }).click();
+      await expect(page).toHaveURL(`${origin}/guides/pdf-later-answer`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Upload a PDF once and ask your assistant about it later");
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://reefwith.me/guides/pdf-later-answer");
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.screenshot({ path: testInfo.outputPath(`pdf-${width}-${theme}.png`) });
+      await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+      await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("main")).toBeFocused();
+      if (width === 390) await page.getByText("On this page", { exact: true }).click();
+      await page.getByRole("link", { name: "Recover without trusting an incomplete answer", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Recover without trusting an incomplete answer" })).toBeInViewport();
+      await page.screenshot({ path: testInfo.outputPath(`pdf-recovery-${width}-${theme}.png`) });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await expect(page.getByRole("link", { name: "Add a PDF to Reef", exact: true })).toHaveAttribute("href", "/app/add?entry=guide-pdf");
+      await expect(page.getByRole("link", { name: "Add a PDF to Reef", exact: true })).toHaveCount(1);
+    });
+  }
+}
