@@ -1,5 +1,10 @@
 # Discovery baseline and editorial evidence · 30 December 2026
 
+The [1 January 2027 follow-up](../discovery-2027-01-01/README.md) resolves the
+Search Console access gap and records the actual sitemap receipt, dated
+indexing/performance baseline and URL Inspection results. The older unknowns
+below describe this document's original observation date.
+
 This records observations for RUG-239. It contains no traffic estimates, keyword volumes, rank forecasts, customer outcomes or live connector claims.
 
 ## Existing publishing and search assets

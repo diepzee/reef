@@ -1,5 +1,10 @@
 # RUG-246 directory readiness audit
 
+Current follow-up: [1 January 2027 evidence and submission packet](../discovery-2027-01-01/README.md)
+records actual Claude changes requested, the package filename repair, current
+Glama/Registry state and remaining owner decisions. The observations below are
+the dated preparation baseline, not the current portal status.
+
 **30 December 2026 — preparation only, no submission authorization.** Repository
 Initial evidence baseline: PR #429 head `8179ad5bd979a93f8f20eaa04e527471c3f5be6f`.
 Independent docs/packaging review now uses main

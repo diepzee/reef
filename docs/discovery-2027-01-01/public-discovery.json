@@ -1,0 +1,219 @@
+{
+  "checked_at_utc": "2027-01-01T21:16:31.309940+00:00",
+  "sitemap": {
+    "url": "https://reefwith.me/sitemap.xml",
+    "final_url": "https://reefwith.me/sitemap.xml",
+    "status": 200,
+    "canonical": [],
+    "meta_robots": [],
+    "x_robots_tag": [],
+    "h1_count": 0,
+    "support_mailto_present": false
+  },
+  "sitemap_urls": [
+    "https://reefwith.me/",
+    "https://reefwith.me/docs",
+    "https://reefwith.me/changelog",
+    "https://reefwith.me/privacy",
+    "https://reefwith.me/terms",
+    "https://reefwith.me/comparisons",
+    "https://reefwith.me/comparisons/evaluate-memory-tools",
+    "https://reefwith.me/guides",
+    "https://reefwith.me/guides/check-an-answer"
+  ],
+  "checks": [
+    {
+      "url": "https://reefwith.me/",
+      "final_url": "https://reefwith.me/",
+      "status": 200,
+      "canonical": [
+        "https://reefwith.me/"
+      ],
+      "meta_robots": [],
+      "x_robots_tag": [],
+      "h1_count": 1,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/docs",
+      "final_url": "https://reefwith.me/docs",
+      "status": 200,
+      "canonical": [
+        "https://reefwith.me/docs"
+      ],
+      "meta_robots": [],
+      "x_robots_tag": [],
+      "h1_count": 1,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/changelog",
+      "final_url": "https://reefwith.me/changelog",
+      "status": 200,
+      "canonical": [
+        "https://reefwith.me/changelog"
+      ],
+      "meta_robots": [],
+      "x_robots_tag": [],
+      "h1_count": 1,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/privacy",
+      "final_url": "https://reefwith.me/privacy",
+      "status": 200,
+      "canonical": [
+        "https://reefwith.me/privacy"
+      ],
+      "meta_robots": [],
+      "x_robots_tag": [],
+      "h1_count": 1,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/terms",
+      "final_url": "https://reefwith.me/terms",
+      "status": 200,
+      "canonical": [
+        "https://reefwith.me/terms"
+      ],
+      "meta_robots": [],
+      "x_robots_tag": [],
+      "h1_count": 1,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/comparisons",
+      "final_url": "https://reefwith.me/comparisons",
+      "status": 200,
+      "canonical": [
+        "https://reefwith.me/comparisons"
+      ],
+      "meta_robots": [
+        "index, follow"
+      ],
+      "x_robots_tag": [],
+      "h1_count": 1,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/comparisons/evaluate-memory-tools",
+      "final_url": "https://reefwith.me/comparisons/evaluate-memory-tools",
+      "status": 200,
+      "canonical": [
+        "https://reefwith.me/comparisons/evaluate-memory-tools"
+      ],
+      "meta_robots": [
+        "index, follow"
+      ],
+      "x_robots_tag": [],
+      "h1_count": 1,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/guides",
+      "final_url": "https://reefwith.me/guides",
+      "status": 200,
+      "canonical": [
+        "https://reefwith.me/guides"
+      ],
+      "meta_robots": [
+        "index, follow"
+      ],
+      "x_robots_tag": [],
+      "h1_count": 1,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/guides/check-an-answer",
+      "final_url": "https://reefwith.me/guides/check-an-answer",
+      "status": 200,
+      "canonical": [
+        "https://reefwith.me/guides/check-an-answer"
+      ],
+      "meta_robots": [
+        "index, follow"
+      ],
+      "x_robots_tag": [],
+      "h1_count": 1,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/robots.txt",
+      "final_url": "https://reefwith.me/robots.txt",
+      "status": 200,
+      "canonical": [],
+      "meta_robots": [],
+      "x_robots_tag": [],
+      "h1_count": 0,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/app/connect?entry=directory-mcp",
+      "final_url": "https://reefwith.me/app/connect?entry=directory-mcp",
+      "status": 200,
+      "canonical": [],
+      "meta_robots": [
+        "noindex, follow"
+      ],
+      "x_robots_tag": [],
+      "h1_count": 0,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/app/connect?entry=directory-claude",
+      "final_url": "https://reefwith.me/app/connect?entry=directory-claude",
+      "status": 200,
+      "canonical": [],
+      "meta_robots": [
+        "noindex, follow"
+      ],
+      "x_robots_tag": [],
+      "h1_count": 0,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/app/connect?entry=directory-chatgpt",
+      "final_url": "https://reefwith.me/app/connect?entry=directory-chatgpt",
+      "status": 200,
+      "canonical": [],
+      "meta_robots": [
+        "noindex, follow"
+      ],
+      "x_robots_tag": [],
+      "h1_count": 0,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/guides/pdf-later-answer",
+      "final_url": "https://reefwith.me/guides/pdf-later-answer",
+      "status": 404,
+      "canonical": [],
+      "meta_robots": [],
+      "x_robots_tag": [],
+      "h1_count": 0,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/apple-touch-icon.png",
+      "final_url": "https://reefwith.me/apple-touch-icon.png",
+      "status": 200,
+      "canonical": [],
+      "meta_robots": [],
+      "x_robots_tag": [],
+      "h1_count": 0,
+      "support_mailto_present": false
+    },
+    {
+      "url": "https://reefwith.me/favicon.svg",
+      "final_url": "https://reefwith.me/favicon.svg",
+      "status": 200,
+      "canonical": [],
+      "meta_robots": [],
+      "x_robots_tag": [],
+      "h1_count": 0,
+      "support_mailto_present": false
+    }
+  ],
+  "robots_text": "# reef's crawl policy.\n#\n# Search engines and the AI answer engines are welcome to read the site and\n# cite it. Being findable from inside an assistant is the point of a product\n# that lives inside one, so the grounding crawlers are let in deliberately.\n# Training on the content is a different ask, and is not granted: the\n# Content-Signal below says so, and the training-only crawlers are refused\n# by name underneath it.\n#\n# Cloudflare can serve its own managed robots.txt at the edge, which shadows\n# this file entirely. If AI crawlers are still refused after a deploy, the\n# block is in the Cloudflare dashboard, not here.\n\nUser-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\nDisallow: /api/\n\n# Training-only crawlers, refused to match ai-train=no above.\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Bytespider\nDisallow: /\n\nUser-agent: Amazonbot\nDisallow: /\n\nUser-agent: meta-externalagent\nDisallow: /\n\nSitemap: https://reefwith.me/sitemap.xml\n"
+}
