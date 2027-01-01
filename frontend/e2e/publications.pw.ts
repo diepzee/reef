@@ -14,13 +14,13 @@ test.beforeAll(async () => {
   // Python handlers and canonical/404 rules are exercised by the ASGI tests.
   server = createServer(async (req, res) => {
     const path = new URL(req.url!, "http://test").pathname;
-    const filename = routes[path] ?? ({ "/": "index.html", "/docs": "docs.html" } as Record<string, string>)[path]
+    const filename = routes[path] ?? ({ "/": "index.html", "/docs": "docs.html", "/guides/samples/lantern-practice.pdf": "publications/samples/lantern-practice.pdf" } as Record<string, string>)[path]
       ?? (/^\/site\/[a-z0-9.-]+$/.test(path) ? path.slice(6) : undefined);
     try {
       const file = path === "/favicon.svg" ? resolve(root, "frontend/public/reef.svg") : filename ? resolve(root, "site", filename) : "";
       const bytes = await readFile(file);
-      const type = file.endsWith(".css") ? "text/css" : file.endsWith(".js") ? "text/javascript" : file.endsWith(".svg") ? "image/svg+xml" : file.endsWith(".woff2") ? "font/woff2" : "text/html";
-      res.writeHead(200, { "content-type": type });
+      const type = file.endsWith(".pdf") ? "application/pdf" : file.endsWith(".css") ? "text/css" : file.endsWith(".js") ? "text/javascript" : file.endsWith(".svg") ? "image/svg+xml" : file.endsWith(".woff2") ? "font/woff2" : "text/html";
+      res.writeHead(200, { "content-type": type, ...(type === "application/pdf" ? { "content-disposition": 'attachment; filename="reef-lantern-practice.pdf"' } : {}) });
       res.end(type === "text/html" ? bytes.toString().replace("__DOOR__", "<p>Synthetic preview: access may require an invitation.</p>") : bytes);
     } catch { res.writeHead(404); res.end("Not found"); }
   });
@@ -128,12 +128,17 @@ for (const width of [1280, 390]) {
       await page.keyboard.press("Enter");
       await expect(page.locator("main")).toBeFocused();
       if (width === 390) await page.getByText("On this page", { exact: true }).click();
-      await page.getByRole("link", { name: "Recover without trusting an incomplete answer", exact: true }).click();
-      await expect(page.getByRole("heading", { name: "Recover without trusting an incomplete answer" })).toBeInViewport();
+      await page.getByRole("link", { name: "When a file or answer needs attention", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "When a file or answer needs attention" })).toBeInViewport();
       await page.screenshot({ path: testInfo.outputPath(`pdf-recovery-${width}-${theme}.png`) });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await expect(page.getByRole("link", { name: "Add a PDF to Reef", exact: true })).toHaveAttribute("href", "/app/add?entry=guide-pdf");
       await expect(page.getByRole("link", { name: "Add a PDF to Reef", exact: true })).toHaveCount(1);
+      const sample = page.getByRole("link", { name: "Download the Lantern practice manual (PDF, 3 KB)", exact: true });
+      await expect(sample).toHaveAttribute("href", "/guides/samples/lantern-practice.pdf");
+      const download = page.waitForEvent("download");
+      await sample.click();
+      expect((await download).suggestedFilename()).toBe("reef-lantern-practice.pdf");
     });
   }
 }

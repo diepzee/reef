@@ -5,12 +5,14 @@ uv run python -m unittest discover -s tests/publishing -v
 The normal pytest run discovers these tests too.
 """
 
+import hashlib
 import importlib.util
 import json
 import re
 import shutil
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
@@ -18,6 +20,7 @@ from xml.etree import ElementTree
 
 import httpx
 from fastmcp import FastMCP
+from pypdf import PdfReader
 
 from reef.config import get_settings
 from reef.web.static import register_static_routes
@@ -63,7 +66,9 @@ class BuildTests(unittest.TestCase):
         builder.build(self.root)
         self.assertEqual(builder.build(self.root, check=True), [])
         combined = "".join(
-            file.read_text() for file in (self.root / "site/publications").rglob("*.*")
+            file.read_text()
+            for file in (self.root / "site/publications").rglob("*.*")
+            if file.suffix in {".html", ".json"}
         )
         self.assertNotIn("Private draft marker", combined)
         self.assertNotIn("unreviewed-draft", combined)
@@ -82,6 +87,11 @@ class BuildTests(unittest.TestCase):
             (self.root / "site/publications/comparisons/index.html").exists()
         )
         self.assertNotIn("/comparisons/", (self.root / "site/sitemap.xml").read_text())
+
+    def test_missing_sample_stops_article_build(self):
+        (self.root / "site/publications/samples/lantern-practice.pdf").unlink()
+        with self.assertRaisesRegex(ValueError, "Unavailable public sample"):
+            builder.build(self.root)
 
     def test_bad_metadata_fails_before_writing(self):
         for field, value in [
@@ -177,6 +187,68 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
                     redirect = await self.client.get(alias)
                     self.assertEqual(redirect.status_code, 301)
                     self.assertEqual(redirect.headers["location"], route)
+
+    async def test_only_reviewed_synthetic_sample_downloads_and_is_not_indexed(self):
+        path = "/guides/samples/lantern-practice.pdf"
+        response = await self.client.get(path)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], "application/pdf")
+        self.assertEqual(response.headers["x-robots-tag"], "noindex")
+        self.assertEqual(response.headers["cache-control"], "no-cache")
+        self.assertEqual(
+            response.headers["content-disposition"],
+            'attachment; filename="reef-lantern-practice.pdf"',
+        )
+        self.assertEqual(
+            hashlib.sha256(response.content).hexdigest(),
+            "5bc18d84fab886ea32917d2c8d046d96dfa1e51eb6028ed6d7398e5e269da9ad",
+        )
+        pdf = PdfReader(BytesIO(response.content))
+        self.assertEqual(len(pdf.pages), 2)
+        self.assertEqual(pdf.metadata.author, "Reef documentation synthetic fixture")
+        self.assertEqual(pdf.metadata.title, "Lantern practice manual - synthetic")
+        self.assertFalse(pdf.attachments)
+        self.assertFalse({"/OpenAction", "/AA", "/Names"} & pdf.trailer["/Root"].keys())
+        for page in pdf.pages:
+            self.assertNotIn("/Annots", page)
+            self.assertIn("synthetic", page.extract_text().lower())
+        self.assertNotIn(path, (self.site / "sitemap.xml").read_text())
+        alias = await self.client.get("/site/publications/samples/lantern-practice.pdf")
+        self.assertEqual(alias.status_code, 301)
+        self.assertEqual(alias.headers["location"], path)
+        (self.site / "publications/samples/unreviewed.pdf").write_bytes(
+            response.content
+        )
+        for denied in (
+            "/guides/samples/",
+            "/guides/samples/unreviewed.pdf",
+            "/site/publications/samples/unreviewed.pdf",
+            "/guides/samples/%2e%2e/%2e%2e/docs/content-wave/fixtures/lantern-scanned.pdf",
+        ):
+            self.assertEqual((await self.client.get(denied)).status_code, 404)
+        # Withdrawing the article also withdraws the explicit sample and raw alias.
+        routes_file = self.site / "publications/routes.json"
+        routes = json.loads(routes_file.read_text())
+        routes.pop("/guides/pdf-later-answer")
+        routes_file.write_text(json.dumps(routes))
+        self.assertEqual((await self.client.get(path)).status_code, 404)
+        self.assertEqual(
+            (
+                await self.client.get("/site/publications/samples/lantern-practice.pdf")
+            ).status_code,
+            404,
+        )
+
+    async def test_sample_symlink_cannot_escape_the_site(self):
+        sample = self.site / "publications/samples/lantern-practice.pdf"
+        sample.unlink()
+        outside = Path(self.tmp.name) / "private.pdf"
+        outside.write_bytes(b"not public")
+        sample.symlink_to(outside)
+        self.assertEqual(
+            (await self.client.get("/guides/samples/lantern-practice.pdf")).status_code,
+            404,
+        )
 
     async def test_unknown_draft_and_source_routes_are_not_public(self):
         for path in (

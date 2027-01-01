@@ -15,6 +15,11 @@ from starlette.responses import (
 
 from reef.config import get_settings
 
+# One reviewed synthetic download, gated by its published article. No directory listing.
+_SAMPLE_ROUTE = "/guides/samples/lantern-practice.pdf"
+_SAMPLE_FILE = "publications/samples/lantern-practice.pdf"
+_SAMPLE_ARTICLE = "/guides/pdf-later-answer"
+
 _ROUTE = re.compile(r"/(guides|comparisons)(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?")
 
 
@@ -42,7 +47,10 @@ def publication_asset(path: str) -> Response | None:
     path = posixpath.normpath(path)
     if not path.startswith("publications/"):
         return None
-    for route, filename in publication_routes().items():
+    routes = publication_routes()
+    if path == _SAMPLE_FILE and _SAMPLE_ARTICLE in routes:
+        return RedirectResponse(_SAMPLE_ROUTE, status_code=301)
+    for route, filename in routes.items():
         if path == filename:
             return RedirectResponse(route, status_code=301)
     return PlainTextResponse("Not Found", status_code=404)
@@ -54,10 +62,18 @@ async def publication(request: Request) -> Response:
     routes = publication_routes()
     if path.endswith("/") and path.rstrip("/") in routes:
         return RedirectResponse(path.rstrip("/"), status_code=301)
-    filename = routes.get(path)
+    sample = path == _SAMPLE_ROUTE and _SAMPLE_ARTICLE in routes
+    filename = _SAMPLE_FILE if sample else routes.get(path)
     base = Path(get_settings().web.site_dir).resolve()
     candidate = (base / filename).resolve() if filename else None
     if candidate and candidate.is_relative_to(base) and candidate.is_file():
+        if sample:
+            return FileResponse(
+                candidate,
+                media_type="application/pdf",
+                filename="reef-lantern-practice.pdf",
+                headers={"cache-control": "no-cache", "x-robots-tag": "noindex"},
+            )
         return FileResponse(
             candidate, media_type="text/html", headers={"cache-control": "no-cache"}
         )

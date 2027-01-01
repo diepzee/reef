@@ -63,7 +63,7 @@ class ContentDraftTests(unittest.TestCase):
             'href="https://reefwith.me/guides/pdf-later-answer"',
             "100,000,000 bytes",
             "rolling 14 days",
-            "structured page field was empty",
+            "/guides/samples/lantern-practice.pdf",
         ):
             self.assertIn(value, output)
         self.assertNotIn("/docs/content-wave/", output)
