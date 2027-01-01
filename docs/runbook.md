@@ -893,11 +893,11 @@ of optional onboarding/call analytics and does not change their switches.
 In EU project `wouterdurnez/reef`, create only this new alert:
 
 - Name: **Reef completed signups · owner**.
-- Check every **10 minutes**, look back **40 minutes**.
+- Check every **10 minutes**, look back **10 minutes**.
 - Notify **on every check with rows**, not only when rows first match.
 - Send to the existing **Reef backups · Wouter** email channel.
-- Description: **Completed signups in the last 40 minutes. Overlapping checks
-  repeat signups; counts are not new-since-last-email totals. No names or emails.**
+- Description: **Completed signups in the last 10 minutes. Grouped count and
+  signup times only; no names or emails. Best-effort telemetry, not exactly once.**
 
 ```sql
 SELECT count(*) AS completed_signups,
@@ -913,12 +913,14 @@ The aggregate counts every matching event, including multiple signups in the
 same check. Every-check mode keeps notifying while more people join; a
 first-match incident alert would hide later arrivals until it cleared. Expect
 grouped emails, not one email per person. With timely ingestion and normal
-scheduling, a signup appears at the next check and can recur in about four
-emails. Do not sum successive emails. The overlapping window tolerates some
-delayed ingestion, but this is **best effort, not exactly once or durable
-delivery**: telemetry loss, ingestion after the event is more than 40 minutes
-old, a process crash between commit and export, or an alert/channel outage can
-lose a notification. Export failure never rolls back a successful signup. If
+scheduling, a signup appears at the next check without deliberately overlapping
+windows. This is **best effort, not exactly once or durable delivery**:
+late ingestion, gaps between actual check windows, telemetry loss, a process
+crash between commit and export, or an alert/channel outage can lose a
+notification. Scheduler jitter or provider retries can still duplicate one.
+The ten-minute lookback avoids intentionally repeating an ordinary signup in
+four emails; it does not provide delayed-event catch-up. Export failure never
+rolls back a successful signup. If
 the test-account exclusion check fails, signup continues but notification is
 skipped; `reef.signup.notification_skipped` records that without identity or
 exception content. Accounts must be flagged as tests before first sign-in;
@@ -944,9 +946,10 @@ existing project telemetry configuration, overridden to the
 `signup-alert-drill` environment; never manufacture a production account or
 `reef.signup.completed` record. After the first scheduled check, verify the
 run has `test_events = 2`, a delivery to **Reef backups · Wouter**, and inbox
-receipt. A later check with rows must notify again, establishing that an
-already-firing alert does not suppress later checks. Disable only this
-temporary test alert after recording evidence, read it back, and confirm the
+receipt. Read back the every-check notification mode, which keeps future
+nonempty checks notifying instead of suppressing them as one continuing
+incident. Disable only this temporary test alert after the first observed
+delivery, read it back, and confirm the
 production and pre-existing alerts are unchanged. Record the new alert URL,
 query, mode, cadence, channel, readback and evidence in RUG-251. Until then,
 report configuration and delivery as pending, not completed.
