@@ -497,3 +497,93 @@ async def test_public_native_requests_share_workload_and_keep_status_available(
     # Invalid native authority is rejected before any workload reservation.
     assert (await api.get(ROOT + "/index")).status_code == 401
     assert await seed.fetchval("SELECT count(*) FROM workload_events") == 2
+
+
+@pytest.mark.parametrize(
+    "bound",
+    [
+        "person_minute",
+        "total_minute",
+        "person_day",
+        "total_day",
+        "person_active",
+        "total_active",
+        "accounting_unavailable",
+    ],
+)
+async def test_public_native_logout_recovers_without_work_allowance(
+    api, world, seed, monkeypatch, bound
+):
+    """Exhausted ordinary work cannot prevent authenticated self-revocation."""
+    from test_workload import acquire_as
+
+    from reef import workload
+    from reef.access import Principal
+    from reef.config import get_settings
+
+    first, _ = await sign_in(api, world[0])
+    second, _ = await sign_in(api, world[0])
+    await seed.execute(
+        "UPDATE persons SET joined_open_door=true WHERE id=$1", world[0].id
+    )
+    settings = get_settings().workload
+    monkeypatch.setattr(settings, "enabled", True)
+    if bound == "accounting_unavailable":
+
+        async def unavailable(*args, **kwargs):
+            raise RuntimeError("synthetic accounting outage")
+
+        monkeypatch.setattr(workload, "_query", unavailable)
+    else:
+        monkeypatch.setattr(settings, bound, 1)
+        assert "id" in await acquire_as(Principal(world[0].id, world[0].email))
+    refused = await api.get(
+        ROOT + "/index", headers=authorization(first["access_token"])
+    )
+    assert refused.status_code == (503 if bound == "accounting_unavailable" else 429)
+    # The exemption does not include refresh or revoking a different device.
+    assert (
+        await api.post(
+            ROOT + "/refresh", headers=authorization(second["refresh_token"])
+        )
+    ).status_code == refused.status_code
+    assert (
+        await api.delete(
+            ROOT + "/me/devices/" + second["device_id"],
+            headers=authorization(first["access_token"]),
+        )
+    ).status_code == refused.status_code
+    events_before = await seed.fetchval("SELECT count(*) FROM workload_events")
+    leases_before = await seed.fetchval("SELECT count(*) FROM workload_leases")
+    # The recovery exemption still requires this device's renewal authority.
+    for headers in ({}, authorization(first["access_token"])):
+        assert (await api.post(ROOT + "/logout", headers=headers)).status_code == 401
+    logged_out = await api.post(
+        ROOT + "/logout", headers=authorization(first["refresh_token"])
+    )
+    assert logged_out.status_code == 200
+    assert await seed.fetchval(
+        "SELECT revoked_at IS NOT NULL FROM browser_sessions WHERE id=$1",
+        UUID(first["device_id"]),
+    )
+    assert not await seed.fetchval(
+        "SELECT revoked_at IS NOT NULL FROM browser_sessions WHERE id=$1",
+        UUID(second["device_id"]),
+    )
+    assert await seed.fetchval("SELECT count(*) FROM workload_events") == events_before
+    assert await seed.fetchval("SELECT count(*) FROM workload_leases") == leases_before
+    # Neither a retried logout nor renewal can restore a revoked device.
+    for path in ("/logout", "/refresh"):
+        assert (
+            await api.post(ROOT + path, headers=authorization(first["refresh_token"]))
+        ).status_code == 401
+    monkeypatch.setattr(settings, "enabled", False)
+    assert (
+        await api.post(ROOT + "/refresh", headers=authorization(first["refresh_token"]))
+    ).status_code == 401
+    assert (
+        await api.get(ROOT + "/me", headers=authorization(first["access_token"]))
+    ).status_code == 401
+    assert (
+        await api.get(ROOT + "/me", headers=authorization(second["access_token"]))
+    ).status_code == 200

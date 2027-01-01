@@ -74,7 +74,10 @@ request returns `429 rate_limited` with `Retry-After`, or
 `503 workload_unavailable` when admission cannot be checked. Identity and
 storage status retain their separate bounded allowance; changing clients does
 not create a fresh public budget. Existing upload size and account storage limits
-still apply.
+still apply. Authenticated self-logout remains available when those work
+allowances are exhausted or workload accounting is unavailable; it still checks
+the current account epoch and device before committing revocation. This recovery
+exemption does not apply to renewal, other device mutations or content writes.
 
 Native note saves require `expected_version`, including `0` for initial creation.
 A stale save returns `409 version_conflict`; preserve the local draft and read the

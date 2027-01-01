@@ -262,12 +262,25 @@ def _optional_int(payload: dict, key: str) -> int | None:
     return value
 
 
-def _work_scope(request: Request, principal: Principal, handler: Callable):
+def _work_scope(
+    request: Request,
+    principal: Principal,
+    handler: Callable,
+    *,
+    native_kind: str | None = None,
+):
     """Keep recovery separate and classify polling without trusting caller hints."""
     from reef.web.workload import status_request
 
     if handler.__name__ == "_delete_account":
         return nullcontext()
+    if native_kind == "refresh":
+        from reef.web.routes_native import logout
+
+        # Only authenticated self-revocation is recovery, never arbitrary writes.
+        # The API wrapper has already checked the epoch and stored device.
+        if handler is logout:
+            return nullcontext()
     kind = (
         "export"
         if handler.__name__ in {"_export", "_dump"}
@@ -380,12 +393,16 @@ def api(
                         )
                     if not own_transactions:
                         await reservations.enter_async_context(
-                            _work_scope(request, principal, handler)
+                            _work_scope(
+                                request, principal, handler, native_kind=native_kind
+                            )
                         )
                         result = await handler(request, principal)
                 if own_transactions:
                     await reservations.enter_async_context(
-                        _work_scope(request, principal, handler)
+                        _work_scope(
+                            request, principal, handler, native_kind=native_kind
+                        )
                     )
                     result = await handler(request, principal)
             return principal, epoch, result
