@@ -874,6 +874,83 @@ On an alert:
    version in Railway. First check that its code works with the migrated
    database.
 
+### Owner signup alerts (RUG-251)
+
+**Deployment/configuration status:** the code adds `reef.signup.completed`;
+the new alert and delivery drill still need to be configured and verified in
+Logfire after merge/deployment. No signup alert is enabled by this PR. Existing
+backup and tool-failure alerts are unchanged.
+
+One anonymous event is queued for a successful public admission or an invited
+person's first identity binding. It is emitted only after the enclosing
+transaction commits, including personal-space and browser-device setup where
+applicable. Pending invitations, subsequent sign-ins, membership additions,
+refusals, flagged test accounts and rolled-back attempts do not emit it.
+Deadlock retries discard the failed attempt's callback. The event carries no
+custom fields: only its timestamp and normal service metadata. It is independent
+of optional onboarding/call analytics and does not change their switches.
+
+In EU project `wouterdurnez/reef`, create only this new alert:
+
+- Name: **Reef completed signups · owner**.
+- Check every **10 minutes**, look back **40 minutes**.
+- Notify **on every check with rows**, not only when rows first match.
+- Send to the existing **Reef backups · Wouter** email channel.
+- Description: **Completed signups in the last 40 minutes. Overlapping checks
+  repeat signups; counts are not new-since-last-email totals. No names or emails.**
+
+```sql
+SELECT count(*) AS completed_signups,
+  min(start_timestamp) AS first_signup_at,
+  max(start_timestamp) AS latest_signup_at
+FROM records
+WHERE service_name = 'reef' AND message = 'reef.signup.completed'
+  AND deployment_environment = 'production'
+HAVING count(*) > 0
+```
+
+The aggregate counts every matching event, including multiple signups in the
+same check. Every-check mode keeps notifying while more people join; a
+first-match incident alert would hide later arrivals until it cleared. Expect
+grouped emails, not one email per person. With timely ingestion and normal
+scheduling, a signup appears at the next check and can recur in about four
+emails. Do not sum successive emails. The overlapping window tolerates some
+delayed ingestion, but this is **best effort, not exactly once or durable
+delivery**: telemetry loss, ingestion after the event is more than 40 minutes
+old, a process crash between commit and export, or an alert/channel outage can
+lose a notification. Export failure never rolls back a successful signup. If
+the test-account exclusion check fails, signup continues but notification is
+skipped; `reef.signup.notification_skipped` records that without identity or
+exception content. Accounts must be flagged as tests before first sign-in;
+later reclassification cannot retract an already exported event.
+
+**Isolated delivery verification, still pending:** first read back all existing
+alert settings. Create a temporary, clearly labelled **TEST — Reef signup
+notification drill** alert using the same cadence, window and existing owner
+channel, with this isolated query:
+
+```sql
+SELECT count(*) AS test_events,
+  min(start_timestamp) AS first_test_at,
+  max(start_timestamp) AS latest_test_at
+FROM records
+WHERE service_name = 'reef' AND message = 'reef.signup.alert_drill'
+  AND deployment_environment = 'signup-alert-drill'
+HAVING count(*) > 0
+```
+
+Emit two fixed `reef.signup.alert_drill` records a few seconds apart using the
+existing project telemetry configuration, overridden to the
+`signup-alert-drill` environment; never manufacture a production account or
+`reef.signup.completed` record. After the first scheduled check, verify the
+run has `test_events = 2`, a delivery to **Reef backups · Wouter**, and inbox
+receipt. A later check with rows must notify again, establishing that an
+already-firing alert does not suppress later checks. Disable only this
+temporary test alert after recording evidence, read it back, and confirm the
+production and pre-existing alerts are unchanged. Record the new alert URL,
+query, mode, cadence, channel, readback and evidence in RUG-251. Until then,
+report configuration and delivery as pending, not completed.
+
 ### Backup alerts and recovery drills
 
 **Logfire alerts (RUG-107).** In the EU project `wouterdurnez/reef`, set up a

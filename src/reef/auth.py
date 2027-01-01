@@ -2,7 +2,7 @@
 
 import os
 
-from reef import onboarding
+from reef import onboarding, signup_alerts
 from reef.access import AccessDenied, Principal, arm
 from reef.config import get_settings
 from reef.identity import bind_subject, person_by_email, person_by_subject
@@ -76,6 +76,7 @@ async def principal_from_claims(
     await arm(principal)
     await ensure_personal_space(identity.person_id, identity.email)
     await onboarding.identify(principal, signup_attempt, new=True)
+    await signup_alerts.after_signup(principal)
     return principal
 
 
