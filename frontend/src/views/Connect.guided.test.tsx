@@ -107,6 +107,7 @@ test("the fact path works without Jumpstart", async () => {
   show();
   await waitFor(() => expect(openStep()).toBe("Give Reef something to remember"));
   expect(screen.getByLabelText("One fact to remember")).toBeDefined();
+  expect(screen.getByRole("link", { name: "Ask about a file" }).getAttribute("href")).toBe("/add?entry=guide-pdf");
   expect(stops()).toEqual(["Save", "Connect", "Check", "Memory (optional)"]);
   expect(screen.getByText("Load my reef index.")).toBeDefined();
   // Nothing can be known, so the page does not claim to be waiting.
@@ -118,6 +119,7 @@ test("with Jumpstart a file can be chosen instead", async () => {
   status = { tracked: true, connected: false, started: false };
   show();
   fireEvent.click(await screen.findByRole("button", { name: "Use a file" }));
+  expect(screen.queryByRole("link", { name: "Ask about a file" })).toBeNull();
   expect(screen.getByRole("button", { name: "Choose files" })).toBeDefined();
   await waitFor(() => expect(openStep()).toBe("Give Reef something to remember"));
 });

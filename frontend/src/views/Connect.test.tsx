@@ -17,6 +17,8 @@ import {
   waitFor,
 } from "@testing-library/react";
 
+import { MemoryRouter } from "react-router-dom";
+
 import Connect from "./Connect";
 
 /** What the fake clipboard was last given. */
@@ -42,12 +44,12 @@ beforeEach(() => {
 afterEach(cleanup);
 
 test("the endpoint comes from the current origin, never a written-down host", () => {
-  render(<Connect />);
+  render(<MemoryRouter><Connect /></MemoryRouter>);
   expect(screen.getByText(`${window.location.origin}/mcp`)).toBeDefined();
 });
 
 test("copying puts the endpoint on the clipboard and says so", async () => {
-  render(<Connect />);
+  render(<MemoryRouter><Connect /></MemoryRouter>);
   fireEvent.click(screen.getByLabelText("Copy address"));
   await waitFor(() => expect(screen.getByLabelText("Copied")).toBeDefined());
   expect(written).toEqual([`${window.location.origin}/mcp`]);
@@ -57,7 +59,7 @@ test("a refused clipboard leaves the engram usable, not stuck", async () => {
   // Browsers refuse this on insecure origins. The URL is on screen and
   // selectable regardless, so the only wrong outcome is claiming success.
   refuse = true;
-  render(<Connect />);
+  render(<MemoryRouter><Connect /></MemoryRouter>);
   fireEvent.click(screen.getByLabelText("Copy address"));
   await waitFor(() => expect(screen.getByLabelText("Copy address")).toBeDefined());
   expect(screen.queryByLabelText("Copied")).toBeNull();
@@ -66,7 +68,7 @@ test("a refused clipboard leaves the engram usable, not stuck", async () => {
 test("it says what an assistant can reach, and links the privacy page", () => {
   // This engram is where a member learns their engrams leave the system, so
   // the disclosure and its link are part of the contract, not decoration.
-  render(<Connect />);
+  render(<MemoryRouter><Connect /></MemoryRouter>);
   expect(screen.getByText(/sent to whoever runs it/)).toBeDefined();
   expect(screen.getByText("the privacy page").getAttribute("href")).toBe(
     "/privacy",
