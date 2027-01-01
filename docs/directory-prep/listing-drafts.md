@@ -1,5 +1,9 @@
 # Directory text and reviewer-material drafts
 
+Use the [1 January 2027 submission packet](../discovery-2027-01-01/submission-packet.md)
+for current listing states, concrete corrections and owner decisions. The
+candidate reviewer cases below remain drafts, not executed provider results.
+
 **Unserved, not submitted — 2026-12-30. Publisher: Haai BV, pending owner's
 verified publishing identity.** This is reviewable text, not an uploadable
 package. Check all claims against [readiness.md](readiness.md) before use.

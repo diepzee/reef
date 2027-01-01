@@ -16,6 +16,6 @@ remote server, permission or tool capability.
 The source repository identifies Haai BV as copyright holder and applies
 AGPL-3.0-or-later to the repository outside its separately licensed components.
 This copied image retains that license; its full text is included in
-[ICON-LICENSE](ICON-LICENSE). It is not relicensed under the plugin's
+[ICON-LICENSE.txt](ICON-LICENSE.txt). It is not relicensed under the plugin's
 [MIT license](LICENSE), which continues to cover the plugin code and documentation.
 This notice makes no claim of provider approval or third-party endorsement.
