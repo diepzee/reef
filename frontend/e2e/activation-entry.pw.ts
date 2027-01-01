@@ -115,11 +115,47 @@ for (const width of [1280, 390]) {
   test(`website offers real entry actions without unrestricted access promises, ${width}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     const html = (await readFile(new URL("../../site/index.html", import.meta.url), "utf8")).replace("__DOOR__", "<p>New accounts currently need an invitation.</p>");
+    await page.route("**/site/*", async route => {
+      const name = new URL(route.request().url()).pathname.split("/").at(-1)!;
+      if (!/^(geist(?:-mono)?-latin(?:-ext)?\.woff2|folio\.js|app-(light|dark)\.png)$/.test(name)) return route.fallback();
+      await route.fulfill({ body: await readFile(new URL(`../../site/${name}`, import.meta.url)),
+        contentType: name.endsWith(".js") ? "text/javascript" : name.endsWith(".png") ? "image/png" : "font/woff2" });
+    });
     await page.route("**/entry-site", route => route.fulfill({ contentType: "text/html", body: html }));
     await page.goto(`${harness.appOrigin}/entry-site`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tell one assistant. Ask another.");
-    await expect(page.getByRole("link", { name: "Check your first answer" }).first()).toHaveAttribute("href", "/app/connect?entry=home");
-    await expect(page.getByRole("link", { name: "Ask about a file" })).toHaveAttribute("href", "/app/add?entry=guide-pdf");
+    await expect(page.getByRole("link", { name: "Get started free" }).first()).toHaveAttribute("href", "/app/connect?entry=home");
+    await expect(page.getByRole("link", { name: "Get started free" })).toHaveCount(2);
+    await expect(page.getByRole("link", { name: "See how it works", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "See how it works", exact: true })).toHaveAttribute("href", "#examples");
+    await expect(page.locator(".hero-actions").getByRole("link", { name: "Ask about a file" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute("href", "/api/auth/login");
+    await page.evaluate(() => document.fonts.ready);
+    for (const theme of ["light", "dark"] as const) {
+      await page.evaluate(t => document.documentElement.setAttribute("data-theme", t), theme);
+      await expect(page.locator(".hero-actions .btn").first()).toHaveCSS("background-color", theme === "dark" ? "rgb(255, 255, 255)" : "rgb(23, 23, 23)");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.screenshot({ path: testInfo.outputPath(`hero-${width}-${theme}.png`) });
+    }
+    await page.getByRole("link", { name: "See how it works", exact: true }).click();
+    await expect(page).toHaveURL(/#examples$/);
+    await setup(page);
+    await page.route("**/api/me", route => route.fulfill({ status: 401, headers: { "x-reef-session-ended": "1" }, json: { error: "unauthenticated" } }));
+    await page.getByRole("link", { name: "Get started free", exact: true }).first().click();
+    const signIn = page.getByRole("link", { name: "Sign in", exact: true });
+    await expect(signIn).toBeVisible();
+    expect(new URL((await signIn.getAttribute("href"))!, harness.appOrigin).searchParams.get("return_to")).toBe("/app/connect?entry=home");
+    await page.screenshot({ path: testInfo.outputPath(`signed-out-${width}.png`) });
+    await page.unroute("**/api/me");
+    await page.goto(`${harness.appOrigin}/app/connect?entry=home`);
+    await expect(page.getByLabel("One fact to remember")).toBeVisible();
+    const fileChoice = page.getByRole("link", { name: "Ask about a file", exact: true });
+    await expect(fileChoice).toHaveCount(1);
+    await expect(fileChoice).toHaveAttribute("href", "/app/add?entry=guide-pdf");
+    await page.screenshot({ path: testInfo.outputPath(`setup-choice-${width}.png`) });
+    await fileChoice.click();
+    await expect(page).toHaveURL(/\/app\/add\?entry=guide-pdf$/);
+    await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath(`reef-entry-site-${width}.png`) });
   });

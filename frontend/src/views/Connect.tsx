@@ -338,6 +338,7 @@ export default function Connect({ initial, uploaded = [], fileStatus, refresh, a
           <button aria-pressed={choice === "fact"} onClick={() => {setChoice("fact"); setVerified(undefined);}}>Save one fact</button>
           <button aria-pressed={choice === "file"} onClick={showFiles}>Use a file</button>
         </div>}
+        {!progress && uploaded.length === 0 && !fileStatus && <p><Link to="/add?entry=guide-pdf">Ask about a file</Link></p>}
         <div hidden={choice === "file"}>
         {fact
           ? <p>Saved in Personal · <a href={fact.href} target="_blank" rel="noreferrer">{fact.label}</a></p>

@@ -232,12 +232,6 @@ main > .hero {
 }
 .hero > .wrap > :not(.hero-motion) { flex-shrink: 0; }
 .hero .promise { display: block; text-wrap: balance; }
-.hero-more {
-  display: inline-flex; gap: 8px; align-items: center; min-height: 44px;
-  margin-top: clamp(12px, 5svh, 64px); color: var(--ink-secondary);
-  font-size: 15px; text-decoration: none;
-}
-.hero-more:hover { color: var(--accent); }
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background-image: radial-gradient(var(--dot) 1px, transparent 1px);
@@ -494,7 +488,7 @@ footer a:hover { color: var(--ink); }
   .hero h1 { font-size: clamp(36px, 8vw, 64px); }
   .hero .lead { margin-top: 16px; font-size: 17px; }
   .hero-actions { margin-top: 20px; }
-  .hero-works, .hero-more { margin-top: 12px; }
+  .hero-works { margin-top: 12px; }
 }
 @media (max-height: 440px), (max-width: 480px) and (max-height: 590px) {
   html { --bar-height: 52px; }
@@ -503,7 +497,6 @@ footer a:hover { color: var(--ink); }
   .hero .lead { margin-top: 10px; font-size: 16px; line-height: 1.35; }
   .hero-actions { margin-top: 12px; gap: 8px; }
   .hero-works { margin-top: 8px; font-size: 14px; }
-  .hero-more { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -576,13 +569,12 @@ footer a:hover { color: var(--ink); }
     <h1>Tell one assistant. Ask another.</h1>
     <p class="lead">Save notes, files and decisions in <span class="reef-name">reef</span>, then ask an assistant you connect to find them. Start with one assistant and check its answer against your source. <span class="promise">Your knowledge, ready for the next conversation.</span></p>
     <div class="hero-actions">
-      <a class="btn" href="/app/connect?entry=home">Check your first answer</a>
-      <a class="btn btn-secondary" href="/app/add?entry=guide-pdf">Ask about a file</a>
+      <a class="btn" href="/app/connect?entry=home">Get started free</a>
+      <a class="btn btn-secondary" href="#examples">See how it works</a>
     </div>
 
     <p class="hero-works">Works with <b>Claude</b>, <b>ChatGPT</b>, <b>Codex</b> and <b>your terminal</b>. Reef reads what you save or share with it; it does not automatically read private chats or an assistant’s built-in memory.</p>
     <p class="hero-works">Sign in to continue. New accounts depend on current access availability; an invitation may be needed.</p>
-    <a class="hero-more" href="#examples">See how it works <span aria-hidden="true">↓</span></a>
   </div>
 </header>
 
@@ -905,7 +897,7 @@ footer a:hover { color: var(--ink); }
   <div class="wrap">
     <h2>Take your memory back.</h2>
     __DOOR__
-    <a class="btn" href="/app/connect?entry=home">Check your first answer</a>
+    <a class="btn" href="/app/connect?entry=home">Get started free</a>
     <!-- Said before anyone signs in, rather than discovered later: a product
          asking to be trusted with a household's memory cannot spring a price
          on people. Deliberately a statement of intent, not a promise about
