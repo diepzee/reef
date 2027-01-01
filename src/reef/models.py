@@ -158,7 +158,7 @@ class AccountStorage(Table, tablename="account_storage", db=DB):
 
 
 class BrowserSession(Table, tablename="browser_sessions", db=DB):
-    """One revocable browser sign-in, owned by exactly one person."""
+    """One revocable browser or native sign-in; the table name stays compatible."""
 
     id = UUID(primary_key=True, default=uuid4)
     person_id = ForeignKey(Person, null=False, on_delete=OnDelete.cascade)

@@ -365,7 +365,7 @@ jobs:
           xcodebuild -project apps/ios/Reef.xcodeproj -scheme Reef
           -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2'
           -derivedDataPath apps/ios/build -resultBundlePath apps/ios/TestResults.xcresult
-          CODE_SIGNING_ALLOWED=NO test
+          CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES test
       - name: Keep native test results
         if: always()
         uses: actions/upload-artifact@v4

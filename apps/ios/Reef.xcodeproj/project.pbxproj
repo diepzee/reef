@@ -8,8 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		2392BBC7AE73020CFF834AF0 /* ReefApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4262B97357102BF9818098 /* ReefApp.swift */; };
+		530087260203D2CAC3D56B51 /* SignInModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E14B76E97ABCDD774D4D21DB /* SignInModel.swift */; };
 		5764F13B61C5FBD9B17D28DD /* ReefCore in Frameworks */ = {isa = PBXBuildFile; productRef = 93B7A84D568A30E7D6ABC439 /* ReefCore */; };
 		5BBB101D2771A3371D8DEF59 /* ReefShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 02DB47CA62F77D23FD11E916 /* ReefShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		749BC4ECDFBEC5E95449EFF2 /* KeychainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 333E206055FF4FB4D6E6C305 /* KeychainTests.swift */; };
 		896338FA7C63A3D71649E594 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7782663717790211AB66277 /* ShareViewController.swift */; };
 		8FB78EE3A60C287DB75838CF /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F443E38F75F478D51197B55 /* LaunchTests.swift */; };
 		B247501C41B854621D51258F /* ReefCore in Frameworks */ = {isa = PBXBuildFile; productRef = C477235446477BC6E09DF7F4 /* ReefCore */; };
@@ -60,11 +62,15 @@
 		0D32EA1898AEB34154A55CD5 /* ReefUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ReefUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		14C781DDC2FB7D567175097F /* ReefCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ReefCore; path = Packages/ReefCore; sourceTree = SOURCE_ROOT; };
 		2FEBC9D0D9B06F74E3F564A1 /* Reef.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Reef.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		333E206055FF4FB4D6E6C305 /* KeychainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTests.swift; sourceTree = "<group>"; };
 		45AD13C6318CACE1F8FC4E93 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		62654DDD66F8A65714DDFA4D /* ReefShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ReefShare.entitlements; sourceTree = "<group>"; };
 		9F443E38F75F478D51197B55 /* LaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchTests.swift; sourceTree = "<group>"; };
 		AC4262B97357102BF9818098 /* ReefApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReefApp.swift; sourceTree = "<group>"; };
+		B1C1085150D25A8BA7D81D2B /* Reef.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Reef.entitlements; sourceTree = "<group>"; };
 		B4CB3C8813E6FA6023FBCA9A /* ReefTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ReefTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B7782663717790211AB66277 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		E14B76E97ABCDD774D4D21DB /* SignInModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInModel.swift; sourceTree = "<group>"; };
 		EE2469EF909CB68111129A30 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -102,6 +108,7 @@
 		55463F2ECB818C08BA63DCA2 /* ReefTests */ = {
 			isa = PBXGroup;
 			children = (
+				333E206055FF4FB4D6E6C305 /* KeychainTests.swift */,
 				070D8CCBFB303DC078E552BE /* PackagingTests.swift */,
 			);
 			path = ReefTests;
@@ -111,6 +118,7 @@
 			isa = PBXGroup;
 			children = (
 				45AD13C6318CACE1F8FC4E93 /* Info.plist */,
+				62654DDD66F8A65714DDFA4D /* ReefShare.entitlements */,
 				B7782663717790211AB66277 /* ShareViewController.swift */,
 			);
 			path = ReefShare;
@@ -128,7 +136,9 @@
 			isa = PBXGroup;
 			children = (
 				EE2469EF909CB68111129A30 /* Info.plist */,
+				B1C1085150D25A8BA7D81D2B /* Reef.entitlements */,
 				AC4262B97357102BF9818098 /* ReefApp.swift */,
+				E14B76E97ABCDD774D4D21DB /* SignInModel.swift */,
 			);
 			path = Reef;
 			sourceTree = "<group>";
@@ -295,6 +305,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2392BBC7AE73020CFF834AF0 /* ReefApp.swift in Sources */,
+				530087260203D2CAC3D56B51 /* SignInModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -310,6 +321,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				749BC4ECDFBEC5E95449EFF2 /* KeychainTests.swift in Sources */,
 				DC322D53CE81DF5B8DDC9495 /* PackagingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -339,6 +351,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Reef/Reef.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Reef/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -499,6 +512,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ReefShare/ReefShare.entitlements;
 				INFOPLIST_FILE = ReefShare/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -533,6 +547,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Reef/Reef.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Reef/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -583,6 +598,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ReefShare/ReefShare.entitlements;
 				INFOPLIST_FILE = ReefShare/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
