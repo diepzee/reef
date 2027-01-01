@@ -109,8 +109,14 @@ An existing Claude plugin submission is accessible, submitted 25 September
 `diepzee/rif`, path `plugins/reef`, following the default branch. The current
 portal reports two policy blockers: collision with another organization's
 plugin name, and restricted files for an unverified organization. It also
-records data transmission as off despite the plugin's remote MCP connection.
-No listing, publishing setting, name or runtime behavior was changed here.
+initially recorded data transmission as off despite the plugin's remote MCP
+connection. Following the coordinator's explicit bounded approval, the switch
+was corrected to **on**. Its own helper text explicitly covers remote MCP
+servers. The saved value was confirmed after full reload and navigation; status
+remains Needs changes. Name, identity, source, automatic publication and runtime
+behavior are unchanged. The other proposed metadata fields remain unsaved:
+Edit opens Settings, and Listing contains read-only recorded details with no
+ordinary editor for description/docs/support/terms. No resubmission was attempted.
 
 The package has one extensionless nonstandard file, `ICON-LICENSE`. The portal's
 finding explicitly rejects extensionless files except its named standard-file

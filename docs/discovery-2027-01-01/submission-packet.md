@@ -39,11 +39,21 @@ scanned branch head.
 | Support | No value | `mailto:wouter@rugvin.be`; if the form only accepts HTTPS, use `https://reefwith.me/privacy`, which supplies that contact |
 | Privacy | `https://reefwith.me/privacy` | Retain |
 | Terms | No value | `https://reefwith.me/terms` |
-| Data collection/transmission disclosure | Off | **Yes**: the remote MCP connection sends authorized Reef content to the assistant provider; owner reviews this exact representation before changing the portal |
+| Data collection/transmission disclosure | Initially off; **saved on** after bounded coordinator approval | Field helper explicitly says remote MCP plugins should say yes. Confirmed checked=true after a full reload and navigation; no legal attestation or resubmission step appeared. |
 | Author | Fallback diepzee | Use Haai BV only after owner confirms that this is the intended verified publishing identity; source manifest alone is not company verification |
 | Icon | Recorded details fall back to GitHub avatar | Existing packaged Reef PNG, unchanged, provenance in `plugins/reef/ICON-NOTICE.md`; new versions' visible presentation may differ from stored submission details |
 | Source | Historical `diepzee/rif`, `plugins/reef`, default branch | Keep the current record pending name/migration decision. Do not create a duplicate `diepzee/reef` submission to bypass collision. |
 | Automatic publication | Settings on; Overview says it does not apply for now | Leave unchanged. Merge can trigger a scheduled scan; scan acceptance is not permission to claim publication. |
+
+**Saved versus proposed:** only the data-transmission disclosure was changed.
+The coordinator also approved ordinary draft edits for short description, docs,
+support and terms while retaining privacy. However, the observed Edit button
+opens Settings; Listing is read-only recorded metadata, and expanding
+Documentation shows only that no value is recorded. No ordinary editor/Save
+for those values was available. They remain proposed; no new submission,
+package-metadata workaround or legal attestation was attempted. Contact email,
+privacy, automatic publication, identity, name, source and permissions remain
+as observed before the disclosure correction.
 
 The package repair changes only `ICON-LICENSE` → `ICON-LICENSE.txt` and its
 notice link. The actual portal finding allows `.txt` and specifically excludes
@@ -166,8 +176,10 @@ this packet or a public upload.
 1. Review/merge the byte-preserving license filename repair; inspect the next
    Claude scan for that finding, leaving the name collision outcome distinct.
 2. Resolve Claude's publisher/name ownership before any rename, withdrawal or
-   duplicate submission. Approve the exact missing metadata and corrected data
-   disclosure above; verify company identity and privacy policy scope.
+   duplicate submission. Missing metadata is approved in principle but the
+   current UI has no ordinary editor; determine the supported update route
+   before any resubmission. Data disclosure is now corrected and verified;
+   company identity and privacy policy scope still need their owner.
 3. Use the existing Glama account to establish edit access. Decide explicitly
    whether the maintainer declaration is appropriate before committing it.
 4. Confirm the existing Registry publisher credential/identity before refreshing
@@ -178,6 +190,7 @@ this packet or a public upload.
    candidate PDF-guide reference in any actual submission. Keep provider tests,
    review access and runtime wording decisions separate from publication copy.
 
-No outreach, new provider links, accounts, terms, fees or external directory
-mutation occurred in this follow-up. Submitted, accepted, live and growth
-validated remain separate outcomes.
+No outreach, new provider links, accounts, terms, fees or directory submission
+occurred. The sole external directory mutation was the explicitly approved
+data-transmission disclosure correction on the existing Claude record.
+Submitted, accepted, live and growth validated remain separate outcomes.
