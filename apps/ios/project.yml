@@ -18,6 +18,11 @@ targets:
     type: application
     platform: iOS
     sources: [Reef]
+    entitlements:
+      path: Reef/Reef.entitlements
+      properties:
+        keychain-access-groups: ["$(AppIdentifierPrefix)me.reefwith.ios.development.shared"]
+        com.apple.security.application-groups: [group.me.reefwith.ios.development]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.reefwith.ios.development
@@ -25,7 +30,11 @@ targets:
       path: Reef/Info.plist
       properties:
         CFBundleDisplayName: reef
+        ReefKeychainAccessGroup: $(AppIdentifierPrefix)me.reefwith.ios.development.shared
         UILaunchScreen: {}
+        CFBundleURLTypes:
+          - CFBundleURLName: native-sign-in
+            CFBundleURLSchemes: [me.reefwith.ios.development]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     dependencies:
       - package: ReefCore
@@ -35,6 +44,11 @@ targets:
     type: app-extension
     platform: iOS
     sources: [ReefShare]
+    entitlements:
+      path: ReefShare/ReefShare.entitlements
+      properties:
+        keychain-access-groups: ["$(AppIdentifierPrefix)me.reefwith.ios.development.shared"]
+        com.apple.security.application-groups: [group.me.reefwith.ios.development]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.reefwith.ios.development.share
@@ -44,6 +58,7 @@ targets:
       path: ReefShare/Info.plist
       properties:
         CFBundleDisplayName: reef
+        ReefKeychainAccessGroup: $(AppIdentifierPrefix)me.reefwith.ios.development.shared
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController

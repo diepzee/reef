@@ -1,4 +1,4 @@
-"""Revocable browser sessions. All operations run with the owner armed."""
+"""Revocable browser/native devices. All operations run with the owner armed."""
 
 from datetime import UTC, datetime, timedelta
 from math import ceil

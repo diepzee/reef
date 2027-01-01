@@ -1,0 +1,21 @@
+{
+  "token": {
+    "access_token": "reef_native_v1.synthetic-access-not-a-credential",
+    "refresh_token": "reef_native_v1.synthetic-refresh-not-a-credential",
+    "token_type": "Bearer",
+    "expires_in": 900,
+    "refresh_expires_in": 7776000,
+    "device_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "person": {
+    "person_id": "00000000-0000-4000-8000-000000000002",
+    "email": "alex@example.test",
+    "display_name": "Alex",
+    "avatar": null,
+    "view_origin": null
+  },
+  "unauthenticated": {"error": "unauthenticated"},
+  "version_conflict": {"error": "version_conflict"},
+  "storage_limit": {"error": "storage_limit", "detail": "The owner has no storage remaining."},
+  "not_found": {"error": "not_found"}
+}
