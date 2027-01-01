@@ -123,7 +123,7 @@ for (const width of [1280, 390]) {
     });
     await page.route("**/entry-site", route => route.fulfill({ contentType: "text/html", body: html }));
     await page.goto(`${harness.appOrigin}/entry-site`);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tell one assistant. Ask another.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Preserve what you grow.");
     await expect(page.getByRole("link", { name: "Get started free" }).first()).toHaveAttribute("href", "/app/connect?entry=home");
     await expect(page.getByRole("link", { name: "Get started free" })).toHaveCount(2);
     await expect(page.getByRole("link", { name: "See how it works", exact: true })).toHaveCount(1);
