@@ -1,3 +1,21 @@
+## [3.17.0](https://github.com/diepzee/reef/compare/v3.16.0...v3.17.0) (2027-01-01)
+
+### Features
+
+* **ios:** add native device sign-in and HTTP contracts (RUG-229) ([#426](https://github.com/diepzee/reef/issues/426)) ([08c9805](https://github.com/diepzee/reef/commit/08c98059dc1808ba130936db621c91737a8d76a3))
+* record committed signups for owner alerts ([#441](https://github.com/diepzee/reef/issues/441)) ([0c6b898](https://github.com/diepzee/reef/commit/0c6b898af17cab50312f3ee0b47e45ed3b1dbb46))
+
+### Bug fixes
+
+* **ci:** recover releases after skipped optional checks ([#433](https://github.com/diepzee/reef/issues/433)) ([10965b7](https://github.com/diepzee/reef/commit/10965b779e175b602120e0a005c760259f7cca2d))
+* distinguish public signup eligibility on the landing page ([#436](https://github.com/diepzee/reef/issues/436)) ([a0a8acf](https://github.com/diepzee/reef/commit/a0a8acfad756ab897668fa9e29d73f606e42dae0))
+* repair directory package filename and capture search evidence ([#443](https://github.com/diepzee/reef/issues/443)) ([ce8e8e4](https://github.com/diepzee/reef/commit/ce8e8e43e2d5d3ae04cff966c74bdcab504f63b4))
+* resume whole-text reads within remaining allowance ([#437](https://github.com/diepzee/reef/issues/437)) ([d946816](https://github.com/diepzee/reef/commit/d946816c86d2c7b0e0c455b49bc9670c0a5fac70))
+
+### Documentation
+
+* record restore readiness and approved file-copy lock ([#434](https://github.com/diepzee/reef/issues/434)) ([41d8be5](https://github.com/diepzee/reef/commit/41d8be580beb39c4acc80ac15c6ad01afdef17a2))
+
 ## [3.16.0](https://github.com/diepzee/reef/compare/v3.15.0...v3.16.0) (2026-12-31)
 
 ### Features

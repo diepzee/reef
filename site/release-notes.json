@@ -1,6 +1,44 @@
 {
   "entries": [
     {
+      "version": "3.17.0",
+      "date": "2027-01-01",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "See Reef for iPhone sign-ins in Settings and revoke access to one iPhone without signing out your other devices. Signing out on the iPhone stays available when normal request limits are exhausted. The native app is still in development."
+        },
+        {
+          "kind": "added",
+          "text": "A PDF guide and downloadable practice manual show how to save a document, ask about it later and check the answer against its source, with current reading and upload limits."
+        },
+        {
+          "kind": "added",
+          "text": "Public accounts can receive shared work and upload allowances with a clear time to retry. Status checks and personal exports have separate allowances, so a busy account can still check progress and download its data."
+        },
+        {
+          "kind": "added",
+          "text": "The operator can receive grouped signup alerts without receiving new members’ names or email addresses."
+        },
+        {
+          "kind": "changed",
+          "text": "Start guided setup from Get started free, or explore the examples from See how it works. Setup keeps adding a file within reach alongside saving a fact."
+        },
+        {
+          "kind": "fixed",
+          "text": "Restore the Reef home page headline: Preserve what you grow."
+        },
+        {
+          "kind": "fixed",
+          "text": "When public signup is enabled, the home page explains verified-email eligibility and limited availability."
+        },
+        {
+          "kind": "fixed",
+          "text": "Text documents now pause when your reading allowance is used up and resume later without skipping parts or counting saved pages again."
+        }
+      ]
+    },
+    {
       "version": "3.16.0",
       "date": "2026-12-31",
       "changes": [
