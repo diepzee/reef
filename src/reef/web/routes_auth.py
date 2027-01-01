@@ -18,7 +18,7 @@ from urllib.parse import urlencode
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
-from reef import audit, onboarding
+from reef import audit, onboarding, signup_alerts
 from reef.access import AccessDenied, Principal, arm
 from reef.acquisition import entry_from_return_path
 from reef.auth import principal_from_claims, verified_email
@@ -492,6 +492,7 @@ def register_auth_routes(
             await arm(principal)
             await ensure_personal_space(identity.person_id, identity.email)
             await onboarding.identify(principal, _signup_attempt(request), new=True)
+            await signup_alerts.after_signup(principal)
             audit.record(audit.OPEN_DOOR_ADMITTED, actor=identity.person_id)
             epoch = await person_session_epoch(identity.person_id) or 0
             device = await devices.create_device(principal, request, epoch)
