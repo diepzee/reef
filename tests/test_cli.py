@@ -17,7 +17,7 @@ from jsonschema import validate
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
 from reef_cli.cli import CLIError, JsonTokenStore, build_parser, run
 
-from reef.server import mcp
+from reef.server import _misfit, mcp
 
 
 class FakeClient:
@@ -479,7 +479,7 @@ def test_schema_cases_cover_every_tool_command_option():
 
 @pytest.mark.parametrize("argv", _cli_argument_cases())
 async def test_cli_arguments_fit_the_listed_tool_schema(monkeypatch, tmp_path, argv):
-    """Validate the arguments the CLI sends against the server's live tool list."""
+    """Validate action arguments and the accepted legacy compatibility field."""
     async with Client(mcp) as client:
         schemas = {
             listed.name: listed.inputSchema for listed in await client.list_tools()
@@ -499,7 +499,11 @@ async def test_cli_arguments_fit_the_listed_tool_schema(monkeypatch, tmp_path, a
 
     called, arguments = FakeClient.calls[-1]
     assert called == tool
-    validate(arguments, schemas[called])
+    # Old and current CLIs still send reason; the server accepts and drops it
+    # before schema validation. No other unknown field gets this exemption.
+    assert _misfit(called, arguments) is None
+    assert "reason" not in schemas[called]["properties"]
+    validate({k: v for k, v in arguments.items() if k != "reason"}, schemas[called])
     if "{crlf}" in case:
         [sent] = {
             arguments[k] for k in ("source", "old_text", "text") if k in arguments

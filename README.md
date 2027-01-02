@@ -95,10 +95,10 @@ date.
 
 ## How your assistant writes it
 
-Nothing is recorded silently. Mid-conversation, a fact worth keeping goes
-through `remember`, which stages it as a dated line in that space's inbox —
-and before the conversation ends, the assistant says what it is keeping so
-you can strike anything first.
+Ask your assistant to save a fact with `remember`, which adds it as a dated
+line in that space's inbox. The assistant confirms what was saved. Reef's
+guidance does not ask assistants to profile you or capture unrequested
+conversation facts.
 
 An inbox entry is not memory yet. A tidy-up — ask for one any time —
 compiles inboxes onto real engrams, flags engrams that have gone stale, and

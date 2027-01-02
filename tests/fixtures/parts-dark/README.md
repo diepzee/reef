@@ -15,3 +15,7 @@ The regression starts fresh server processes with `REEF_SEARCH_PARTS=false`
 and `true`, inspects the registered tools, and compares the off-state serialized
 fields byte for byte. It also compares the served protocol with no persona to
 the protocol fixture. Update this fixture only for an intentional main-surface change.
+
+The user-directed connector update intentionally removes only `reason` from
+the input schema fixtures and replaces automatic startup/profiling guidance
+with a functional tool guide; parts-on mechanics are unchanged.

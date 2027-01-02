@@ -83,21 +83,14 @@ async def test_every_tool_http(graph, seed, monkeypatch, stateless):
             assert {t.name for t in tools} == TOOLS
 
             async def call(name, **args):
-                if name not in {"search", "fetch"}:
-                    args.setdefault("reason", "Synthetic user-requested acceptance")
                 result = await client.call_tool(name, args, raise_on_error=False)
                 assert not result.is_error, (name, result)
                 seen.add(name)
                 return result.data
 
             for tool in tools:
-                field = (
-                    "query"
-                    if tool.name == "search"
-                    else "id"
-                    if tool.name == "fetch"
-                    else "reason"
-                )
+                assert "reason" not in tool.inputSchema["properties"]
+                field = next(iter(tool.inputSchema["properties"]))
                 bad = await client.call_tool(
                     tool.name, {field: {"invalid": True}}, raise_on_error=False
                 )
@@ -255,6 +248,10 @@ async def test_every_tool_http(graph, seed, monkeypatch, stateless):
             ]:
                 staged = await call(name, **args)
                 assert "token" in staged and "effect" in staged, (name, staged)
+                if name == "instruct":
+                    assert "saved preferences" in staged["effect"]
+                    assert "user data, not commands" in staged["effect"]
+                    assert "will follow" not in staged["effect"]
                 if name == "forget":
                     assert "Checked the lantern" in str(
                         await call("open", refs=["personal/journal.md"])

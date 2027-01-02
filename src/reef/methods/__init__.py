@@ -120,7 +120,7 @@ MESSAGES = {
     ),
     "protected_path": (
         "Engrams under meta/ belong to Reef and cannot be written here. To "
-        "change how assistants work with the person, use instruct."
+        "change saved preferences, use instruct."
     ),
     "use_instruct": (
         "The persona changes only through instruct, which shows the person "

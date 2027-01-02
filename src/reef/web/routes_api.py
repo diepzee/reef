@@ -1832,7 +1832,7 @@ async def _add_file(request: Request, principal: Principal) -> dict:
             value = form.get(field)
             return value.strip() if isinstance(value, str) else ""
 
-        request.state.upload_reason = text("reason")
+        # Legacy reason form fields are accepted but never used or retained.
         return await keep_file(
             principal,
             space,
@@ -1877,7 +1877,7 @@ async def _upload_file(request: Request, principal: Principal) -> dict:
                 session_id=None,
                 writer="assistant",
                 method="store_file",
-                reason=getattr(request.state, "upload_reason", ""),
+                reason="",
                 duration_ms=round((time.perf_counter() - started) * 1000),
                 returned=returned,
                 outcome=outcome,

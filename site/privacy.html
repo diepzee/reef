@@ -123,7 +123,7 @@ footer a:hover { color: var(--ink); }
     This page says plainly what it stores, where that lives, who can read it,
     and how to get it back or delete it.
   </p>
-  <p class="updated">Last updated 25 December 2026.</p>
+  <p class="updated">Last updated 2 January 2027.</p>
 
   <h2>What <span class="reef-name">reef</span> stores</h2>
   <table>
@@ -145,7 +145,7 @@ footer a:hover { color: var(--ink); }
     <tr><td>When signup measurement is enabled, a 30-minute sign-in retry cookie, a fixed entry-page or workflow label, signup and first-use times, the first recognized assistant family, and optional yes or no feedback</td><td>To see where people get stuck and how often the first answer helps. The first entry label stays the same during sign-in retries for up to 30 minutes from the original start. We link these milestones only when you first verify your account, report weekly totals and median times by entry label, and delete the record after 90 days or when you delete your account. The record is included in your personal export. We count a later recall with results separately from your optional confirmation that an answer helped; a tool call alone does not establish usefulness. This measurement excludes prompts, answers, filenames, email addresses, raw URLs, referrers and session identifiers. Missing entry labels are reported as direct; invalid or unavailable labels as unknown. An invitation label does not record who invited you or establish that you accepted an invitation. Collection follows the existing call-log and signup-measurement switches.</td></tr>
     <tr><td>When shared-use measurement is enabled, private note and space identifiers, first invitation and acceptance times, the first deliberate open in a UTC week, and optional yes or no feedback</td><td>To measure shared-note reuse separately from an answer being helpful. We keep no note text, titles, filenames, email addresses, URLs, prompts or answers in this record. An invitation offer is not evidence that a message was delivered. Only the recipient can export their own records; teammates and space owners cannot see reading histories or acceptance receipts. Reports contain totals across shared spaces, not named people or spaces. A note keeps its first recorded contributor across edits; self-use, test accounts, previews, background reads and search impressions are excluded. Invitation milestones are deleted after 90 days; weekly records expire 90 days after their UTC week begins. Account, contributor, note or space deletion removes the associated records. Collection is off by default and requires the shared-use, signup-measurement and call-log switches; retention continues when collection stops.</td></tr>
     <tr><td>What you search for, and which engrams came back</td><td>To measure how well search works and to improve it. Only you can see this. Deleted after 90 days. See below.</td></tr>
-    <tr><td>Which action your assistant took, the reason it gave, when, and how it ended</td><td>To learn which of <span class="reef-name">reef</span>'s tools assistants use, and what they ask for that <span class="reef-name">reef</span> cannot do yet, so we can improve <span class="reef-name">reef</span>. The record also includes calls <span class="reef-name">reef</span> turned away before doing anything (an old tool name, or details that did not fit), without anything your assistant sent with them. Only you can see your record. It is in the copy of your data you can download. Deleted after 90 days. See below.</td></tr>
+    <tr><td>Which action your assistant took, when, how long it took, and how it ended</td><td>To learn which of <span class="reef-name">reef</span>'s tools assistants use and how calls end, so we can improve them. The record also includes calls <span class="reef-name">reef</span> turned away before doing anything (an old tool name, or details that did not fit), without anything your assistant sent with them. Only you can see your record. It is in the copy of your data you can download. Deleted after 90 days. See below.</td></tr>
   </table>
   <p>
     <strong>About the search log.</strong> It has been on since
@@ -163,7 +163,14 @@ footer a:hover { color: var(--ink); }
     23 November 2026. <span class="reef-name">reef</span> counts across everyone how often each tool
     is used and how the calls end. Each count covers at least a week of whole
     days, so it cannot point at one moment. Nobody reads another person's calls
-    or the reasons their assistant gave, and that includes us.
+    or any historical reasons their assistant gave, and that includes us.
+    Since 2 January 2027, <span class="reef-name">reef</span> no longer asks assistants
+    for a reason and no longer stores one from new assistant calls or
+    command-line uploads. Older clients may still send
+    one; Reef discards it without using it for the operation or its log. Reasons in
+    existing call records are not deleted by this update: those records
+    expire under the same 90-day retention period. The action, outcome,
+    timing and result count are still recorded when call logging is enabled.
   </p>
   <p>
     <strong>About reading files.</strong> It has been on since

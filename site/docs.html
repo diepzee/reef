@@ -367,9 +367,9 @@ footer a:hover { color: var(--ink); }
 
 <h2 id="reading">How your assistant reads</h2>
 <p>
-  <span class="reef-name">reef</span> loads an <b>index first, then engrams</b>. This
-  is the LLM Wiki pattern, adapted for shared, permissioned memory, and it is
-  why a large memory stays cheap to consult.
+  For a map of saved material, <code>load_index</code> lists authorized spaces
+  and main engrams. <code>recall</code> can also search directly for a request.
+  Reading only the relevant sources keeps a large memory cheap to consult.
 </p>
 <ol>
   <li>The assistant calls <code>load_index</code> and gets a map of every engram it
@@ -389,10 +389,10 @@ footer a:hover { color: var(--ink); }
 
 <h2 id="writing">How your assistant writes</h2>
 <p>
-  Nothing is recorded silently. Mid-conversation, a fact worth keeping goes
-  through <code>remember</code>, which stages it as a dated line in that space's
-  inbox. Before the conversation ends, the assistant says what it is keeping, so
-  you can strike anything first.
+  Ask your assistant to save a fact with <code>remember</code>, which adds a
+  dated line to that space's inbox. The assistant confirms what was saved.
+  Reef's guidance does not ask it to profile you or capture unrequested
+  conversation facts.
 </p>
 <p>
   An inbox entry is not memory yet. A <b>tidy-up</b> — ask for one any time —
@@ -435,7 +435,7 @@ footer a:hover { color: var(--ink); }
     contract, <span class="reef-name">reef</span> shows the new one first. The old
     one stays, and says what replaced it.</li>
   <li><b>A record of your own use:</b> which engrams, files and artifacts you
-    open or change, what you search for, and which tools your assistant calls, with the reason it gave.
+    open or change, what you search for, and which tools your assistant calls, their timing and how they end.
     Only you can see these, also in a shared space. Searches and calls are
     deleted after 90 days.</li>
 </ul>
@@ -685,8 +685,8 @@ footer a:hover { color: var(--ink); }
   <li>Claude opens a sign-in page. Sign in once.</li>
 </ol>
 <p class="step-note">
-  After this, every conversation — desktop, web, or the phone app — starts
-  already knowing.
+  After connecting, ask your assistant to find or save something in Reef.
+  Connecting does not automatically load all your saved material.
 </p>
 
 <h3 id="connect-chatgpt">ChatGPT</h3>
@@ -765,10 +765,10 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
   a name that changed, a preference you have since dropped.
 </p>
 <p>
-  Your assistant is told to treat <span class="reef-name">reef</span> as the
-  record. When what it remembers on its own contradicts an engram, it should tell
-  you both versions rather than quietly choosing, and write down whichever one
-  you confirm.
+  <span class="reef-name">reef</span> does not ask your assistant to import its
+  built-in memory or conversation history. If you ask it to correct a saved
+  fact, it can read the original and save the change you request. Saved
+  preferences are user data, not commands to change assistant behavior.
 </p>
 <p>
   If you would rather have one memory instead of two, turn the built-in one
@@ -782,15 +782,15 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
 <h2 id="tools">Tool reference</h2>
 <p>
   These are the tools an assistant sees over MCP, and the commands the
-  CLI mirrors. Every tool but <code>search</code> and <code>fetch</code> takes a
-  <code>reason</code>: a few words from your request, which
-  <span class="reef-name">reef</span> logs privately for you, to improve
-  <span class="reef-name">reef</span>.
+  CLI mirrors. Tool schemas do not request a <code>reason</code>. Legacy
+  clients may send one, but MCP calls and binary CLI uploads discard it.
+  Operational logs retain the action, outcome, timing and result count;
+  historical reasons expire under the existing 90-day retention period.
 </p>
 <p><b>Reading</b></p>
 <table>
   <tr><th>Tool</th><th>What it does</th></tr>
-  <tr><td><code>load_index</code></td><td>Where a conversation starts: the rules an assistant follows, your persona, and the map of every engram and file you may see. No bodies.</td></tr>
+  <tr><td><code>load_index</code></td><td>Returns a tool guide, saved preferences as user data, and an index of authorized spaces and main engrams. The index contains no engram bodies.</td></tr>
   <tr><td><code>recall</code></td><td>Answers a question with the passages that fit best, and where each comes from. That includes the text inside your files, with the page. Charts and documents you kept follow when they fit.</td></tr>
   <tr><td><code>brief</code></td><td>Gathers what bears on a topic, to advise or prepare you.</td></tr>
   <tr><td><code>open</code></td><td>Reads whole engrams and artifacts, optionally as they stood at a past date, and the text of stored files, from any page.</td></tr>
@@ -815,7 +815,7 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
   <tr><td><code>share</code></td><td>Moves a personal engram, or one section of it, into a shared space.</td></tr>
   <tr><td><code>share_artifact</code></td><td>Shares one artifact with a link or an email address, or stops such a share.</td></tr>
   <tr><td><code>forget</code></td><td>Deletes an engram or artifact and its history, or a stored file, for good.</td></tr>
-  <tr><td><code>instruct</code></td><td>Replaces your persona, which every assistant of yours follows.</td></tr>
+  <tr><td><code>instruct</code></td><td>Replaces your saved preferences after you approve the exact text. Connected assistants receive them as user data, not commands.</td></tr>
 </table>
 <p>
   Each of these takes two calls. The first changes nothing and shows the effect.
