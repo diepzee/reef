@@ -183,5 +183,40 @@
         "url": "https://developers.openai.com/codex/mcp/"
       }
     ]
+  },
+  {
+    "slug": "introducing-reef",
+    "section": "guides",
+    "status": "published",
+    "title": "Introducing Reef: keep what you learn beyond the chat",
+    "description": "Save the notes and files worth returning to. Ask a connected assistant about them later, check the source, and share only when you choose.",
+    "audience": "People tired of repeating useful context in new assistant conversations.",
+    "result": "One saved source to return to in your next conversation.",
+    "author": "Reef · AI-assisted editorial",
+    "reviewer": "Codex · product and source review",
+    "verified_on": "2027-01-02",
+    "updated_on": "2027-01-02",
+    "verification": "The Lantern example was demonstrated on desktop with Codex. Check answers against the original source.",
+    "limits": [
+      "Assistant connection requirements depend on your client, plan and workspace. Signup availability is limited."
+    ],
+    "entry": "home",
+    "action": "Get started free",
+    "body": "introducing-reef.md",
+    "sources": [
+      {
+        "title": "Try the PDF practice",
+        "url": "/guides/pdf-later-answer"
+      },
+      {
+        "title": "Reef connection reference",
+        "url": "/docs#connect"
+      },
+      {
+        "title": "Access and privacy",
+        "url": "/privacy"
+      }
+    ],
+    "ticket": "RUG-252"
   }
 ]

@@ -630,6 +630,7 @@ def test_the_sitemap_lists_exactly_the_canonical_pages():
         "https://reefwith.me/guides",
         "https://reefwith.me/guides/check-an-answer",
         "https://reefwith.me/guides/pdf-later-answer",
+        "https://reefwith.me/guides/introducing-reef",
         "https://reefwith.me/comparisons",
         "https://reefwith.me/comparisons/evaluate-memory-tools",
     }

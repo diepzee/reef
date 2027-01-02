@@ -174,6 +174,29 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await self.client.aclose()
 
+    async def test_launch_article_discovery_handoff_and_withdrawal(self):
+        route = "/guides/introducing-reef"
+        response = await self.client.get(route)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('href="/app/connect?entry=home"', response.text)
+        self.assertIn('href="/guides/pdf-later-answer"', response.text)
+        self.assertIn("Signing up, saving a file", response.text)
+        self.assertIn(route, (await self.client.get("/guides")).text)
+        self.assertIn(
+            "https://reefwith.me" + route, (self.site / "sitemap.xml").read_text()
+        )
+        inventory = self.site / "publications/routes.json"
+        routes = json.loads(inventory.read_text())
+        routes.pop(route)
+        inventory.write_text(json.dumps(routes))
+        self.assertEqual((await self.client.get(route)).status_code, 404)
+        self.assertEqual(
+            (
+                await self.client.get("/site/publications/guides/introducing-reef.html")
+            ).status_code,
+            404,
+        )
+
     async def test_pages_are_real_html_with_stable_canonical_redirects(self):
         routes = json.loads((self.site / "publications/routes.json").read_text())
         for route, filename in routes.items():

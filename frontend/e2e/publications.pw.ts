@@ -142,3 +142,27 @@ for (const width of [1280, 390]) {
     });
   }
 }
+
+for (const width of [1280, 390]) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`launch article supports reading and guided entry at ${width} ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(`${origin}/guides`);
+      await page.getByRole("link", { name: "Introducing Reef: keep what you learn beyond the chat" }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Introducing Reef: keep what you learn beyond the chat");
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://reefwith.me/guides/introducing-reef");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await expect(page.getByRole("link", { name: "PDF practice guide", exact: true })).toHaveAttribute("href", "/guides/pdf-later-answer");
+      const action = page.getByRole("link", { name: "Get started free", exact: true });
+      await expect(action).toHaveAttribute("href", "/app/connect?entry=home");
+      await page.screenshot({ path: join(tmpdir(), `reef-launch-${width}-${theme}.png`), fullPage: true });
+      await action.focus();
+      await expect(action).toBeFocused();
+      await page.route("**/app/connect?entry=home", route => route.fulfill({ contentType: "text/html", body: "<h1>Synthetic sign-in boundary</h1>" }));
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(`${origin}/app/connect?entry=home`);
+      await expect(page.getByRole("heading")).toHaveText("Synthetic sign-in boundary");
+    });
+  }
+}
