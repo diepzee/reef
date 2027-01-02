@@ -26,17 +26,47 @@ only for mutating tools. Hints do not grant authorization. Claude's broader word
 about modifications is not a reason to label every additive write destructive;
 provider confirmation may still be necessary.
 
-**Unresolved product decision:** initialization still directs every conversation
-to load and follow a protocol/persona. `protocol.md` still contains automatic
-startup, proactive catch-up and cross-memory/write-back directions. `load_index`
-and the first `search`/`fetch` result still deliver that protocol and saved persona.
-This patch does not change or relocate those instructions, their responses, or
-user-authorized persona editing. Removing obedience wording from descriptions
-alone does not resolve that server-behavior conflict. The connector behavioral
-compliance acknowledgement must remain unclaimed. The owner must choose between
-keeping this experience pending provider clarification, or separately approving
-a task-scoped protocol/persona design and its compatibility tests. No redesign
-is smuggled into this metadata patch.
+### What is established, and what needs interpretation
+
+The captured portal attestation reads: “Tool descriptions contain no instructions
+about model behavior, other tools, or external instruction sources, and no hidden
+or encoded text.” It concerns descriptions, not an explicit blanket ban on
+returned preferences. The old load_index/search obedience directives conflict
+with that language; this patch removes them. The upload CLI directive also needs
+narrowing because command execution is not required by this MCP tool. These are
+concrete metadata corrections, not a provider rejection of this connector.
+
+The linked [Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy)
+contains a broader rule in section 2.F: “Instructional Software must not direct
+Claude to dynamically pull behavioral instructions from external sources for
+Claude to execute.” Section 1.G also restricts extraction of Claude context and
+persistent conversation-derived profiles or cross-session behavior changes.
+This is a substantive policy question for Reef, not proof that all user-selected
+notes or explicitly saved preferences are prohibited.
+
+**Observed unchanged behavior:** initialization directs every conversation to
+load and follow a protocol/persona. `protocol.md` contains automatic startup,
+proactive catch-up and cross-memory/write-back directions. `load_index` and the
+first `search`/`fetch` result deliver that protocol and saved persona. Reef's
+storage tools accept caller-selected content; the server does not itself fetch
+Claude chat history. A model could nevertheless follow the broad startup and
+proactive instructions, so these cannot be hidden behind a narrow description.
+
+**Recommendation:** ask Anthropic how 1.G/2.F apply to explicitly user-requested
+memory/preferences versus unsolicited profile building, with the startup and
+returned protocol behavior fully disclosed. Do not equate the narrower checkbox
+with the entire policy. Submission remains unclaimed pending that substantive
+interpretation and the other readiness checks, not because returning any persona
+is proven forbidden. No protocol text is changed, erased or moved in this patch.
+Only after clarification should the owner consider a separately reviewed
+request-scoped protocol/persona design and its compatibility tests.
+
+**Annotation interpretation still open:** the checklist asks for destructiveHint
+for tools that “modify or delete data”; MCP defines destructive=false for additive
+updates. remember/log/store_file preserve old content and add facts/entries/files.
+Their existing false flags are retained truthfully, not mechanically changed to
+true to pass a form. Ask whether Claude accepts the MCP additive distinction or
+expects a provider-specific classification. No approval or rejection is inferred.
 
 ## Complete effect matrix
 
