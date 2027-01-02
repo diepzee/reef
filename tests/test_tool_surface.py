@@ -1088,17 +1088,27 @@ async def test_legacy_reason_is_discarded_before_write_and_audit(
 
 
 @pytest.mark.parametrize("parts", [False, True])
-@pytest.mark.parametrize("persona_kind", ["new", "legacy", "custom"])
+@pytest.mark.parametrize(
+    "persona_kind", ["new", "legacy", "early", "custom", "early-custom"]
+)
 async def test_protocol_response_paths_preserve_data_without_default_interview(
     client, household, monkeypatch, parts, persona_kind
 ):
     from reef.methods.connector import PROTOCOL_ID
-    from reef.protocol import LEGACY_PERSONA_STUB, PERSONA_DATA_LABEL, PERSONA_STUB
+    from reef.protocol import (
+        EARLY_PERSONA_STUB,
+        LEGACY_PERSONA_STUB,
+        LEGACY_PERSONA_STUBS,
+        PERSONA_DATA_LABEL,
+        PERSONA_STUB,
+    )
 
     monkeypatch.setattr(get_settings().search, "parts", parts)
     body = {
         "new": PERSONA_STUB,
         "legacy": LEGACY_PERSONA_STUB,
+        "early": EARLY_PERSONA_STUB,
+        "early-custom": EARLY_PERSONA_STUB + "\nCustom user addition.",
         "custom": LEGACY_PERSONA_STUB + "\nCustom user addition.",
     }[persona_kind]
     me = principal_for(household["wouter"])
@@ -1117,8 +1127,8 @@ async def test_protocol_response_paths_preserve_data_without_default_interview(
         assert "Save only what they ask to keep" in " ".join(text.split())
         assert "Start every conversation" not in text
         assert "Your own memory is not this memory" not in text
-        if persona_kind == "legacy":
-            assert LEGACY_PERSONA_STUB not in text
+        if body in LEGACY_PERSONA_STUBS:
+            assert body not in text
         else:
             assert PERSONA_DATA_LABEL in text
             assert body in text

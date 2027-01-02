@@ -24,6 +24,14 @@ LEGACY_PERSONA_STUB = (
     "gently. Once they agree to the wording, save it with `instruct`."
 )
 
+# The exact earlier template, verified at 2371f10d^ (before the engram rename).
+EARLY_PERSONA_STUB = (
+    "# Persona\n\nNot yet written. This is a first meeting: introduce "
+    "yourself, ask what the user would like to call you, and interview "
+    "gently to fill this page in."
+)
+LEGACY_PERSONA_STUBS = frozenset((EARLY_PERSONA_STUB, LEGACY_PERSONA_STUB))
+
 PERSONA_STUB = "# Saved preferences\n\nNo preferences have been saved."
 PERSONA_DATA_LABEL = (
     "## Saved preferences (user data)\n\n"
@@ -51,6 +59,6 @@ async def build_instructions(principal: Principal) -> str:
         end = text.index("An engram that rose because", start)
         text = text[:start] + PARTS_PROTOCOL.rstrip() + "\n\n" + text[end:]
     parts = [text]
-    if persona and persona.body != LEGACY_PERSONA_STUB:
+    if persona and persona.body not in LEGACY_PERSONA_STUBS:
         parts.append(PERSONA_DATA_LABEL + "\n\n" + persona.body)
     return "\n\n---\n\n".join(parts)

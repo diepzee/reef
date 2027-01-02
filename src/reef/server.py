@@ -735,8 +735,7 @@ async def catch_up(
 ) -> dict:
     """List what changed in the person's spaces: who wrote what, where, when.
 
-    Use it when the person returns after time away, or asks what others have
-    been doing.
+    Use it when the person asks what changed or what others have been doing.
 
     :param since: a moment in ISO 8601; leave out for the last 7 days
     :param dream_offset: use dream_next_offset to read the next journal page

@@ -433,3 +433,24 @@ def test_bundled_cli_guidance_matches_user_directed_server():
         "give a short reason"
         not in (ROOT / "plugins/reef/commands/recall.md").read_text()
     )
+
+
+def test_public_docs_describe_user_directed_storage_and_reason_discard():
+    """The listing-linked docs must describe the same behavior as the server."""
+    docs = " ".join((ROOT / "site/docs.html").read_text().split())
+    for old in (
+        "with the reason it gave",
+        "a few words from your request",
+        "Before the conversation ends",
+        "starts already knowing",
+        "which every assistant of yours follows",
+        "the rules an assistant follows",
+    ):
+        assert old not in docs
+    assert "binary CLI uploads discard it" in docs
+    assert "user data, not commands" in docs
+    assert "save the change you request" in docs
+    privacy = (ROOT / "site/privacy.html").read_text()
+    assert "This revision takes effect on deployment" in privacy
+    assert "planned for" in privacy
+    assert "existing call records are not deleted" in privacy

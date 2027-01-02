@@ -5,15 +5,15 @@
   two calls: the first returns the exact text, describes the effect and
   gives the promotion's nonce as the token; the second brings it back with
   the same arguments.
-- :func:`instruct` replaces the person's persona, which steers every
-  assistant they use. Two calls, too: the token carries a digest of the new
+- :func:`instruct` replaces the person's saved preferences, returned as data
+  to their connected assistants. Two calls, too: the token carries a digest of the new
   text and the persona's version at the first call, so only that text can
   be written, and only over the persona the person saw.
 
 **The persona is personal.** :func:`write_persona` is the one sanctioned
 bypass of the ``meta/`` write guard, and it only ever writes the caller's own
 persona. ``build_instructions`` reads the persona from the caller's personal
-space alone; shared ``meta/`` engrams do not contribute instructions.
+space alone; shared ``meta/`` engrams do not contribute personal preferences.
 :func:`instruct` has no space argument, so persona changes stay personal.
 
 **Privacy.** Nothing the caller sent -- a body, a section, a path, a reason
@@ -101,7 +101,7 @@ def _digest(body: str) -> str:
 async def instruct(
     caller: Caller, reason: str, body: str, confirm: str | None = None
 ) -> dict:
-    """Replace the person's persona: how their assistants work with them.
+    """Replace the person's saved preferences in their personal persona engram.
 
     Two calls. The first changes nothing: it says what would change and gives
     a token. Show the person the new text and the effect, and wait for a yes.
@@ -133,8 +133,8 @@ async def instruct(
     if confirm is None:
         old = len(current.body) if current else 0
         effect = (
-            "Every assistant this person uses will follow these instructions "
-            "from now on, in place of the current ones. The persona goes "
+            "This replaces the saved preferences Reef returns to this person's "
+            "connected assistants as user data, not commands. They go "
             f"from {old:,} to {len(body):,} characters."
         )
         subject = {"digest": digest, "version": version}

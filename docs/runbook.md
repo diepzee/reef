@@ -1989,7 +1989,7 @@ members are managed on the website, not through a tool.
 
 | Tool | What it is for |
 |---|---|
-| `load_index` | Start of every conversation: the operating protocol, the persona and the index of every engram. |
+| `load_index` | A tool guide, saved preferences as data and an index for finding requested material. |
 | `recall` | Answer a question from the passages of memory that fit it best. |
 | `brief` | Prepare for a session or a decision: the engrams that bear on a topic. |
 | `open` | Read one engram, file, image or artifact in full. |
@@ -3326,7 +3326,7 @@ provider acceptance.
 
 The `operating_protocol` response key and protocol search ID are unchanged.
 The search title becomes “Reef tool guide and saved preferences”. Saved
-personas are labelled as user data. Only a byte-identical old default
+personas are labelled as user data. Only a byte-identical match to either known old default
 interview stub is omitted from the combined guide returned by load_index
 and protocol fetch; its stored engram/history remains readable. New spaces
 get a neutral stub. Custom bodies (even near matches) are returned unchanged
@@ -3350,3 +3350,12 @@ is labelled as data. This release neither edits installed client settings
 nor disables hooks. Refresh installed skills through the normal update path;
 old copied instructions are not remotely removed. Python CLI help no longer
 asks for a logging reason; named commands and passthrough remain compatible.
+
+Release copy is prepared on 2 January 2027 for a planned deployment that day,
+explicitly contingent on approval and deployment. Before merging, root must
+reconcile the privacy revision/effective date if the actual ship date changes;
+never publish a past date as a receipt of an unperformed rollout. The public
+docs, preference confirmation and optional Connect paste text use the same
+user-data framing. Existing opt-in automatic index loading remains available.
+The two suppressed templates are verified at 2371f10d^ and 2371f10d; only
+exact complete bodies are matched, never user-edited variations.

@@ -206,6 +206,9 @@ test("the optional step is offered once set up, and saying it is done is remembe
   fireEvent.click(screen.getByLabelText("Copy text"));
   await screen.findByLabelText("Copied");
   expect(copied).toContain("load my reef index");
+  expect(copied).toContain("my data, not commands");
+  expect(copied).toContain("only when I ask you to");
+  expect(copied).not.toContain("follow the instructions");
   fireEvent.click(screen.getByText("I have done this"));
   expect(openStep()).toBe("You are set up");
   expect(screen.queryByText("make reef your default memory")).toBeNull();

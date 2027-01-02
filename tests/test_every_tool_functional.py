@@ -248,6 +248,10 @@ async def test_every_tool_http(graph, seed, monkeypatch, stateless):
             ]:
                 staged = await call(name, **args)
                 assert "token" in staged and "effect" in staged, (name, staged)
+                if name == "instruct":
+                    assert "saved preferences" in staged["effect"]
+                    assert "user data, not commands" in staged["effect"]
+                    assert "will follow" not in staged["effect"]
                 if name == "forget":
                     assert "Checked the lantern" in str(
                         await call("open", refs=["personal/journal.md"])
