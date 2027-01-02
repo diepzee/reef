@@ -137,12 +137,24 @@ its annotation, so both visible title locations change together.
   **12 passed**. This intentionally skips database fixtures; no auth/runtime
   functional claim follows from it. Import-time local DB version probing was
   denied by the sandbox and emitted one warning; the metadata assertions passed.
-- Focused Ruff lint and format checks passed. Hosted checks and independent
-  every-tool functional tests are recorded in the PR/handoff at their exact head.
-- Functional worker separately observed all 20 tools over loopback HTTP on the
-  baseline. Single-line remember deduplicates, while a schema-valid multiline
-  fact repeated adds a revision. `share`/`instruct` confirmation replay differs
-  from `forget`/`share_artifact`; no uniform replay behavior is claimed. These
-  reports support conservative hints; no functional fix is included here.
+- Focused Ruff lint and format checks passed. Changelog fragments validate.
+  Hosted final-head gates are recorded separately in the PR/handoff.
+- The independent functional worker ran **557 passing tests in 83.24 seconds**
+  on metadata source `c9b04c863e7c83f40b6e5ac2c8424ad631af41c0` plus test-only
+  commit `c8d89917525fbe9f91d15512502781bac1675757`. That module is included
+  here with attribution preserved. All 554 tracked source/test/dependency files
+  match the combined tested tree; later changes are report prose only.
+- `tests/test_every_tool_functional.py` exercises all 20 tools and malformed
+  arguments over real loopback HTTP in stateful and stateless modes, with
+  disposable PostgreSQL, synthetic principals, probe-role permissions and
+  in-memory file storage. It includes cross-account reads/artifact writes,
+  confirmation identity, persisted effects and replay differences. The combined
+  run also covers existing surface, connector, protocol and domain regressions.
+- Single-line remember deduplicates, while a schema-valid multiline fact
+  repeated adds a revision. `share`/`instruct` confirmation replay differs from
+  `forget`/`share_artifact`; no uniform replay behavior is claimed. These
+  observations support conservative hints; no functional fix is included here.
+- Local HTTP tests do not certify every-tool use in Claude or MCP Inspector,
+  real OAuth admission, live object storage, or provider acceptance.
 - No production calls, deployment, provider submission, account changes, legal
   acknowledgements, new permissions or user persona/protocol policy edits.
