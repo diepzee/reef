@@ -3351,10 +3351,12 @@ nor disables hooks. Refresh installed skills through the normal update path;
 old copied instructions are not remotely removed. Python CLI help no longer
 asks for a logging reason; named commands and passthrough remain compatible.
 
-Release copy is prepared on 2 January 2027 for a planned deployment that day,
-explicitly contingent on approval and deployment. Before merging, root must
-reconcile the privacy revision/effective date if the actual ship date changes;
-never publish a past date as a receipt of an unperformed rollout. The public
+The privacy notice and behavior ship together in the app image. Before
+merging, root must ensure both notice dates equal the actual merge/deployment
+day (currently 2 January 2027). If approval slips to another day, correct
+both dates before merge; no later copy-edit step precedes automatic rollout.
+Verify the merged commit after deployment; if rollout fails or lands on a
+later day, reconcile the date in the next release. The public
 docs, preference confirmation and optional Connect paste text use the same
 user-data framing. Existing opt-in automatic index loading remains available.
 The two suppressed templates are verified at 2371f10d^ and 2371f10d; only

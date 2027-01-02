@@ -451,6 +451,6 @@ def test_public_docs_describe_user_directed_storage_and_reason_discard():
     assert "user data, not commands" in docs
     assert "save the change you request" in docs
     privacy = (ROOT / "site/privacy.html").read_text()
-    assert "This revision takes effect on deployment" in privacy
-    assert "planned for" in privacy
+    assert "no longer stores one" in privacy
+    assert "command-line uploads" in privacy
     assert "existing call records are not deleted" in privacy
