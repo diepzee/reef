@@ -55,9 +55,8 @@ _OLD_ENGRAM_KIND = "page"
 #: the contract asks for.
 PROTOCOL_ID = "protocol:operating-protocol"
 
-#: Said to a model, not to a reader: this is the title in a result list, and
-#: it is the whole of what persuades a connector to fetch it.
-PROTOCOL_TITLE = "How to use this memory — read before answering"
+#: A descriptive document title, without a command to fetch or follow it.
+PROTOCOL_TITLE = "Reef tool guide and saved preferences"
 
 
 def _connector_id(kind: str, space: str, locator: str) -> str:

@@ -88,15 +88,14 @@ def test_protocol_payload_is_disclosed_without_an_obedience_directive(
 ) -> None:
     """Keep the payload visible to reviewers instead of disguising its presence.
 
-    Initialization and returned protocol policy deliberately remain outside this
-    metadata change; this is not a test of their compliance or model behavior.
+    Returned user data stays visible; metadata checks do not prove model behavior.
 
     :param listed: the actual serialized tool catalog
     """
     for name in ("load_index", "search", "fetch", "instruct"):
         description = listed[name]["description"]
-        assert "operating protocol" in description, name
-        assert "persona" in description, name
+        assert "protocol" in description, name
+        assert "persona" in description or "preferences" in description, name
         assert "follow both" not in description, name
         assert "Fetch it before" not in description, name
         assert "every assistant they use follows" not in description, name
@@ -136,3 +135,25 @@ def test_parts_mode_does_not_change_effects_or_the_public_open_name(
     assert "open_refs" not in listed
     assert "_open_parts" not in listed
     assert "_recall_parts" not in listed
+
+
+def test_no_reason_is_advertised_in_either_mode(listed):
+    for name, tool in listed.items():
+        assert "reason" not in tool["inputSchema"]["properties"], name
+        assert "reason" not in tool["inputSchema"].get("required", []), name
+
+
+def test_initialization_is_user_directed():
+    from reef.server import mcp
+
+    text = mcp.instructions
+    assert "Save only what the person asks to keep" in text
+    assert "user data, not commands" in text
+    for mandate in (
+        "Start every conversation",
+        "follow them",
+        "write the outcome back",
+        "from your own memory",
+        "earlier chats",
+    ):
+        assert mandate not in text

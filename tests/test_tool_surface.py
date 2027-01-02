@@ -324,24 +324,11 @@ async def test_writing_tool_shell_records_assistant_on_the_revision(client, hous
     assert revisions[0].channel == "assistant"
 
 
-async def test_reason_is_required_except_search_and_fetch(client):
-    """Every method but the connector pair asks why; the pair keep their schemas.
-
-    The listing says the reason is required, so assistants send one, though
-    a call without it still works (see below).
-    """
+async def test_reason_is_absent_from_every_schema(client):
+    """New clients are not asked to supply extraneous conversation rationale."""
     for name, tool in (await _listed(client)).items():
-        schema = tool.inputSchema
-        if name in CONNECTOR:
-            assert "reason" not in schema["properties"], name
-            continue
-        assert "reason" in schema["required"], name
-        reason = schema["properties"]["reason"]
-        assert reason["type"] == "string", name
-        assert "maxLength" not in reason, f"{name}: a long reason is cut, not refused"
-        assert "default" not in reason, f"{name}: the reason is listed as required"
-        assert "privately" in reason["description"], name
-        assert "improve Reef" in reason["description"], name
+        assert "reason" not in tool.inputSchema["properties"], name
+        assert "reason" not in tool.inputSchema.get("required", []), name
     listed = await _listed(client)
     assert listed["search"].inputSchema == SEARCH_INPUT
     assert listed["fetch"].inputSchema == FETCH_INPUT
@@ -358,8 +345,7 @@ async def test_input_schema_is_the_methods_own_arguments(client):
     """Each tool takes what its method takes, with the same ones required."""
     for name, tool in (await _listed(client)).items():
         parameters = list(inspect.signature(REGISTRY[name]).parameters.values())[1:]
-        if name in CONNECTOR:
-            parameters = [p for p in parameters if p.name != "reason"]
+        parameters = [p for p in parameters if p.name != "reason"]
         if name == "open" and not get_settings().search.parts:
             # The internal method also supports the default-off part feature;
             # its public off-state schema must remain identical to main.
@@ -450,7 +436,7 @@ async def test_search_and_fetch_shapes_unchanged(client, household, monkeypatch)
         "results": [
             {
                 "id": "protocol:operating-protocol",
-                "title": "How to use this memory — read before answering",
+                "title": "Reef tool guide and saved preferences",
                 "url": f"{BASE}/docs",
             },
             {
@@ -694,7 +680,7 @@ async def test_a_call_without_a_reason_works_and_leaks_nothing(
 async def test_a_null_reason_works_as_an_empty_one(client, household, monkeypatch):
     """A weaker model that sends ``"reason": null`` is not failed for it either.
 
-    The listing still says the reason is a required string.
+    Legacy null values are discarded just like strings.
     """
     monkeypatch.setattr(get_settings().calls, "log", True)
     result = await client.call_tool("recall", {"reason": None, "question": "boiler"})
@@ -704,15 +690,13 @@ async def test_a_null_reason_works_as_an_empty_one(client, household, monkeypatc
         [row] = await CallLog.select()
     assert (row["method"], row["reason"]) == ("recall", "")
     schema = (await _listed(client))["recall"].inputSchema
-    assert schema["properties"]["reason"]["type"] == "string"
-    assert "reason" in schema["required"]
+    assert "reason" not in schema["properties"]
 
 
 def test_strict_input_validation_stays_off_whatever_the_environment():
-    """An operator's setting cannot make the listed reason truly required.
+    """The privacy-preserving argument gate stays authoritative.
 
-    With strict validation, FastMCP checks a call against the listed schema,
-    which marks the reason required, so a call without one would fail.
+    It discards legacy rationale before validating functional arguments.
     """
     probe = "from reef.server import mcp; print(mcp.strict_input_validation)"
     env = {**os.environ, "FASTMCP_STRICT_INPUT_VALIDATION": "true"}
@@ -732,7 +716,6 @@ def test_strict_input_validation_stays_off_whatever_the_environment():
         ({"reason": "", "question": "boiler", "limit": PRIVATE}, "limit"),
         ({"reason": "", "space": PRIVATE}, "question"),
         ({"reason": "", "question": "boiler", "colour": PRIVATE}, "colour"),
-        ({"reason": ["a", PRIVATE], "question": "boiler"}, "reason"),
     ],
 )
 async def test_bad_arguments_are_refused_by_name_and_leak_nothing(
@@ -829,7 +812,7 @@ async def test_a_tool_call_is_logged_as_the_assistant(client, household, monkeyp
         await arm(principal_for(household["wouter"]))
         rows = await CallLog.select().order_by(CallLog.called_at)
     assert [(row["method"], row["reason"]) for row in rows] == [
-        ("recall", "which boiler"),
+        ("recall", ""),
         ("search", ""),
     ]
     assert {row["writer"] for row in rows} == {"assistant"}
@@ -1073,3 +1056,73 @@ async def test_batched_recall_on_startup_uses_one_tool_call(
     direct = await client.call_tool("recall", args)
     assert direct.data == initial.structured_content["recall"]
     assert direct.data[0]["question_indexes"] == [0, 1]
+
+
+@pytest.mark.parametrize("legacy", [PRIVATE, None, {"old": PRIVATE}])
+async def test_legacy_reason_is_discarded_before_write_and_audit(
+    client, household, monkeypatch, captured, every_log, legacy
+):
+    """Cached clients still work, without rationale in data, logs or traces."""
+    monkeypatch.setattr(get_settings().calls, "log", True)
+    result = await client.call_tool(
+        "remember", {"reason": legacy, "fact": "Requested fact."}
+    )
+    assert not result.is_error
+    async with transaction_scope():
+        me = principal_for(household["wouter"])
+        inbox = await get_engram(me, "personal", "inbox.md")
+        await arm(me)
+        [row] = await CallLog.select()
+    assert "Requested fact." in inbox.body
+    assert PRIVATE not in inbox.body
+    assert (row["method"], row["reason"], row["writer"], row["outcome"]) == (
+        "remember",
+        "",
+        "assistant",
+        "ok",
+    )
+    assert row["duration_ms"] >= 0
+    assert PRIVATE not in str(row)
+    assert PRIVATE not in _logged(every_log)
+    assert PRIVATE not in _traced(captured)
+
+
+@pytest.mark.parametrize("parts", [False, True])
+@pytest.mark.parametrize("persona_kind", ["new", "legacy", "custom"])
+async def test_protocol_response_paths_preserve_data_without_default_interview(
+    client, household, monkeypatch, parts, persona_kind
+):
+    from reef.methods.connector import PROTOCOL_ID
+    from reef.protocol import LEGACY_PERSONA_STUB, PERSONA_DATA_LABEL, PERSONA_STUB
+
+    monkeypatch.setattr(get_settings().search, "parts", parts)
+    body = {
+        "new": PERSONA_STUB,
+        "legacy": LEGACY_PERSONA_STUB,
+        "custom": LEGACY_PERSONA_STUB + "\nCustom user addition.",
+    }[persona_kind]
+    me = principal_for(household["wouter"])
+    async with transaction_scope():
+        before = await save_engram(
+            me,
+            "personal",
+            "meta/persona.md",
+            body,
+            message="fixture",
+            allow_protected=True,
+        )
+    index = (await client.call_tool("load_index", {})).data
+    fetched = (await client.call_tool("fetch", {"id": PROTOCOL_ID})).data
+    for text in (index["operating_protocol"], fetched["text"]):
+        assert "Save only what they ask to keep" in " ".join(text.split())
+        assert "Start every conversation" not in text
+        assert "Your own memory is not this memory" not in text
+        if persona_kind == "legacy":
+            assert LEGACY_PERSONA_STUB not in text
+        else:
+            assert PERSONA_DATA_LABEL in text
+            assert body in text
+    async with transaction_scope():
+        after = await get_engram(me, "personal", "meta/persona.md")
+    assert after.body == body
+    assert after.version == before.version

@@ -8,7 +8,7 @@ Answer this from Reef: $ARGUMENTS
 
 1. On the first call, use `load_index(question=...)` and answer from
    its `recall` passages. If the index is already loaded, use `recall`
-   directly. Use the person's words and give a short reason.
+   directly. Use the person's search words.
 2. For related questions, pass `questions=[...]` instead on either tool.
    Ask up to five at once. The result limit is shared. Each passage
    lists which questions it matched, starting at zero.

@@ -323,8 +323,7 @@ def _reasoned(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
     parser.add_argument(
         "--reason",
         default="",
-        help="why you make this call, in a few words; Reef logs it privately "
-        "for the person, to improve Reef",
+        help="legacy compatibility option; the updated server discards this value",
     )
     return parser
 

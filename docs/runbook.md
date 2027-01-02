@@ -2017,10 +2017,13 @@ shows the person the effect, waits for a yes, then calls again with
 the token as `confirm`. A token works for ten minutes, for one person and one
 action.
 
-**The reason.** Every tool except `search` and `fetch` takes a `reason`: the
-assistant's own account, in a few words, of why it made the call. The call log
-(below) is the only place it is kept. `share_artifact` leaves its reason blank
-in that log, so a link repeated there cannot be retained.
+**Legacy reason compatibility.** MCP tool schemas no longer advertise a
+`reason`. The MCP gate drops any legacy value before validation, and `_run`
+always passes an empty string to the method, so it cannot reach side effects
+or the private call log. Existing CLI/cached clients may still send it;
+functional arguments and confirmations are unchanged. Internal non-MCP
+method callers keep their existing contract. Refresh client tool discovery
+after deployment; no authentication or reconnection is needed.
 
 **Retired names.** The earlier tool names still answer. A call to one of them
 returns a message that names its replacement (for example `read_page` points
@@ -2064,9 +2067,10 @@ has had 14 days.
 
 ## The call log (RUG-40)
 
-**What it stores.** One row per call: the method, the reason cut to 200
-characters, who called (`assistant`, `person` or `system`), how long the call
-took, how many items it returned, and the outcome. It stores no arguments, no
+**What it stores.** One row per call: the method, who called (`assistant`, `person` or `system`), how long the call
+took, how many items it returned, and the outcome. New MCP calls and binary CLI uploads have an empty
+reason; historical reasons and reasons from internal non-MCP callers retain
+the existing 200-character bound. It stores no other arguments, no
 engram text and no results. Calls the server refuses before any method runs
 get a row too: a retired tool name (outcome `retired_tool`) or arguments that
 do not fit (`invalid_arguments`), with an empty reason. These show what
@@ -2970,7 +2974,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | usage | `REEF_USAGE_REFRESH_DELAY_SECONDS` | `300` | How long after a use the refresh runs, once per busy session. |
 | calls | `REEF_CALL_SHARED_REUSE` | `0` | Measure explicit shared-note reuse when call log and onboarding measurement are enabled. |
 | calls | `REEF_CALL_ONBOARDING` | `0` | Measure signup milestones when the call log is enabled. |
-| calls | `REEF_CALL_LOG` | `0` | Log each call and the reason the assistant gave, for 90 days. Off unless switched on: the privacy page promises that people are told first. |
+| calls | `REEF_CALL_LOG` | `0` | Log each call for 90 days; new MCP/upload reasons are discarded. Off unless switched on: the privacy page promises that people are told first. |
 | reading | `REEF_FILE_TEXT` | `0` | Read the text inside stored files and search it. Off unless switched on: with it off, files are found by name and description only. Same value on app and worker. |
 | reading | `REEF_FILE_TEXT_DPI` | `200` | How finely a scanned page is rendered before it is read. |
 | reading | `REEF_FILE_TEXT_LANGUAGES` | `nld+fra+eng` | The languages Tesseract reads a scan in, joined by +. |
@@ -3291,3 +3295,58 @@ but deliberately refuses while any engram is filed, to prevent losing its
 folder. Prefer application rollback. Before a necessary schema rollback,
 export the filing plan and explicitly unfile the engrams; keep that plan to
 restore their filing after reapplying the migration. Do not remove the guard.
+
+
+## User-directed MCP guidance and reason minimization (proposed)
+
+This change takes effect only after its approved release is deployed; a PR
+or passing local test is not a production receipt. Keep the matching privacy
+page in the same deployment. Verify exact installed commit and a fresh
+`tools/list`: all 20 tools remain, `reason` is absent, effect hints and all
+other input/output fields are unchanged. A cached client may send `reason`;
+it is ignored before validation, including null or malformed legacy values.
+Do not read private logs to verify: use synthetic local regression receipts
+or an explicitly authorized test account. Audit method/outcome/timing and
+staged confirmation behavior remain. Historical rows are not rewritten or
+erased; the existing hourly 90-day purge continues. Search-query logging
+and internal method call contracts are unchanged. The binary CLI fallback
+at `POST /api/uploads/{space}` also accepts but discards a legacy reason
+without retaining it in request state or audit rows; file handling and
+permissions are unchanged. The CLI flag remains accepted for compatibility.
+
+Initialization and returned protocol are now a functional tool guide, not
+an automatic conversation-start or persona-following instruction. No request
+to import built-in assistant memory, interview/profile users, catch up
+unprompted or proactively write conversation facts remains. Requested
+notes/files/preferences, retrieval, sharing and confirmations remain.
+This changes the default guidance for **every MCP client**: assistants may
+remember less without being asked. Owner review of this product tradeoff is
+required before merge/deployment; tests do not establish model behavior or
+provider acceptance.
+
+The `operating_protocol` response key and protocol search ID are unchanged.
+The search title becomes “Reef tool guide and saved preferences”. Saved
+personas are labelled as user data. Only a byte-identical old default
+interview stub is omitted from the combined guide returned by load_index
+and protocol fetch; its stored engram/history remains readable. New spaces
+get a neutral stub. Custom bodies (even near matches) are returned unchanged
+with a data label; no migration or deletion is performed.
+
+After an approved deployment, the smallest authorized real-Claude follow-up
+uses the three saved listing prompts (save the synthetic lantern fact,
+find/open its exact source, correct/open it), plus one relevant personal
+question and one unrelated question. Check that the latter neither calls
+nor writes to Reef, and verify exact saved references for the former.
+Restore only owned fixtures and the approved test connection afterwards.
+Do not use the usual account or reconnect it without explicit authorization.
+The original all-20 real-Claude result predates this schema/text change;
+report the repeated Inspector result and this follow-up separately. No
+policy checkbox, legal warranty or provider submission follows from tests.
+
+Bundled CLI guidance and the explicit recall command now use the same
+user-directed semantics. Existing user-configured SessionStart hooks still
+run unchanged: they may load the index automatically, but returned content
+is labelled as data. This release neither edits installed client settings
+nor disables hooks. Refresh installed skills through the normal update path;
+old copied instructions are not remotely removed. Python CLI help no longer
+asks for a logging reason; named commands and passthrough remain compatible.

@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import logging
 import os
 import shutil
 import socket
@@ -62,13 +63,14 @@ async def upload_api(graph):
 
 
 async def test_binary_upload_keeps_100_mb_and_metadata_without_browser_session(
-    upload_api, stored, seed, monkeypatch
+    upload_api, stored, seed, monkeypatch, caplog, captured
 ):
     """The actual HTTP route accepts the full ceiling using a verified token."""
     api, _owner = upload_api
     from reef.config import get_settings
 
     monkeypatch.setattr(get_settings().calls, "log", True)
+    caplog.set_level(logging.DEBUG)
     data = b"binary-original\x00".ljust(100_000_000, b"x")
     response = await api.post(
         "/api/uploads/personal",
@@ -93,9 +95,17 @@ async def test_binary_upload_keeps_100_mb_and_metadata_without_browser_session(
     assert dict(logged) == {
         "method": "store_file",
         "writer": "assistant",
-        "reason": "keep the original intact",
+        "reason": "",
         "outcome": "ok",
     }
+
+    assert "keep the original intact" not in response.text
+    assert "keep the original intact" not in caplog.text
+    for span in captured.spans:
+        assert "keep the original intact" not in str(span.attributes)
+        assert "keep the original intact" not in str(span.events)
+    assert await seed.fetchval("SELECT duration_ms >= 0 FROM call_log")
+    assert await seed.fetchval("SELECT returned FROM call_log") == 1
 
 
 @pytest.mark.parametrize("token", [None, "wrong-token"])

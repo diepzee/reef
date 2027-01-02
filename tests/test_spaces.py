@@ -300,6 +300,7 @@ async def test_ensure_personal_space_seeds_only_the_persona_once(tx, graph):
     persona = await get_engram(me, "personal", "meta/persona.md")
     assert persona is not None
     assert persona.version == 1  # seeded once, not twice
+    assert persona.body == "# Saved preferences\n\nNo preferences have been saved."
     assert await get_engram(me, "personal", "meta/protocol.md") is None
     spaces = await Space.objects().where(Space.owner_person_id == anna.id)
     assert len(spaces) == 1
