@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "version": "3.17.1",
+      "date": "2027-01-02",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "A launch article introduces Reef through one saved source, a later answer and deliberate sharing, with links to the PDF practice and guided setup."
+        },
+        {
+          "kind": "changed",
+          "text": "Connected assistants see clearer descriptions of memory lookup, file uploads and saved preferences, with explicit hints about changes and sharing."
+        }
+      ]
+    },
+    {
       "version": "3.17.0",
       "date": "2027-01-01",
       "changes": [
