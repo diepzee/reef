@@ -1,3 +1,14 @@
+## [3.17.1](https://github.com/diepzee/reef/compare/v3.17.0...v3.17.1) (2027-01-02)
+
+### Bug fixes
+
+* **discovery:** preserve published Registry description ([#444](https://github.com/diepzee/reef/issues/444)) ([1cbaa7d](https://github.com/diepzee/reef/commit/1cbaa7d87ff2eacc3061e625df60bc32d7a7e55c))
+* **mcp:** clarify tool descriptions and effect annotations ([#448](https://github.com/diepzee/reef/issues/448)) ([0c2ad37](https://github.com/diepzee/reef/commit/0c2ad376339697f146606a1b5f752efd1f8be802))
+
+### Chores
+
+* declare Glama listing maintainer ([#446](https://github.com/diepzee/reef/issues/446)) ([ab87ba4](https://github.com/diepzee/reef/commit/ab87ba4e40ab07b6b1650625e3d656e07ff66359))
+
 ## [3.17.0](https://github.com/diepzee/reef/compare/v3.16.0...v3.17.0) (2027-01-01)
 
 ### Features
